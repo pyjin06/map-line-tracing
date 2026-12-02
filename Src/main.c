@@ -195,6 +195,10 @@ static uint8_t select_line(uint8_t mask) {
        the three-sensor footprint for a mild early correction. 1111 is
        handled as a finish marker in main() BEFORE entering this function. */
     if (mask==14U || mask==7U) return mask;
+    /* On a bend beside another lane, follow the adjacent pair on the
+       confirmed turn side when the far sensor also reads black. */
+    if (turn_side<0 && mask==0x0DU) return 0x0CU; /* 1101 -> 1100 */
+    if (turn_side>0 && mask==0x0BU) return 0x03U; /* 1011 -> 0011 */
     /* Retain the central pair in other wide/noisy footprints. */
     if ((mask&6)==6) {
 
