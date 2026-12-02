@@ -122,6 +122,9 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 #define MAP_CENTER_STABLE_MS 120U
 #define MAP_FIRST_STRAIGHT_BEGIN 0U
 #define MAP_FIRST_STRAIGHT_END   1400U
+#define LAUNCH_BOOST_PWM 355
+#define LAUNCH_CENTER_MS 240U
+#define LAUNCH_BOOST_END_MS 800U
 #define MAP_BOTTOM_STRAIGHT_BEGIN 2450U
 #define MAP_BOTTOM_STRAIGHT_END   3000U
 #define MAP_FINISH_APPROACH_BEGIN 15400U
@@ -395,6 +398,9 @@ static int map_straight_target(uint32_t now, uint32_t stable, int base_target) {
 #if MAP_HINTS_ENABLED
     /* The only additional command is faster STRAIGHT speed after stable
        center detection. Never apply for an offset coordinate setpoint. */
+    if (requested_x == 0 && stable >= LAUNCH_CENTER_MS &&
+        now-run_started_at < LAUNCH_BOOST_END_MS)
+        return LAUNCH_BOOST_PWM;
     if (requested_x == 0 && stable >= MAP_CENTER_STABLE_MS &&
         map_is_known_straight(now-run_started_at) &&
         base_target < MAP_STRAIGHT_PWM)
