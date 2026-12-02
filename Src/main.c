@@ -468,7 +468,7 @@ static void follow(uint8_t mask, uint32_t now) {
         uint32_t stable=now-straight_since;
         /* Q3: Straight-only earlier acceleration; turn and recovery unchanged.
            Do not accelerate on unconfirmed center/curve patterns. */
-        int target=stable>=210U?FAST_PWM:stable>=140U?310:stable>=70U?300:STRAIGHT_PWM;
+        int target=stable>=FAST_AFTER_MS?FAST_PWM:stable>=140U?310:stable>=70U?300:STRAIGHT_PWM;
         target=map_straight_target(now,stable,target);
         cruise_pwm=limit(cruise_pwm+2,STRAIGHT_PWM,target);
         center_drive(0,cruise_pwm);
