@@ -112,20 +112,25 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 #define PWM_MIN 200 /* minimum moving PWM, verify on floor */
 #define STRAIGHT_PWM 290
 #define FAST_PWM 325
-#define FAST_AFTER_MS 160U
-/* Q4 map hints from the actual CCW main-track PHOTO + Q3A VIDEO.
-   Times below are milliseconds after KEY1, not video timestamps.
-   They are only SOFT SPEED HINTS; every steering action stays IR-guided.
-   If battery/starting point changes, times will drift, but no turn is forced. */
-#define MAP_HINTS_ENABLED 1
-#define MAP_STRAIGHT_PWM 345
-#define MAP_CENTER_STABLE_MS 120U
-#define MAP_FIRST_STRAIGHT_BEGIN 0U
-#define MAP_FIRST_STRAIGHT_END   1400U
-#define MAP_BOTTOM_STRAIGHT_BEGIN 2450U
-#define MAP_BOTTOM_STRAIGHT_END   3000U
-#define MAP_FINISH_APPROACH_BEGIN 15400U
-#define MAP_FINISH_APPROACH_END   16800U
+/* CCW from the stripe down the left straight. A phase names the last
+   landmark seen by both raw and filtered IR, not a scheduled manoeuvre. */
+typedef enum {
+    START_STRAIGHT, BOTTOM_LEFT_BENDS, LOWER_RIGHT_HAIRPIN,
+    LOWER_S_EXIT, RIGHT_STRAIGHT, UPPER_S_ENTRY, UPPER_RIGHT_HAIRPIN,
+    TOP_LEFT_BEND, HOME_STRAIGHT, SENSOR_ONLY
+} CoursePhase;
+static CoursePhase course_phase;
+static uint32_t phase_since, last_line_at;
+static unsigned landmark_votes, center_credit;
+#define LANDMARK_VOTES 12U        /* at least 24 ms of bend evidence at 2 ms */
+#define LANDMARK_SPACING_MS 180U
+#define PHASE_TIMEOUT_MS 6000U
+#define LOST_MAP_MS 80U
+#define MAIN_STRAIGHT_PWM 355
+#define RIGHT_STRAIGHT_PWM 340
+#define CENTER_CREDIT_MAX 8U
+#define ROLL_PAIR_MS 16U
+static uint8_t rolling_entry;
 /* Start inner-wheel reverse 4ms after strong bend detection (was 24ms).
    PIVOT still ends from IR line reacquisition, NOT from a fixed angle/time. */
 #define PIVOT_AFTER_MS 4U
@@ -191,6 +196,11 @@ static uint8_t track_valid;
 /* Choose a contiguous black cluster, not the average of separate lines. */
 static uint8_t select_line(uint8_t mask) {
     if (!mask || mask==15) return mask;
+    /* The adjacent straight is on the outside of the upper pocket.
+       Follow the contiguous right pair only after confirming a right turn. */
+    if (mask==11U && turn_side>0 &&
+        (course_phase==LOWER_RIGHT_HAIRPIN || course_phase==UPPER_RIGHT_HAIRPIN))
+        return 3U;
     /* On 1110/0111 the outer sensor has already found a bend: retain
        the three-sensor footprint for a mild early correction. 1111 is
        handled as a finish marker in main() BEFORE entering this function. */
@@ -378,31 +388,69 @@ static void center_drive(int error, int base) {
     center_output+=limit(u-center_output,-6,6);
     drive(base+center_output,base-center_output);
 }
-/* Sensor-gated map speed hint. The plan NEVER changes turn_side,
-   motor direction, line selection or finish detection. A wrong time
-   estimate therefore cannot command an off-line turn. */
-static uint8_t map_is_known_straight(uint32_t elapsed) {
-#if MAP_HINTS_ENABLED
-    return (elapsed >= MAP_FIRST_STRAIGHT_BEGIN && elapsed < MAP_FIRST_STRAIGHT_END) ||
-           (elapsed >= MAP_BOTTOM_STRAIGHT_BEGIN && elapsed < MAP_BOTTOM_STRAIGHT_END) ||
-           (elapsed >= MAP_FINISH_APPROACH_BEGIN && elapsed < MAP_FINISH_APPROACH_END);
-#else
-    (void)elapsed;
-    return 0U;
-#endif
+static void enter_phase(CoursePhase phase, uint32_t now) {
+    course_phase=phase;
+    phase_since=now;
+    landmark_votes=0U;
+    center_credit=0U;
 }
-static int map_straight_target(uint32_t now, uint32_t stable, int base_target) {
-#if MAP_HINTS_ENABLED
-    /* The only additional command is faster STRAIGHT speed after stable
-       center detection. Never apply for an offset coordinate setpoint. */
-    if (requested_x == 0 && stable >= MAP_CENTER_STABLE_MS &&
-        map_is_known_straight(now-run_started_at) &&
-        base_target < MAP_STRAIGHT_PWM)
-        return MAP_STRAIGHT_PWM;
-#endif
-    return base_target;
+/* Ignore split footprints when locating the car. An outer sensor plus
+   a contiguous cluster provides bend evidence independently of steering. */
+static int bend_direction(uint8_t mask) {
+    switch (mask) {
+    case 8U: case 12U: case 14U: return -1;
+    case 1U: case 3U: case 7U: return 1;
+    default: return 0;
+    }
 }
-static void follow(uint8_t mask, uint32_t now) {
+static void update_course(uint8_t raw, uint8_t filtered, uint32_t now) {
+    if (course_phase==SENSOR_ONLY) return;
+    if (raw && filtered) last_line_at=now;
+    if (now-last_line_at>=LOST_MAP_MS || now-phase_since>=PHASE_TIMEOUT_MS) {
+        enter_phase(SENSOR_ONLY,now);
+        return;
+    }
+    /* All three mapped straights lead into a left bend or the stripe. */
+    if ((course_phase==START_STRAIGHT || course_phase==RIGHT_STRAIGHT || course_phase==HOME_STRAIGHT) &&
+        turn_side>0 && edge_side>0 && now-edge_since>=24U &&
+        bend_direction(raw)>0 && bend_direction(filtered)>0) {
+        enter_phase(SENSOR_ONLY,now);
+        return;
+    }
+    if (!finish_armed || now-phase_since<LANDMARK_SPACING_MS) return;
+
+    CoursePhase next;
+    int expected=0;
+    unsigned required=LANDMARK_VOTES;
+    switch (course_phase) {
+    case START_STRAIGHT:      expected=-1; next=BOTTOM_LEFT_BENDS; break;
+    case BOTTOM_LEFT_BENDS:   expected=1;  next=LOWER_RIGHT_HAIRPIN; break;
+    case LOWER_RIGHT_HAIRPIN: expected=-1; next=LOWER_S_EXIT; break;
+    case LOWER_S_EXIT:        required=160U/CONTROL_MS; next=RIGHT_STRAIGHT; break;
+    case RIGHT_STRAIGHT:      expected=-1; next=UPPER_S_ENTRY; break;
+    case UPPER_S_ENTRY:       expected=1;  next=UPPER_RIGHT_HAIRPIN; break;
+    case UPPER_RIGHT_HAIRPIN: expected=-1; next=TOP_LEFT_BEND; break;
+    case TOP_LEFT_BEND:       required=360U/CONTROL_MS; next=HOME_STRAIGHT; break;
+    /* A short straight across the top can look like the home straight.
+       Revoke the hint if the remaining left bend is subsequently seen. */
+    case HOME_STRAIGHT:       expected=-1; next=TOP_LEFT_BEND; break;
+    default: return;
+    }
+    int matches=expected ? bend_direction(raw)==expected && bend_direction(filtered)==expected
+                         : raw==6U && filtered==6U && !turn_side;
+    if (matches) {
+        if (++landmark_votes>=required) enter_phase(next,now);
+    } else {
+        landmark_votes=landmark_votes>2U ? landmark_votes-2U : 0U;
+    }
+}
+static int straight_speed_limit(void) {
+    if (!finish_armed || requested_x) return FAST_PWM;
+    if (course_phase==START_STRAIGHT || course_phase==HOME_STRAIGHT) return MAIN_STRAIGHT_PWM;
+    if (course_phase==RIGHT_STRAIGHT) return RIGHT_STRAIGHT_PWM;
+    return FAST_PWM;
+}
+static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
     if (!mask) {
         reset_center_pd();
         straight_active=0; cruise_pwm=STRAIGHT_PWM; edge_side=0;
@@ -430,14 +478,24 @@ static void follow(uint8_t mask, uint32_t now) {
     if(mag>=20 || turn_side) {reset_center_pd(); straight_active=0; cruise_pwm=STRAIGHT_PWM;}
     if(mag>=20) {
         int active_side=turn_side ? turn_side : side;
-        if(edge_side!=active_side) {edge_side=active_side; edge_since=now;}
+        if(edge_side!=active_side) {
+            edge_side=active_side;
+            edge_since=now;
+            rolling_entry=(course_phase==BOTTOM_LEFT_BENDS && active_side<0);
+        }
         if(!turn_side) turn_side=active_side;
         centering=0;
         turn_on_led(LED_YELLOW);
         /* Quick-turn: strong turn while outer IR stays on the line.
            Reduces forward overrun on tight radius corners without increasing
            speed everywhere. Existing motor polarity deadtime is preserved. */
-        if(now-edge_since>=PIVOT_AFTER_MS)
+        /* The bottom outside bends allow a rolling entry while both left
+           sensors still see tape. An outer-only reading ends it immediately. */
+        if (raw!=12U || mask!=12U || course_phase!=BOTTOM_LEFT_BENDS)
+            rolling_entry=0U;
+        if (rolling_entry && now-edge_since<ROLL_PAIR_MS)
+            steer_strong_corner(active_side,PWM_MIN,CURVE_PWM);
+        else if(now-edge_since>=PIVOT_AFTER_MS)
             steer_strong_corner(active_side,ENABLE_REVERSE ? -REVERSE_PWM : 0,CURVE_PWM);
         else steer_strong_corner(active_side,0,CURVE_PWM);
     } else if(mag>0) {
@@ -466,10 +524,9 @@ static void follow(uint8_t mask, uint32_t now) {
         edge_side=0;
         if(!straight_active) {straight_active=1; straight_since=now;}
         uint32_t stable=now-straight_since;
-        /* Q3: Straight-only earlier acceleration; turn and recovery unchanged.
-           Do not accelerate on unconfirmed center/curve patterns. */
         int target=stable>=210U?FAST_PWM:stable>=140U?310:stable>=70U?300:STRAIGHT_PWM;
-        target=map_straight_target(now,stable,target);
+        int map_limit=straight_speed_limit();
+        if (map_limit>FAST_PWM && stable>=100U) target=map_limit;
         cruise_pwm=limit(cruise_pwm+2,STRAIGHT_PWM,target);
         center_drive(0,cruise_pwm);
         turn_on_led(LED_GREEN);
@@ -478,6 +535,9 @@ static void follow(uint8_t mask, uint32_t now) {
 }
 /* Reset all run-specific history; prevents previous runs changing the next start. */
 static void reset_tracking_for_start(uint32_t now) {
+    enter_phase(requested_x ? SENSOR_ONLY : START_STRAIGHT,now);
+    last_line_at=now;
+    rolling_entry=0U;
     straight_since=now; edge_since=now; straight_active=0;
     edge_side=0; cruise_pwm=STRAIGHT_PWM;
     last_side=0; last_error=0; lost_since=now;
@@ -610,6 +670,7 @@ int main(void)
     if ((uint32_t)(now-last_control)<CONTROL_MS) continue;
     last_control=now;
     uint8_t mask=filtered_sensors(raw);
+    update_course(raw,mask,now);
     /* An all-black reading before arming should not trigger the turn logic. */
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
     mask=select_line(mask);
@@ -643,13 +704,30 @@ int main(void)
         }
         candidate_edge=0U;
     } else candidate_edge=0;
-    if(raw!=6 && mask!=6) {straight_active=0; cruise_pwm=STRAIGHT_PWM;}
-    if(raw!=6 && mask==6) {
-        cruise_pwm=STRAIGHT_PWM;
+    /* On a mapped straight, four isolated inner-sensor samples can spend
+       a full reserve. Only centered samples earn it back. Keep steering
+       during the correction and hold the existing speed for those samples. */
+    if (raw==6U && mask==6U) {
+        if (center_credit<CENTER_CREDIT_MAX) ++center_credit;
+    } else if (straight_active && !turn_side && straight_speed_limit()>FAST_PWM &&
+               center_credit>=2U && now-straight_since>=70U &&
+               (raw==2U || raw==4U || raw==6U) &&
+               (mask==2U || mask==4U || mask==6U)) {
+        center_credit-=2U;
+        int error=mask==4U ? -10 : mask==2U ? 10 : 0;
+        if (error) last_side=error<0 ? -1 : 1;
+        tracked_error=error;
+        center_drive(error,cruise_pwm);
+        continue;
+    } else {
+        center_credit=0U;
         straight_active=0;
+        cruise_pwm=STRAIGHT_PWM;
+    }
+    if(raw!=6 && mask==6) {
         reset_center_pd();
     }
-    follow(mask,now);
+    follow(raw,mask,now);
     if(raw!=6 && mask==6) straight_active=0;
   }
   /* USER CODE END 3 */
