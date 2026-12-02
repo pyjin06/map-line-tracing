@@ -175,7 +175,7 @@ static uint32_t left_ready, right_ready;
 /* 바깥 센서 입력을 6ms 확인한 뒤 회전을 확정한다.
    3샘플 다수결 필터는 유지하고 초기 반응만 2ms 앞당긴다. */
 #define EDGE_CONFIRM_MS 6U
-#define OPPOSITE_CONFIRM_MS 40U
+#define OPPOSITE_CONFIRM_MS 32U
 #define AMBIGUOUS_LIMIT_MS 80U
 static uint8_t candidate_edge;
 static uint32_t candidate_since;
