@@ -159,10 +159,10 @@ static uint8_t centering;
 #define ENABLE_REVERSE 1 /* verify motor driver supports reverse */
 #define SWAP_MOTOR_SIDES 0
 /* Optional: boost ONLY the OUTER REAR wheel during strong corners.
-   Off by default until wheel channel wiring is physically verified.
+   Keep disabled until wheel channel wiring is physically verified.
    Pair 12 = the first forward/reverse PWM pair, pair 34 = the second.
    These are ASSUMPTIONS, not established hardware facts. */
-#define REAR_CORNER_ASSIST 1
+#define REAR_CORNER_ASSIST 0
 #define REAR_BOOST_PWM 12
 #define LEFT_REAR_PAIR_IS_34 1
 #define RIGHT_REAR_PAIR_IS_34 1
@@ -172,9 +172,9 @@ static uint8_t centering;
 #endif
 static int applied_left, applied_right;
 static uint32_t left_ready, right_ready;
-/* Confirm outer sensor for 8 ms before committing to turn (previously 12 ms).
-   Majority filtered sensors remain enabled to suppress brief IR glitches. */
-#define EDGE_CONFIRM_MS 8U
+/* 바깥 센서 입력을 6ms 확인한 뒤 회전을 확정한다.
+   3샘플 다수결 필터는 유지하고 초기 반응만 2ms 앞당긴다. */
+#define EDGE_CONFIRM_MS 6U
 #define OPPOSITE_CONFIRM_MS 40U
 #define AMBIGUOUS_LIMIT_MS 80U
 static uint8_t candidate_edge;
@@ -425,25 +425,27 @@ static void follow(uint8_t mask, uint32_t now) {
     smooth_error=(3*smooth_error+error)/4;
     int mag=abs(error);
     int side=error<0?-1:1;
-    if(error) last_side=side;
+    /* 코너 주행 중에는 순간적인 센서 오차 부호로 복구 방향을 바꾸지 않는다. */
+    if(error) last_side=turn_side ? turn_side : side;
     if(mag>=20 || turn_side) {reset_center_pd(); straight_active=0; cruise_pwm=STRAIGHT_PWM;}
     if(mag>=20) {
-        if(edge_side!=side) {edge_side=side; edge_since=now;}
-        turn_side=side; centering=0;
+        int active_side=turn_side ? turn_side : side;
+        if(edge_side!=active_side) {edge_side=active_side; edge_since=now;}
+        if(!turn_side) turn_side=active_side;
+        centering=0;
         turn_on_led(LED_YELLOW);
         /* Quick-turn: strong turn while outer IR stays on the line.
            Reduces forward overrun on tight radius corners without increasing
            speed everywhere. Existing motor polarity deadtime is preserved. */
         if(now-edge_since>=PIVOT_AFTER_MS)
-            steer_strong_corner(side,ENABLE_REVERSE ? -REVERSE_PWM : 0,CURVE_PWM);
-        else steer_strong_corner(side,0,CURVE_PWM);
+            steer_strong_corner(active_side,ENABLE_REVERSE ? -REVERSE_PWM : 0,CURVE_PWM);
+        else steer_strong_corner(active_side,0,CURVE_PWM);
     } else if(mag>0) {
         edge_side=0; centering=0;
-        if(turn_side) turn_side=side;
         turn_on_led(LED_YELLOW);
         if(turn_side) {
             int correction=limit(abs(smooth_error)*3,12,42);
-            steer(side,270-correction,270+correction);
+            steer(turn_side,270-correction,270+correction);
         } else {
             straight_active=0;
             cruise_pwm=STRAIGHT_PWM;
@@ -633,6 +635,13 @@ int main(void)
             else drive(280,200);
             continue;
         }
+        /* 반대 방향 후보는 확인 시간이 지난 뒤에만 코너 상태에 반영한다. */
+        if(turn_side && side!=turn_side) {
+            turn_side=side;
+            edge_side=0;
+            centering=0U;
+        }
+        candidate_edge=0U;
     } else candidate_edge=0;
     if(raw!=6 && mask!=6) {straight_active=0; cruise_pwm=STRAIGHT_PWM;}
     if(raw!=6 && mask==6) {
