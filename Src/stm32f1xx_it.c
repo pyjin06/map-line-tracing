@@ -20,9 +20,9 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "stm32f1xx_it.h"
-#include "race_timer.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "race_timer.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -42,7 +42,7 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
-extern volatile uint32_t q5_tim6_irq_count;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -204,16 +204,14 @@ void SysTick_Handler(void)
   */
 void TIM6_IRQHandler(void)
 {
-	/* USER CODE BEGIN TIM6_IRQn 0 */
-	++q5_tim6_irq_count;
-	RaceTimer_TIM6_IRQHandler(&htim6);
-	return;
-	/* USER CODE END TIM6_IRQn 0 */
+  /* USER CODE BEGIN TIM6_IRQn 0 */
+  RaceTimer_TIM6_IRQHandler(&htim6);
+  return;
+  /* USER CODE END TIM6_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim6);
+  /* USER CODE BEGIN TIM6_IRQn 1 */
 
-	HAL_TIM_IRQHandler(&htim6);
-
-	/* USER CODE BEGIN TIM6_IRQn 1 */
-	/* USER CODE END TIM6_IRQn 1 */
+  /* USER CODE END TIM6_IRQn 1 */
 }
 
 /* USER CODE BEGIN 1 */

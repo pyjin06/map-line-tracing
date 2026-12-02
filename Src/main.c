@@ -101,7 +101,7 @@ TIM_HandleTypeDef htim7;
 TIM_HandleTypeDef htim8;
 
 UART_HandleTypeDef huart1;
-I2C_HandleTypeDef hi2c1; /* OLED via I2C1: configured in CubeMX */
+I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 
 /* USER CODE BEGIN PV */
 /* Tune on the actual robot before track evaluation. */
@@ -140,13 +140,6 @@ static int straight_active, edge_side, cruise_pwm=STRAIGHT_PWM;
 #define ENABLE_COORDINATE_INPUT 1
 #define COORDINATE_ERROR_STEP 10
 #define COORDINATE_KEY_DEBOUNCE_MS 60U
-/* Debug flags: inspect using STM32CubeIDE Live Expressions if necessary. */
-#define Q5_KEY1_DIAG_LED 1 /* set 0 after start works, to restore coordinate LEDs */
-volatile uint32_t q5_tim6_irq_count = 0U; /* incremented in TIM6 IRQ patch */
-volatile uint8_t q5_boot_stage = 0U;
-volatile uint8_t q5_diag_state = 0U;
-/* q5_diag_state: 1=no timer interrupts, 2=KEY1 low but timer inactive,
-   3=ready for KEY1, 4=timer running; 11/12=initialization failure. */
 static uint8_t timer_was_running = 0U;
 static uint8_t finish_latched = 0U;
 static uint8_t finish_armed = 0U;
@@ -169,7 +162,7 @@ static uint8_t centering;
    Off by default until wheel channel wiring is physically verified.
    Pair 12 = the first forward/reverse PWM pair, pair 34 = the second.
    These are ASSUMPTIONS, not established hardware facts. */
-#define REAR_CORNER_ASSIST 0
+#define REAR_CORNER_ASSIST 1
 #define REAR_BOOST_PWM 12
 #define LEFT_REAR_PAIR_IS_34 1
 #define RIGHT_REAR_PAIR_IS_34 1
@@ -517,39 +510,6 @@ static void update_coordinate_input(uint32_t now) {
     else if (requested_x>0) turn_on_led(LED_RED);
     else turn_on_led(LED_GREEN);
 }
-/* The TA library remains authoritative for elapsed time, buzzer and OLED.
-   A diagnostic LED intentionally does not trigger the motors on its own. */
-static void q5_start_diagnostic(uint32_t now) {
-#if Q5_KEY1_DIAG_LED
-    /* Green during actual run is set by regular line-following code. */
-    if (now >= 300U && q5_tim6_irq_count == 0U) {
-        q5_diag_state = 1U;   /* RED: ISR patch missing / TIM6 not ticking */
-        turn_on_led(LED_RED);
-    } else if (HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_3) == GPIO_PIN_RESET) {
-        q5_diag_state = 2U;   /* YELLOW: physical KEY1 low; TA timer still idle */
-        turn_on_led(LED_YELLOW);
-    } else {
-        q5_diag_state = 3U;   /* BLUE: interrupts observed, waiting for KEY1 */
-        turn_on_led(LED_BLUE);
-    }
-#else
-    (void)now;
-#endif
-}
-
-static void q5_failure(uint8_t stage) {
-    q5_diag_state = stage;
-    motor_stop();
-    /* Blink RED on init failure, staying here to make failure visible.
-       In IDE Live Expressions read q5_boot_stage and q5_diag_state. */
-    while (1) {
-        turn_on_led(LED_RED);
-        HAL_Delay(200U);
-        turn_off_led();
-        HAL_Delay(200U);
-    }
-}
-
 /* The RaceTimer library now performs finish timing, 1-s buzzer and OLED. */
 
 /* USER CODE END 0 */
@@ -580,9 +540,7 @@ int main(void)
   MX_TIM4_Init();
   MX_TIM5_Init();
   MX_TIM6_Init();
-  q5_boot_stage = 10U; /* before I2C init */
   MX_I2C1_Init();
-  q5_boot_stage = 11U; /* I2C init function returned */
 
   /* USER CODE BEGIN 2 */
   if (HAL_TIM_PWM_Start(&htim8,TIM_CHANNEL_1)!=HAL_OK) Error_Handler();
@@ -597,20 +555,8 @@ int main(void)
   /* TIM6 IRQ priority 0/0 is explicitly required by the new TA notice. */
   HAL_NVIC_SetPriority(TIM6_IRQn,0U,0U);
   HAL_NVIC_EnableIRQ(TIM6_IRQn);
-  /* RaceTimer_Init is the TA-supplied official timing API. */
-  q5_boot_stage = 20U;
-  if (RaceTimer_Init(&htim6,&hi2c1)!=HAL_OK) q5_failure(11U);
-  q5_boot_stage = 21U;
-
-  /* If RaceTimer_Init left TIM6 stopped, start its 1ms update IRQ.
-     If already started, do not touch library ownership of the timer. */
-  if ((TIM6->CR1 & TIM_CR1_CEN) == 0U) {
-      if (HAL_TIM_Base_Start_IT(&htim6) != HAL_OK) q5_failure(12U);
-  } else if ((TIM6->DIER & TIM_DIER_UIE) == 0U) {
-      __HAL_TIM_ENABLE_IT(&htim6, TIM_IT_UPDATE);
-  }
-  HAL_NVIC_EnableIRQ(TIM6_IRQn);
-  q5_boot_stage = 22U;
+  /* RaceTimer_Init starts/manages the timing subsystem per TA API. */
+  if (RaceTimer_Init(&htim6,&hi2c1)!=HAL_OK) Error_Handler();
   last_control=HAL_GetTick();
   /* USER CODE END 2 */
 
@@ -619,17 +565,15 @@ int main(void)
   {
     /* USER CODE END WHILE */
     /* USER CODE BEGIN 3 */
-    uint32_t now=HAL_GetTick();
     uint8_t timer_running = RaceTimer_IsRunning() ? 1U : 0U;
+    uint32_t now=HAL_GetTick();
 
     /* The library, not this file, handles KEY1 and the timing state. */
     if (!timer_running) {
-        if (timer_was_running || finish_latched)
-            motor_stop();
+        motor_stop();
         timer_was_running=0U;
         finish_latched=0U;
         update_coordinate_input(now);
-        q5_start_diagnostic(now);
         continue;
     }
     /* Guard against unexpected library behavior after Finish():
@@ -639,7 +583,6 @@ int main(void)
         continue;
     }
 
-    q5_diag_state = 4U; /* library officially reports a running race */
     /* A rising edge of the library's running flag marks a new attempt. */
     if (!timer_was_running) {
         timer_was_running=1U;
@@ -656,9 +599,9 @@ int main(void)
         finish_armed=1U;
 
     if (finish_armed && raw==0x0FU) {
-        motor_stop();          /* Stop safely before RaceTimer's 1-s buzzer. */
         finish_latched=1U;
-        RaceTimer_Finish();    /* Official timer stop + OLED + 1-s beep. */
+        RaceTimer_Finish();    /* Capture finish before changing motor outputs. */
+        motor_stop();          /* The library never stops the motors itself. */
         continue;
     }
 
@@ -1507,11 +1450,16 @@ static void MX_TIM8_Init(void)
 
 /**
 
-  * @brief I2C1 Initialization Function. CubeMX must configure I2C1 pins
-  *        and STM32F1 HAL I2C MSP; replacing main.c alone cannot do so.
+  * @brief I2C1 Initialization Function (100 kHz, 7-bit addressing).
   */
 static void MX_I2C1_Init(void)
 {
+  /* USER CODE BEGIN I2C1_Init 0 */
+
+  /* USER CODE END I2C1_Init 0 */
+  /* USER CODE BEGIN I2C1_Init 1 */
+
+  /* USER CODE END I2C1_Init 1 */
   hi2c1.Instance = I2C1;
   hi2c1.Init.ClockSpeed = 100000;
   hi2c1.Init.DutyCycle = I2C_DUTYCYCLE_2;
@@ -1522,6 +1470,9 @@ static void MX_I2C1_Init(void)
   hi2c1.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
   hi2c1.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
   if (HAL_I2C_Init(&hi2c1) != HAL_OK) Error_Handler();
+  /* USER CODE BEGIN I2C1_Init 2 */
+
+  /* USER CODE END I2C1_Init 2 */
 }
 
 /**
