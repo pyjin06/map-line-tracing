@@ -132,6 +132,9 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 static uint32_t straight_since, edge_since;
 static int straight_active, edge_side, cruise_pwm=STRAIGHT_PWM;
 #define CURVE_PWM 330
+#define ROLL_OUTER_PWM 345
+#define ROLL_PAIR_LIMIT_MS 36U
+static uint8_t rolling_pair;
 #define SEARCH_PWM 300
 /* TA's RaceTimer owns KEY1 timing, 1-second buzzer and OLED display.
    The finish detector is armed only AFTER departing the start stripe. */
@@ -402,7 +405,7 @@ static int map_straight_target(uint32_t now, uint32_t stable, int base_target) {
 #endif
     return base_target;
 }
-static void follow(uint8_t mask, uint32_t now) {
+static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
     if (!mask) {
         reset_center_pd();
         straight_active=0; cruise_pwm=STRAIGHT_PWM; edge_side=0;
@@ -430,14 +433,24 @@ static void follow(uint8_t mask, uint32_t now) {
     if(mag>=20 || turn_side) {reset_center_pd(); straight_active=0; cruise_pwm=STRAIGHT_PWM;}
     if(mag>=20) {
         int active_side=turn_side ? turn_side : side;
-        if(edge_side!=active_side) {edge_side=active_side; edge_since=now;}
+        uint8_t pair=active_side<0 ? 12U : 3U;
+        uint8_t inner=active_side<0 ? 4U : 2U;
+        if(edge_side!=active_side) {
+            edge_side=active_side;
+            edge_since=now;
+            rolling_pair=(requested_x==0 && raw==pair && mask==pair);
+        }
         if(!turn_side) turn_side=active_side;
         centering=0;
         turn_on_led(LED_YELLOW);
-        /* Quick-turn: strong turn while outer IR stays on the line.
-           Reduces forward overrun on tight radius corners without increasing
-           speed everywhere. Existing motor polarity deadtime is preserved. */
-        if(now-edge_since>=PIVOT_AFTER_MS)
+        /* The raw sample can return inward one cycle before the filter.
+           Outer-only, missing or contradictory tape cancels rolling for
+           this edge episode. A persistent pair also needs a tighter turn. */
+        if(mask!=pair || (raw!=pair && raw!=inner && raw!=6U && raw!=(pair|6U)))
+            rolling_pair=0U;
+        if(rolling_pair && now-edge_since<ROLL_PAIR_LIMIT_MS)
+            steer_strong_corner(active_side,PWM_MIN,ROLL_OUTER_PWM);
+        else if(now-edge_since>=PIVOT_AFTER_MS)
             steer_strong_corner(active_side,ENABLE_REVERSE ? -REVERSE_PWM : 0,CURVE_PWM);
         else steer_strong_corner(active_side,0,CURVE_PWM);
     } else if(mag>0) {
@@ -445,7 +458,13 @@ static void follow(uint8_t mask, uint32_t now) {
         turn_on_led(LED_YELLOW);
         if(turn_side) {
             int correction=limit(abs(smooth_error)*3,12,42);
-            steer(turn_side,270-correction,270+correction);
+            uint8_t inner=turn_side<0 ? 4U : 2U;
+            uint8_t wide=turn_side<0 ? 14U : 7U;
+            /* Carry speed as the footprint comes back toward the center.
+               Uncertain/disconnected footprints use the GTY correction. */
+            int base=(requested_x==0 && raw==mask && (mask==inner || mask==wide)) ?
+                     STRAIGHT_PWM : 270;
+            steer(turn_side,base-correction,base+correction);
         } else {
             straight_active=0;
             cruise_pwm=STRAIGHT_PWM;
@@ -649,7 +668,7 @@ int main(void)
         straight_active=0;
         reset_center_pd();
     }
-    follow(mask,now);
+    follow(raw,mask,now);
     if(raw!=6 && mask==6) straight_active=0;
   }
   /* USER CODE END 3 */
