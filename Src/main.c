@@ -255,6 +255,8 @@ void turn_off_led(void);
 /* Private user code ---------------------------------------------------------*/
 
 /* USER CODE BEGIN 0 */
+#include "encoder_pace.h"
+
 void turn_on_led(int color) {
     GPIOE->ODR = (GPIOE->ODR & ~0x1CU) | color;
 }
@@ -401,9 +403,9 @@ static int map_straight_target(uint32_t now, uint32_t stable, int base_target) {
     if (requested_x == 0 && stable >= MAP_CENTER_STABLE_MS &&
         map_is_known_straight(now-run_started_at) &&
         base_target < MAP_STRAIGHT_PWM)
-        return MAP_STRAIGHT_PWM;
+        base_target=MAP_STRAIGHT_PWM;
 #endif
-    return base_target;
+    return encoder_pace_target(stable,base_target);
 }
 static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
     if (!mask) {
@@ -497,6 +499,7 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
 }
 /* Reset all run-specific history; prevents previous runs changing the next start. */
 static void reset_tracking_for_start(uint32_t now) {
+    encoder_pace_start(now);
     straight_since=now; edge_since=now; straight_active=0;
     edge_side=0; cruise_pwm=STRAIGHT_PWM;
     last_side=0; last_error=0; lost_since=now;
@@ -529,7 +532,7 @@ static void update_coordinate_input(uint32_t now) {
 #endif
     if (requested_x<0) turn_on_led(LED_BLUE);
     else if (requested_x>0) turn_on_led(LED_RED);
-    else turn_on_led(LED_GREEN);
+    else turn_on_led(pace_trained_mask ? (LED_GREEN | LED_BLUE) : LED_GREEN);
 }
 /* The RaceTimer library now performs finish timing, 1-s buzzer and OLED. */
 
@@ -623,12 +626,14 @@ int main(void)
         finish_latched=1U;
         RaceTimer_Finish();    /* Capture finish before changing motor outputs. */
         motor_stop();          /* The library never stops the motors itself. */
+        encoder_pace_finish();
         continue;
     }
 
     if ((uint32_t)(now-last_control)<CONTROL_MS) continue;
     last_control=now;
     uint8_t mask=filtered_sensors(raw);
+    encoder_pace_sample(raw,mask,now);
     /* An all-black reading before arming should not trigger the turn logic. */
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
     mask=select_line(mask);
