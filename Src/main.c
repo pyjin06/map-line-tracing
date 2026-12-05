@@ -122,7 +122,9 @@ static uint32_t edge_since;
 static int center_score, edge_side, cruise_pwm=STRAIGHT_PWM;
 #define CURVE_PWM 330
 #define ROLL_OUTER_PWM 345
-#define ROLL_PAIR_LIMIT_MS 36U
+#define ROLL_HOLD_MS 12
+#define ROLL_COAST_MS 44
+#define ROLL_PIVOT_MS 58U
 static uint8_t rolling_pair;
 #define SEARCH_PWM 300
 /* TA's RaceTimer owns KEY1 timing, 1-second buzzer and OLED display.
@@ -434,14 +436,22 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
         if(!turn_side) turn_side=active_side;
         centering=0;
         turn_on_led(LED_YELLOW);
-        /* The raw sample can return inward one cycle before the filter.
-           Outer-only, missing or contradictory tape cancels rolling for
-           this edge episode. A persistent pair also needs a tighter turn. */
+        /* Outer-only, missing or contradictory tape ends the forward arc. */
         if(mask!=pair || (raw!=pair && raw!=inner && raw!=6U && raw!=(pair|6U)))
             rolling_pair=0U;
-        if(rolling_pair && now-edge_since<ROLL_PAIR_LIMIT_MS)
-            steer_strong_corner(active_side,PWM_MIN,ROLL_OUTER_PWM);
-        else if(now-edge_since>=PIVOT_AFTER_MS)
+        uint32_t age=now-edge_since;
+        if(rolling_pair && age<ROLL_PIVOT_MS) {
+            int inner_pwm=0;
+            if(age<ROLL_COAST_MS) {
+                int ramp_ms=ROLL_COAST_MS-ROLL_HOLD_MS;
+                int tightening=(int)age-ROLL_HOLD_MS;
+                /* The raw sample moves inward before the filter catches
+                   up. Ease tightening a little while awaiting confirmation. */
+                if(raw!=pair) tightening-=8;
+                inner_pwm=PWM_MIN*(ramp_ms-limit(tightening,0,ramp_ms))/ramp_ms;
+            }
+            steer_strong_corner(active_side,inner_pwm,ROLL_OUTER_PWM);
+        } else if(age>=PIVOT_AFTER_MS)
             steer_strong_corner(active_side,ENABLE_REVERSE ? -REVERSE_PWM : 0,CURVE_PWM);
         else steer_strong_corner(active_side,0,CURVE_PWM);
     } else if(mag>0) {
@@ -622,6 +632,7 @@ int main(void)
     if(turn_side<0 && mask==2) side=1;
     if(turn_side>0 && mask==4) side=-1;
     if(side && (!turn_side || side!=turn_side)) {
+        rolling_pair=0U;
         reset_center_pd();
         uint32_t wait=turn_side ? OPPOSITE_CONFIRM_MS : EDGE_CONFIRM_MS;
         uint8_t direction_key=side<0?8:1;
