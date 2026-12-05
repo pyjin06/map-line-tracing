@@ -46,6 +46,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "lap_log.h"
 #include "race_timer.h"  /* TA-supplied library, NOT a local race_timer.c */
 
 /* USER CODE END Includes */
@@ -594,10 +595,14 @@ int main(void)
 
     /* The library, not this file, handles KEY1 and the timing state. */
     if (!timer_running) {
+        uint8_t reverse=applied_left<0 || applied_right<0;
         motor_stop();
+        if (timer_was_running && !finish_latched)
+            lap_log_end(now,LAP_INTERRUPTED,pace_trained_mask!=0U,reverse);
         timer_was_running=0U;
         finish_latched=0U;
         update_coordinate_input(now);
+        lap_log_uart_idle();
         continue;
     }
     /* Guard against unexpected library behavior after Finish():
@@ -612,6 +617,7 @@ int main(void)
         timer_was_running=1U;
         run_started_at=now;
         reset_tracking_for_start(now);
+        lap_log_start(now,pace_trained_mask!=0U);
         last_control=now-CONTROL_MS;
     }
 
@@ -623,10 +629,12 @@ int main(void)
         finish_armed=1U;
 
     if (finish_armed && raw==0x0FU) {
+        uint8_t reverse=applied_left<0 || applied_right<0;
         finish_latched=1U;
         RaceTimer_Finish();    /* Capture finish before changing motor outputs. */
         motor_stop();          /* The library never stops the motors itself. */
         encoder_pace_finish();
+        lap_log_end(now,LAP_STRIPE,pace_trained_mask!=0U,reverse);
         continue;
     }
 
@@ -634,6 +642,8 @@ int main(void)
     last_control=now;
     uint8_t mask=filtered_sensors(raw);
     encoder_pace_sample(raw,mask,now);
+    lap_log_sample(now,pace_invalid ? LAP_UNKNOWN : pace_bends,
+                   mask==0U,applied_left<0 || applied_right<0);
     /* An all-black reading before arming should not trigger the turn logic. */
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
     mask=select_line(mask);
