@@ -46,6 +46,8 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "lap_preview.h"
+#include "preview_odometer.h"
 #include "race_timer.h"  /* TA-supplied library, NOT a local race_timer.c */
 
 /* USER CODE END Includes */
@@ -113,6 +115,8 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 #define STRAIGHT_PWM 290
 #define FAST_PWM 325
 #define CRUISE_PEAK_PWM 355
+#define PREVIEW_STRAIGHT_PWM 375
+#define PREVIEW_APPROACH_PWM 305
 #define CENTER_SCORE_MAX 120
 #define INNER_SAMPLE_COST 12
 /* Start inner-wheel reverse 4ms after strong bend detection (was 24ms).
@@ -120,6 +124,9 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 #define PIVOT_AFTER_MS 4U
 static uint32_t edge_since;
 static int center_score, edge_side, cruise_pwm=STRAIGHT_PWM;
+static PreviewHint route_hint;
+static int route_trim;
+static uint8_t route_enabled, route_departed, route_has_distance;
 #define CURVE_PWM 330
 #define ROLL_OUTER_PWM 345
 #define ROLL_PAIR_LIMIT_MS 36U
@@ -365,11 +372,49 @@ static void center_drive(int error, int base) {
     int u=(CENTER_KP*center_filtered +
            CENTER_KD*(center_filtered-center_previous))/16;
     center_previous=center_filtered;
-    u=limit(u,-CENTER_LIMIT,CENTER_LIMIT);
+    u=limit(u+route_trim,-CENTER_LIMIT,CENTER_LIMIT);
     /* Limit abrupt changes in steering, not forward speed. */
     center_output+=limit(u-center_output,-6,6);
     drive(base+center_output,base-center_output);
 }
+/* The same stripe exit anchors teaching and replay. If the car started
+   just behind the stripe, discard observations from before the crossing. */
+static void sample_route(uint32_t now, uint8_t raw, uint8_t filtered) {
+    route_hint=PREVIEW_NONE;
+    route_trim=0;
+    if (!route_enabled) return;
+    if (!finish_armed && (raw==15U || filtered==15U)) {
+        if (route_departed) preview_start();
+        route_departed=route_has_distance=0U;
+        return;
+    }
+    if (!route_departed) {
+        if (!raw || !filtered) return;
+        preview_odo_start();
+        route_departed=1U;
+    }
+    int straight_forward=!turn_side && (raw & filtered) && !((raw | filtered) & 9U) &&
+                         applied_left>0 && applied_right>0 && abs(applied_left-applied_right)<=50;
+    uint32_t distance=0U;
+    int valid=preview_odo_sample(now,straight_forward,&distance);
+    if (valid<0) {
+        route_enabled=0U;
+        preview_disable();
+        return;
+    }
+    if (!valid) return;
+    route_has_distance=1U;
+    PreviewHint hint=preview_sample(now,distance,raw,filtered);
+    if (!finish_armed || !raw || !filtered) return;
+    route_hint=hint;
+    /* A predicted turn can tighten a live inner-sensor correction.
+       On centered tape the map can change speed only. */
+    if (raw==filtered) {
+        if (hint==PREVIEW_LEFT && raw==4U) route_trim=-12;
+        if (hint==PREVIEW_RIGHT && raw==2U) route_trim=12;
+    }
+}
+
 /* Score the physical samples before any ambiguous line is selected or
    the start stripe is converted into a center reading. */
 static void update_cruise(uint8_t raw, uint8_t filtered) {
@@ -391,6 +436,11 @@ static void update_cruise(uint8_t raw, uint8_t filtered) {
         if (center_score>=95) target=CRUISE_PEAK_PWM;
         else if (center_score>=55) target=330;
         else if (center_score>=25) target=310;
+        if (centered && route_hint==PREVIEW_FAST && center_score>=55)
+            target=PREVIEW_STRAIGHT_PWM;
+        else if ((route_hint==PREVIEW_LEFT || route_hint==PREVIEW_RIGHT) &&
+                 target>PREVIEW_APPROACH_PWM)
+            target=PREVIEW_APPROACH_PWM;
     }
     /* A single inner correction keeps most of the speed. Repeated ones
        spend confidence faster than centered samples can restore it. */
@@ -479,6 +529,12 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
 }
 /* Reset all run-specific history; prevents previous runs changing the next start. */
 static void reset_tracking_for_start(uint32_t now) {
+    route_enabled=(requested_x==0);
+    route_departed=route_has_distance=0U;
+    route_hint=PREVIEW_NONE;
+    route_trim=0;
+    preview_start();
+    if (!route_enabled) preview_disable();
     center_score=0; edge_since=now;
     edge_side=0; cruise_pwm=STRAIGHT_PWM;
     last_side=0; last_error=0; lost_since=now;
@@ -511,7 +567,7 @@ static void update_coordinate_input(uint32_t now) {
 #endif
     if (requested_x<0) turn_on_led(LED_BLUE);
     else if (requested_x>0) turn_on_led(LED_RED);
-    else turn_on_led(LED_GREEN);
+    else turn_on_led(preview_trained() ? LED_GREEN|LED_BLUE : LED_GREEN);
 }
 /* The RaceTimer library now performs finish timing, 1-s buzzer and OLED. */
 
@@ -605,12 +661,14 @@ int main(void)
         finish_latched=1U;
         RaceTimer_Finish();    /* Capture finish before changing motor outputs. */
         motor_stop();          /* The library never stops the motors itself. */
+        if (route_enabled && route_has_distance) preview_finish();
         continue;
     }
 
     if ((uint32_t)(now-last_control)<CONTROL_MS) continue;
     last_control=now;
     uint8_t mask=filtered_sensors(raw);
+    sample_route(now,raw,mask);
     update_cruise(raw,mask);
     /* An all-black reading before arming should not trigger the turn logic. */
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
