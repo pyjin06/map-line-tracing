@@ -46,6 +46,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "exit_feedback.h"
 #include "race_timer.h"  /* TA-supplied library, NOT a local race_timer.c */
 
 /* USER CODE END Includes */
@@ -115,6 +116,16 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 #define CRUISE_PEAK_PWM 355
 #define CENTER_SCORE_MAX 120
 #define INNER_SAMPLE_COST 12
+#define EXIT_WINDOW_MS 32U
+#define EXIT_EDGE_MAX_AGE_MS 120U
+static int exit_side, exit_trim;
+static uint32_t exit_edge_at, exit_center_at;
+static uint8_t exit_centered, exit_counted;
+/* Per-attempt diagnostics visible in CubeIDE Expressions after finishing. */
+static volatile struct {
+    uint32_t episodes, active_samples;
+    int peak_pwm, layout_ready;
+} corner_exit_stats;
 /* Start inner-wheel reverse 4ms after strong bend detection (was 24ms).
    PIVOT still ends from IR line reacquisition, NOT from a fixed angle/time. */
 #define PIVOT_AFTER_MS 4U
@@ -349,6 +360,62 @@ static void reset_center_pd(void) {
     center_filtered=0; center_previous=0; center_output=0;
     center_pd_valid=0;
 }
+/* Raw or filtered IR footprint: 0=center, +/-1=one coherent side,
+   2=unusable, including no line, split tape and the start/finish stripe. */
+static int footprint_side(uint8_t mask) {
+    switch (mask) {
+    case 6U: return 0;
+    case 4U: case 8U: case 12U: case 14U: return -1;
+    case 2U: case 1U: case 3U: case 7U: return 1;
+    default: return 2;
+    }
+}
+static void sample_corner_exit(uint8_t raw, uint8_t filtered, uint32_t now) {
+    exit_trim=0;
+    if (requested_x) return;
+    int a=footprint_side(raw), b=footprint_side(filtered);
+    int evidence=turn_side && a==turn_side && b==turn_side && (raw & filtered & 9U)
+                 ? turn_side : 0;
+    int forward=!a && !b && !turn_side && !exit_side && applied_left>0 &&
+                applied_right>0 && abs(applied_left-applied_right)<=24;
+    exit_feedback_sample(now,forward,evidence,applied_left,applied_right);
+    corner_exit_stats.layout_ready=exit_feedback_ready();
+    if (!finish_armed) return;
+    if (evidence) {
+        exit_side=evidence;
+        exit_edge_at=now;
+        exit_centered=exit_counted=0U;
+        return;
+    }
+    if (!exit_side) return;
+    if (now-exit_edge_at>EXIT_EDGE_MAX_AGE_MS || (a && a!=exit_side) ||
+        (b && b!=exit_side) || (exit_centered && (a || b))) {
+        exit_side=0;
+        return;
+    }
+    if (a || b) return;
+    if (!exit_centered) {
+        exit_centered=1U;
+        exit_center_at=now;
+    }
+    if (now-exit_center_at>=EXIT_WINDOW_MS) {
+        exit_side=0;
+        return;
+    }
+    exit_trim=exit_feedback_trim(now,exit_side,exit_center_at);
+    if (exit_trim>0) {
+        if (!exit_counted) ++corner_exit_stats.episodes;
+        exit_counted=1U;
+        ++corner_exit_stats.active_samples;
+        if (exit_trim>corner_exit_stats.peak_pwm) corner_exit_stats.peak_pwm=exit_trim;
+    }
+}
+static void drive_centered(int base, int pd) {
+    /* After a left turn the left wheels are the inner pair. Give that
+       side a little more forward PWM only while residual rotation agrees. */
+    int differential=pd-exit_side*exit_trim;
+    drive(base+differential,base-differential);
+}
 static void center_drive(int error, int base) {
     /* Setpoint is the BLACK-line position relative to the robot center.
        X=-1 (left of line) => line should be on the right (+10).
@@ -368,7 +435,7 @@ static void center_drive(int error, int base) {
     u=limit(u,-CENTER_LIMIT,CENTER_LIMIT);
     /* Limit abrupt changes in steering, not forward speed. */
     center_output+=limit(u-center_output,-6,6);
-    drive(base+center_output,base-center_output);
+    drive_centered(base,center_output);
 }
 /* Score the physical samples before any ambiguous line is selected or
    the start stripe is converted into a center reading. */
@@ -464,10 +531,11 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
         if(!centering) {centering=1; center_since=now;}
         if(now-center_since>=10U) {
             turn_side=0; centering=0;
-            drive(STRAIGHT_PWM,STRAIGHT_PWM);
+            drive_centered(STRAIGHT_PWM,0);
             turn_on_led(LED_GREEN);
         } else {
-            steer(turn_side,245,285);
+            if (exit_trim) drive_centered(265,0);
+            else steer(turn_side,245,285);
             turn_on_led(LED_YELLOW);
         }
     } else {
@@ -479,6 +547,12 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
 }
 /* Reset all run-specific history; prevents previous runs changing the next start. */
 static void reset_tracking_for_start(uint32_t now) {
+    exit_feedback_start(now);
+    exit_side=exit_trim=0;
+    exit_centered=exit_counted=0U;
+    corner_exit_stats.episodes=corner_exit_stats.active_samples=0U;
+    corner_exit_stats.peak_pwm=0;
+    corner_exit_stats.layout_ready=0;
     center_score=0; edge_since=now;
     edge_side=0; cruise_pwm=STRAIGHT_PWM;
     last_side=0; last_error=0; lost_since=now;
@@ -611,6 +685,7 @@ int main(void)
     if ((uint32_t)(now-last_control)<CONTROL_MS) continue;
     last_control=now;
     uint8_t mask=filtered_sensors(raw);
+    sample_corner_exit(raw,mask,now);
     update_cruise(raw,mask);
     /* An all-black reading before arming should not trigger the turn logic. */
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
