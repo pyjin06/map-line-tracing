@@ -112,25 +112,14 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 #define PWM_MIN 200 /* minimum moving PWM, verify on floor */
 #define STRAIGHT_PWM 290
 #define FAST_PWM 325
-#define FAST_AFTER_MS 160U
-/* Q4 map hints from the actual CCW main-track PHOTO + Q3A VIDEO.
-   Times below are milliseconds after KEY1, not video timestamps.
-   They are only SOFT SPEED HINTS; every steering action stays IR-guided.
-   If battery/starting point changes, times will drift, but no turn is forced. */
-#define MAP_HINTS_ENABLED 1
-#define MAP_STRAIGHT_PWM 345
-#define MAP_CENTER_STABLE_MS 120U
-#define MAP_FIRST_STRAIGHT_BEGIN 0U
-#define MAP_FIRST_STRAIGHT_END   1400U
-#define MAP_BOTTOM_STRAIGHT_BEGIN 2450U
-#define MAP_BOTTOM_STRAIGHT_END   3000U
-#define MAP_FINISH_APPROACH_BEGIN 15400U
-#define MAP_FINISH_APPROACH_END   16800U
+#define CRUISE_PEAK_PWM 355
+#define CENTER_SCORE_MAX 120
+#define INNER_SAMPLE_COST 12
 /* Start inner-wheel reverse 4ms after strong bend detection (was 24ms).
    PIVOT still ends from IR line reacquisition, NOT from a fixed angle/time. */
 #define PIVOT_AFTER_MS 4U
-static uint32_t straight_since, edge_since;
-static int straight_active, edge_side, cruise_pwm=STRAIGHT_PWM;
+static uint32_t edge_since;
+static int center_score, edge_side, cruise_pwm=STRAIGHT_PWM;
 #define CURVE_PWM 330
 #define ROLL_OUTER_PWM 345
 #define ROLL_PAIR_LIMIT_MS 36U
@@ -381,34 +370,36 @@ static void center_drive(int error, int base) {
     center_output+=limit(u-center_output,-6,6);
     drive(base+center_output,base-center_output);
 }
-/* Sensor-gated map speed hint. The plan NEVER changes turn_side,
-   motor direction, line selection or finish detection. A wrong time
-   estimate therefore cannot command an off-line turn. */
-static uint8_t map_is_known_straight(uint32_t elapsed) {
-#if MAP_HINTS_ENABLED
-    return (elapsed >= MAP_FIRST_STRAIGHT_BEGIN && elapsed < MAP_FIRST_STRAIGHT_END) ||
-           (elapsed >= MAP_BOTTOM_STRAIGHT_BEGIN && elapsed < MAP_BOTTOM_STRAIGHT_END) ||
-           (elapsed >= MAP_FINISH_APPROACH_BEGIN && elapsed < MAP_FINISH_APPROACH_END);
-#else
-    (void)elapsed;
-    return 0U;
-#endif
-}
-static int map_straight_target(uint32_t now, uint32_t stable, int base_target) {
-#if MAP_HINTS_ENABLED
-    /* The only additional command is faster STRAIGHT speed after stable
-       center detection. Never apply for an offset coordinate setpoint. */
-    if (requested_x == 0 && stable >= MAP_CENTER_STABLE_MS &&
-        map_is_known_straight(now-run_started_at) &&
-        base_target < MAP_STRAIGHT_PWM)
-        return MAP_STRAIGHT_PWM;
-#endif
-    return base_target;
+/* Score the physical samples before any ambiguous line is selected or
+   the start stripe is converted into a center reading. */
+static void update_cruise(uint8_t raw, uint8_t filtered) {
+    int centered=raw==6U && filtered==6U;
+    int overlapping_inner=(raw & filtered)!=0U && ((raw | filtered) & 9U)==0U;
+    if (turn_side || !overlapping_inner || (requested_x && !centered)) {
+        center_score=0;
+        cruise_pwm=STRAIGHT_PWM;
+        return;
+    }
+    center_score=limit(center_score+(centered ? 1 : -INNER_SAMPLE_COST),0,CENTER_SCORE_MAX);
+    int target=STRAIGHT_PWM;
+    if (requested_x) {
+        /* The offset controller keeps the GTY ceiling and centered ramp. */
+        if (center_score>=106) target=FAST_PWM;
+        else if (center_score>=71) target=310;
+        else if (center_score>=36) target=300;
+    } else {
+        if (center_score>=95) target=CRUISE_PEAK_PWM;
+        else if (center_score>=55) target=330;
+        else if (center_score>=25) target=310;
+    }
+    /* A single inner correction keeps most of the speed. Repeated ones
+       spend confidence faster than centered samples can restore it. */
+    cruise_pwm=limit(cruise_pwm+(centered ? 2 : -5),STRAIGHT_PWM,target);
 }
 static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
     if (!mask) {
         reset_center_pd();
-        straight_active=0; cruise_pwm=STRAIGHT_PWM; edge_side=0;
+        edge_side=0;
         centering=0;
         if (!losing) { losing=1; lost_since=now; }
         uint32_t elapsed=now-lost_since;
@@ -430,7 +421,7 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
     int side=error<0?-1:1;
     /* 코너 주행 중에는 순간적인 센서 오차 부호로 복구 방향을 바꾸지 않는다. */
     if(error) last_side=turn_side ? turn_side : side;
-    if(mag>=20 || turn_side) {reset_center_pd(); straight_active=0; cruise_pwm=STRAIGHT_PWM;}
+    if(mag>=20 || turn_side) reset_center_pd();
     if(mag>=20) {
         int active_side=turn_side ? turn_side : side;
         uint8_t pair=active_side<0 ? 12U : 3U;
@@ -466,8 +457,6 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
                      STRAIGHT_PWM : 270;
             steer(turn_side,base-correction,base+correction);
         } else {
-            straight_active=0;
-            cruise_pwm=STRAIGHT_PWM;
             center_drive(error,cruise_pwm);
         }
     } else if(turn_side) {
@@ -483,13 +472,6 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
         }
     } else {
         edge_side=0;
-        if(!straight_active) {straight_active=1; straight_since=now;}
-        uint32_t stable=now-straight_since;
-        /* Q3: Straight-only earlier acceleration; turn and recovery unchanged.
-           Do not accelerate on unconfirmed center/curve patterns. */
-        int target=stable>=210U?FAST_PWM:stable>=140U?310:stable>=70U?300:STRAIGHT_PWM;
-        target=map_straight_target(now,stable,target);
-        cruise_pwm=limit(cruise_pwm+2,STRAIGHT_PWM,target);
         center_drive(0,cruise_pwm);
         turn_on_led(LED_GREEN);
     }
@@ -497,7 +479,7 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
 }
 /* Reset all run-specific history; prevents previous runs changing the next start. */
 static void reset_tracking_for_start(uint32_t now) {
-    straight_since=now; edge_since=now; straight_active=0;
+    center_score=0; edge_since=now;
     edge_side=0; cruise_pwm=STRAIGHT_PWM;
     last_side=0; last_error=0; lost_since=now;
     losing=0; seen_line=0; out_left=0; out_right=0;
@@ -629,6 +611,7 @@ int main(void)
     if ((uint32_t)(now-last_control)<CONTROL_MS) continue;
     last_control=now;
     uint8_t mask=filtered_sensors(raw);
+    update_cruise(raw,mask);
     /* An all-black reading before arming should not trigger the turn logic. */
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
     mask=select_line(mask);
@@ -640,7 +623,6 @@ int main(void)
     if(turn_side>0 && mask==4) side=-1;
     if(side && (!turn_side || side!=turn_side)) {
         reset_center_pd();
-        straight_active=0; cruise_pwm=STRAIGHT_PWM;
         uint32_t wait=turn_side ? OPPOSITE_CONFIRM_MS : EDGE_CONFIRM_MS;
         uint8_t direction_key=side<0?8:1;
         if(candidate_edge!=direction_key) {
@@ -662,14 +644,10 @@ int main(void)
         }
         candidate_edge=0U;
     } else candidate_edge=0;
-    if(raw!=6 && mask!=6) {straight_active=0; cruise_pwm=STRAIGHT_PWM;}
     if(raw!=6 && mask==6) {
-        cruise_pwm=STRAIGHT_PWM;
-        straight_active=0;
         reset_center_pd();
     }
     follow(raw,mask,now);
-    if(raw!=6 && mask==6) straight_active=0;
   }
   /* USER CODE END 3 */
 }
