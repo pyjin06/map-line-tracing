@@ -47,6 +47,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "exit_feedback.h"
+#include "trial_keys.h"
+#include "trial_log.h"
 #include "race_timer.h"  /* TA-supplied library, NOT a local race_timer.c */
 
 /* USER CODE END Includes */
@@ -134,6 +136,9 @@ static int center_score, edge_side, cruise_pwm=STRAIGHT_PWM;
 #define CURVE_PWM 330
 #define ROLL_OUTER_PWM 345
 #define ROLL_PAIR_LIMIT_MS 36U
+#define ROLL_HOLD_MS 12
+#define ROLL_COAST_MS 44
+#define ROLL_PIVOT_MS 58U
 static uint8_t rolling_pair;
 #define SEARCH_PWM 300
 /* TA's RaceTimer owns KEY1 timing, 1-second buzzer and OLED display.
@@ -142,14 +147,12 @@ static uint8_t rolling_pair;
 /* Additional feature: select a lateral X coordinate while idle using KEY2/KEY3. */
 #define ENABLE_COORDINATE_INPUT 1
 #define COORDINATE_ERROR_STEP 10
-#define COORDINATE_KEY_DEBOUNCE_MS 60U
 static uint8_t timer_was_running = 0U;
 static uint8_t finish_latched = 0U;
 static uint8_t finish_armed = 0U;
 static uint32_t run_started_at = 0U;
 static int8_t requested_x = 0; /* -1 = left of line, 0 = center, +1 = right */
-static uint8_t coordinate_keys_released = 1U;
-static uint32_t coordinate_key_since = 0U;
+static FieldMode selected_mode=FIELD_SENSOR, run_mode=FIELD_SENSOR;
 static uint8_t history[4];
 static int last_side = 0, last_error = 0;
 static uint32_t lost_since;
@@ -463,6 +466,16 @@ static void update_cruise(uint8_t raw, uint8_t filtered) {
        spend confidence faster than centered samples can restore it. */
     cruise_pwm=limit(cruise_pwm+(centered ? 2 : -5),STRAIGHT_PWM,target);
 }
+/* Mode 11 tapers the inner wheel through a confirmed pair. 10 and 13
+   retain their fixed rolling PWM and shorter release time. */
+static int rolling_inner_pwm(uint32_t age, int returning_inward) {
+    if (run_mode!=FIELD_PROGRESSIVE) return PWM_MIN;
+    if (age>=ROLL_COAST_MS) return 0;
+    int ramp=ROLL_COAST_MS-ROLL_HOLD_MS;
+    int tightening=(int)age-ROLL_HOLD_MS;
+    if (returning_inward) tightening-=8;
+    return PWM_MIN*(ramp-limit(tightening,0,ramp))/ramp;
+}
 static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
     if (!mask) {
         reset_center_pd();
@@ -506,9 +519,11 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
            this edge episode. A persistent pair also needs a tighter turn. */
         if(mask!=pair || (raw!=pair && raw!=inner && raw!=6U && raw!=(pair|6U)))
             rolling_pair=0U;
-        if(rolling_pair && now-edge_since<ROLL_PAIR_LIMIT_MS)
-            steer_strong_corner(active_side,PWM_MIN,ROLL_OUTER_PWM);
-        else if(now-edge_since>=PIVOT_AFTER_MS)
+        uint32_t age=now-edge_since;
+        uint32_t roll_limit=run_mode==FIELD_PROGRESSIVE ? ROLL_PIVOT_MS : ROLL_PAIR_LIMIT_MS;
+        if(rolling_pair && age<roll_limit)
+            steer_strong_corner(active_side,rolling_inner_pwm(age,raw!=pair),ROLL_OUTER_PWM);
+        else if(age>=PIVOT_AFTER_MS)
             steer_strong_corner(active_side,ENABLE_REVERSE ? -REVERSE_PWM : 0,CURVE_PWM);
         else steer_strong_corner(active_side,0,CURVE_PWM);
     } else if(mag>0) {
@@ -547,7 +562,7 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
 }
 /* Reset all run-specific history; prevents previous runs changing the next start. */
 static void reset_tracking_for_start(uint32_t now) {
-    exit_feedback_start(now);
+    if (run_mode==FIELD_EXIT) exit_feedback_start(now);
     exit_side=exit_trim=0;
     exit_centered=exit_counted=0U;
     corner_exit_stats.episodes=corner_exit_stats.active_samples=0U;
@@ -568,23 +583,19 @@ static void reset_tracking_for_start(uint32_t now) {
     for (int i=0; i<4; ++i)
         history[i]=(initial & (8U>>i)) ? 7U : 0U;
 }
-/* Idle-time optional input: KEY2 cycles X=-1,0,+1; KEY3 resets X=0.
-   PE LEDs indicate the selected input. The motor PD uses this setpoint. */
-static void update_coordinate_input(uint32_t now) {
-#if ENABLE_COORDINATE_INPUT
+/* Single keys select X on release. Holding the chord selects a trial
+   while stopped; a running attempt uses the mode latched at KEY1. */
+static void update_idle_input(uint32_t now) {
     uint8_t k2=(HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_4)==GPIO_PIN_RESET);
     uint8_t k3=(HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_5)==GPIO_PIN_RESET);
-    if (!k2 && !k3 && now-coordinate_key_since>=COORDINATE_KEY_DEBOUNCE_MS)
-        coordinate_keys_released=1U;
-    if (coordinate_keys_released && (k2 || k3)) {
-        coordinate_keys_released=0U;
-        coordinate_key_since=now;
-        if (k3) requested_x=0;
-        else requested_x=(requested_x==1)?-1:(requested_x+1);
-    }
+    trial_keys_update(now,k2|(k3<<1),&selected_mode,&requested_x);
+#if !ENABLE_COORDINATE_INPUT
+    requested_x=0;
 #endif
     if (requested_x<0) turn_on_led(LED_BLUE);
     else if (requested_x>0) turn_on_led(LED_RED);
+    else if (selected_mode==FIELD_PROGRESSIVE) turn_on_led(LED_YELLOW);
+    else if (selected_mode==FIELD_EXIT) turn_on_led(LED_PURPLE);
     else turn_on_led(LED_GREEN);
 }
 /* The RaceTimer library now performs finish timing, 1-s buzzer and OLED. */
@@ -647,10 +658,14 @@ int main(void)
 
     /* The library, not this file, handles KEY1 and the timing state. */
     if (!timer_running) {
+        int reversing=applied_left<0 || applied_right<0;
         motor_stop();
+        if (timer_was_running && !finish_latched)
+            trial_log_end(now,0,reversing,corner_exit_stats.episodes);
         timer_was_running=0U;
         finish_latched=0U;
-        update_coordinate_input(now);
+        update_idle_input(now);
+        trial_log_uart_idle();
         continue;
     }
     /* Guard against unexpected library behavior after Finish():
@@ -664,7 +679,10 @@ int main(void)
     if (!timer_was_running) {
         timer_was_running=1U;
         run_started_at=now;
+        run_mode=selected_mode;
+        trial_keys_lock();
         reset_tracking_for_start(now);
+        trial_log_start(now,run_mode,requested_x);
         last_control=now-CONTROL_MS;
     }
 
@@ -676,16 +694,19 @@ int main(void)
         finish_armed=1U;
 
     if (finish_armed && raw==0x0FU) {
+        int reversing=applied_left<0 || applied_right<0;
         finish_latched=1U;
         RaceTimer_Finish();    /* Capture finish before changing motor outputs. */
         motor_stop();          /* The library never stops the motors itself. */
+        trial_log_end(now,1,reversing,corner_exit_stats.episodes);
         continue;
     }
 
     if ((uint32_t)(now-last_control)<CONTROL_MS) continue;
     last_control=now;
     uint8_t mask=filtered_sensors(raw);
-    sample_corner_exit(raw,mask,now);
+    trial_log_sample(now,mask==0U,applied_left<0 || applied_right<0);
+    if (run_mode==FIELD_EXIT) sample_corner_exit(raw,mask,now);
     update_cruise(raw,mask);
     /* An all-black reading before arming should not trigger the turn logic. */
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
@@ -697,6 +718,7 @@ int main(void)
     if(turn_side<0 && mask==2) side=1;
     if(turn_side>0 && mask==4) side=-1;
     if(side && (!turn_side || side!=turn_side)) {
+        if (run_mode==FIELD_PROGRESSIVE) rolling_pair=0U;
         reset_center_pd();
         uint32_t wait=turn_side ? OPPOSITE_CONFIRM_MS : EDGE_CONFIRM_MS;
         uint8_t direction_key=side<0?8:1;
