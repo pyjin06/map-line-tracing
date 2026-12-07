@@ -1,32 +1,9 @@
-# 05 · 반시계 맵 구간별 제어
+# 16 · 최대 출력 직선과 빠른 코너링
 
-**이번 실험** — 반시계 트랙의 굴곡 순서를 IR로 확인해 출발·우측·복귀 직선의 속도와 코너 진입을 조절한다.
+05번을 기반으로 중앙 추종 제어를 교체한 공격적 속도 실험이다. 중앙 위치에서 출발 직후부터 두 바퀴 그룹에 최대 PWM 399를 준다. 커브에서는 바깥쪽을 399로 유지하고 안쪽 출력을 줄여 돌며, 필터가 따라오기 전에 원시 IR 입력도 조향에 반영한다. 선이 가장자리 센서에 계속 머무르거나 잠깐 보이지 않으면 안쪽 바퀴 역회전으로 복구를 시도한다. 결승 판정은 기존과 동일하다.
 
-**비교 대상** — GTY
+1. 16번을 빌드해서 올리고 왼쪽 직선 중간 표식에 차를 놓는다. 앞은 맵 사진 아래쪽을 향한다.
+2. 대기 LED가 초록이면 KEY1으로 바로 출발한다. 빨강 또는 파랑이면 KEY3으로 중앙을 선택한다.
+3. 출발부터 결승까지 촬영한다. 특히 상단 안쪽 U턴을 통과하는지 본다. 기준은 기존 05번 영상의 16.5초다.
 
-## 이 브랜치에서 할 일
-
-사진의 왼쪽 출발선에서 아래쪽으로 출발한다. 두 안쪽 U턴과 마지막 복귀 직선에서 엉뚱한 구간의 가속이 나오는지 본다.
-
-## 현장 시험 순서
-
-1. 같은 배터리 조건과 중앙 추종(X=0)에서 GTY로 먼저 달려 오늘의 OLED 기록을 남긴다. 출발 위치는 왼쪽 직선 중간 표식, 방향은 사진 아래쪽이다.
-2. 14를 올려 10 → 11 → 13 → 13 → 11 → 10 순으로 비교한다. 매번 완주 여부, OLED 시간, 첫 이탈 위치를 적는다. 후보는 반복 완주한 모드 중 중앙값이 가장 짧은 것으로 고른다.
-3. 시간이 남으면 관찰한 문제에 맞춰 하나를 고른다. 직선 가속은 01·02, 인접 라인이나 S자 전환은 03·04, 코너 진입 속도는 05·06을 비교한다. 같은 코스에서 연속 주행할 수 있으면 07·08·12, 손실 구간을 수치로 확인하려면 09를 쓴다.
-4. 고른 후보와 GTY를 번갈아 다시 달린다. 8초 목표는 실제로 라인을 따라 완주한 시도의 OLED 기록으로 판단한다.
-
-| 브랜치/모드 | 학습 전·후 | 실제 완주 | OLED 시간 | 첫 이탈 위치 또는 관찰 |
-|---|---|---|---|---|
-| | | | | |
-
-## 실험 브랜치 찾기
-
-| 번호 | 실험 | 번호 | 실험 |
-|---|---|---|---|
-| [01](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/01-launch) | 출발 직선 가속 | [08](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/08-rolling-learn) | 06 + 07 |
-| [02](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/02-ramp) | 중앙 복귀 후 빠른 재가속 | [09](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/09-telemetry) | 08의 구간별 원인 진단 |
-| [03](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/03-s-turn) | S자 조향 전환 | [10](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/10-sensor-pace) | IR 신뢰도 기반 속도 |
-| [04](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/04-hairpin) | 인접 라인 오인식 억제 | [11](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/11-progressive-corner) | 코너 안쪽 바퀴 점진 감속 |
-| [05](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/05-ccw-map) | 반시계 맵 구간별 제어 | [12](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/12-lap-preview) | 한 바퀴 학습·코너 예측 |
-| [06](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/06-rolling) | 전진 코너링 | [13](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/13-corner-exit) | 코너 탈출 흔들림 보정 |
-| [07](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/07-encoder-learn) | 두 직선 거리 학습 | [14](https://github.com/pyjin06/map-line-tracing/tree/pyj-exp/14-field-compare) | 10·11·13 현장 비교 |
+399는 모터 PWM 명령 상한이다. 주행 기록과 이탈 여부는 실차에서 확인한다.

@@ -196,10 +196,12 @@ static uint8_t track_valid;
 /* Choose a contiguous black cluster, not the average of separate lines. */
 static uint8_t select_line(uint8_t mask) {
     if (!mask || mask==15) return mask;
-    /* The adjacent straight is on the outside of the upper pocket.
-       Follow the contiguous right pair only after confirming a right turn. */
-    if (mask==11U && turn_side>0 &&
-        (course_phase==LOWER_RIGHT_HAIRPIN || course_phase==UPPER_RIGHT_HAIRPIN))
+    /* Keep the turn-side pair when the distant sensor sees another lane.
+       Prior rightward tracking can identify the upper pocket on entry. */
+    if (mask==13U && turn_side<0) return 12U;
+    if (mask==11U && (turn_side>0 ||
+        (turn_side==0 && tracked_error>0 &&
+         (course_phase==UPPER_S_ENTRY || course_phase==UPPER_RIGHT_HAIRPIN))))
         return 3U;
     /* On 1110/0111 the outer sensor has already found a bend: retain
        the three-sensor footprint for a mild early correction. 1111 is
@@ -450,6 +452,78 @@ static int straight_speed_limit(void) {
     if (course_phase==RIGHT_STRAIGHT) return RIGHT_STRAIGHT_PWM;
     return FAST_PWM;
 }
+/* Heading uses the raw footprint to react sooner than the majority filter.
+   Most corners drive a wide forward arc. Reverse only when the line is
+   genuinely missing or remains under the very last sensor. */
+static int sprint_position(uint8_t mask) {
+    if (mask==14U) return -14;
+    if (mask==7U) return 14;
+    static const int position[4]={-30,-10,10,30};
+    int sum=0, count=0;
+    for (unsigned i=0; i<4U; ++i) {
+        if (mask & (8U>>i)) {
+            sum+=position[i];
+            ++count;
+        }
+    }
+    return count ? sum/count : 0;
+}
+
+static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
+    uint8_t near_mask=select_line(filtered);
+    uint8_t ahead_mask=select_line(raw);
+    if (!near_mask && !ahead_mask) {
+        centering=0U;
+        edge_side=0;
+        if (!losing) { losing=1U; lost_since=now; }
+        int side=turn_side ? turn_side : last_side;
+        uint32_t lost_age=now-lost_since;
+        turn_on_led(LED_RED);
+        if (!side && lost_age<8U) drive(PWM_MAX,PWM_MAX);
+        else steer(side ? side : 1, lost_age<12U ? 0 : -REVERSE_PWM, SEARCH_PWM);
+        return;
+    }
+
+    losing=0U;
+    int near=sprint_position(near_mask ? near_mask : ahead_mask);
+    int ahead=sprint_position(ahead_mask ? ahead_mask : near_mask);
+    /* A single sample across the line cannot flip a confirmed direction.
+       Change direction as soon as raw and filtered readings agree. */
+    if (near*ahead>0 && (abs(near)>=14 || abs(ahead)>=14))
+        turn_side=near<0 ? -1 : 1;
+    if (near*ahead<0) ahead=near;
+    if (!near && !ahead) {
+        if (!centering) { centering=1U; center_since=now; }
+        if (now-center_since>=8U) turn_side=0;
+    } else centering=0U;
+
+    int position=(near+2*ahead)/3;
+    tracked_error=position;
+    track_valid=1U;
+    if (!position) {
+        edge_side=0;
+        drive(PWM_MAX,PWM_MAX);
+        turn_on_led(LED_GREEN);
+        return;
+    }
+
+    int side=position<0 ? -1 : 1;
+    last_side=side;
+    int lookahead=limit(abs(ahead)-abs(near),0,12);
+    int cut=13*abs(position)+3*lookahead;
+    if (ahead>=14 && near>0 &&
+        (course_phase==UPPER_S_ENTRY || course_phase==UPPER_RIGHT_HAIRPIN))
+        cut+=35;
+    int inner=PWM_MAX-limit(cut,0,PWM_MAX);
+    uint8_t edge=side<0 ? 8U : 1U;
+    if (raw==edge && filtered==edge) {
+        if (edge_side!=side) { edge_side=side; edge_since=now; }
+        inner=now-edge_since>=16U ? -REVERSE_PWM : 0;
+    } else edge_side=0;
+    steer(side,inner,PWM_MAX);
+    turn_on_led(LED_YELLOW);
+}
+
 static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
     if (!mask) {
         reset_center_pd();
@@ -673,6 +747,10 @@ int main(void)
     update_course(raw,mask,now);
     /* An all-black reading before arming should not trigger the turn logic. */
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
+    if (!requested_x) {
+        sprint_follow(raw==0x0FU ? 0x06U : raw,mask,now);
+        continue;
+    }
     mask=select_line(mask);
 
     int side=0;
