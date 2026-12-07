@@ -112,6 +112,12 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 #define PWM_MIN 200 /* minimum moving PWM, verify on floor */
 #define STRAIGHT_PWM 290
 #define FAST_PWM 325
+#include "arc_pace.h"
+#define TRACK_PACE_PWM 342
+#define LONG_STRAIGHT_PACE_PWM 370
+static int pace_pwm, pace_steering;
+static uint32_t pace_clear_since;
+static uint8_t pace_encoders_ready;
 /* CCW from the stripe down the left straight. A phase names the last
    landmark seen by both raw and filtered IR, not a scheduled manoeuvre. */
 typedef enum {
@@ -194,12 +200,14 @@ static int center_filtered, center_previous, center_output;
 static uint8_t center_pd_valid;
 static uint8_t track_valid;
 /* Choose a contiguous black cluster, not the average of separate lines. */
-static uint8_t select_line(uint8_t mask) {
+static uint8_t select_line(uint8_t raw, uint8_t mask) {
     if (!mask || mask==15) return mask;
-    /* The adjacent straight is on the outside of the upper pocket.
-       Follow the contiguous right pair only after confirming a right turn. */
-    if (mask==11U && turn_side>0 &&
-        (course_phase==LOWER_RIGHT_HAIRPIN || course_phase==UPPER_RIGHT_HAIRPIN))
+    /* As on 04, discard a separated outer hit once a bend is confirmed.
+       At the upper pocket the neighbouring home straight is outside the bend. */
+    if (mask==13U && turn_side<0) return 12U;
+    if (mask==11U && (turn_side>0 ||
+        (raw==mask && turn_side==0 && track_valid && tracked_error>0 &&
+         (course_phase==UPPER_S_ENTRY || course_phase==UPPER_RIGHT_HAIRPIN))))
         return 3U;
     /* On 1110/0111 the outer sensor has already found a bend: retain
        the three-sensor footprint for a mild early correction. 1111 is
@@ -450,6 +458,84 @@ static int straight_speed_limit(void) {
     if (course_phase==RIGHT_STRAIGHT) return RIGHT_STRAIGHT_PWM;
     return FAST_PWM;
 }
+/* Only contiguous footprints that still include an inner sensor qualify.
+   The wider three-sensor pattern gives an earlier cue than waiting for the
+   centre to move all the way out to the edge. */
+static int pace_position(uint8_t mask) {
+    switch (mask) {
+    case 6U:  return 0;
+    case 4U:  return -10;
+    case 2U:  return 10;
+    case 14U: return -14;
+    case 7U:  return 14;
+    default:  return 100;
+    }
+}
+
+static int follow_at_pace(uint8_t raw, uint8_t filtered, uint32_t now, int switching) {
+    int lead = pace_position(raw);
+    int position = pace_position(filtered);
+    int eligible = finish_armed && !requested_x && course_phase != SENSOR_ONLY &&
+                   !switching && lead != 100 && position != 100 &&
+                   lead * position >= 0 && !((lead + position) * turn_side < 0);
+    if (!eligible) {
+        if (pace_encoders_ready) arc_pace_update(now, 0, 0);
+        pace_clear_since = now;
+        pace_steering = 0;
+        pace_pwm = STRAIGHT_PWM;
+        return 0;
+    }
+    if (now - pace_clear_since < 10U) return 0;
+
+    int centered = !lead && !position;
+    if (!centered) {
+        straight_active = 0;
+        centering = 0;
+    } else if (!straight_active) {
+        straight_active = 1;
+        straight_since = now;
+    }
+    if (centered && now - straight_since >= 10U) turn_side = 0;
+    int settled = centered && !turn_side && now - straight_since >= 80U;
+    int target = TRACK_PACE_PWM;
+    if (settled) {
+        int mapped = straight_speed_limit();
+        if (mapped == MAIN_STRAIGHT_PWM) target = LONG_STRAIGHT_PACE_PWM;
+        else if (mapped == RIGHT_STRAIGHT_PWM) target = MAIN_STRAIGHT_PWM;
+    }
+    /* Do not drop the cruise command on a one-sensor correction. Keep the
+       existing pace through a bend, subject to steering headroom below. */
+    if (pace_pwm < target) pace_pwm += limit(target - pace_pwm, 0, 2);
+    int error = (2 * position + lead) / 3;
+    int demand = 4 * error + 2 * (lead - position);
+    if ((course_phase == UPPER_S_ENTRY || course_phase == UPPER_RIGHT_HAIRPIN) &&
+        lead > 0 && position > 0)
+        demand += 14;  /* Tighten inward before the adjacent return straight. */
+    pace_steering += limit(demand - pace_steering, -12, 12);
+    int trim = 0;
+    if (pace_encoders_ready)
+        trim = arc_pace_update(now, settled && pace_pwm >= TRACK_PACE_PWM,
+                              !settled && (turn_side || error) && applied_left > 0 && applied_right > 0);
+    int base = limit(pace_pwm + trim, 0, PWM_MAX - abs(pace_steering));
+    drive(base + pace_steering, base - pace_steering);
+    turn_on_led(centered ? LED_GREEN : LED_YELLOW);
+
+    /* Hand the actual observed position back to 05 for a tight bend,
+       an ambiguous footprint, or line reacquisition on the next sample. */
+    tracked_error = error;
+    last_error = error;
+    smooth_error = (3 * smooth_error + error) / 4;
+    if (error) last_side = error < 0 ? -1 : 1;
+    seen_line = track_valid = 1U;
+    losing = 0U;
+    edge_side = 0;
+    candidate_edge = 0U;
+    center_credit = 0U;
+    cruise_pwm = STRAIGHT_PWM;
+    reset_center_pd();
+    return 1;
+}
+
 static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
     if (!mask) {
         reset_center_pd();
@@ -535,6 +621,10 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
 }
 /* Reset all run-specific history; prevents previous runs changing the next start. */
 static void reset_tracking_for_start(uint32_t now) {
+    pace_pwm = STRAIGHT_PWM;
+    pace_steering = 0;
+    pace_clear_since = now;
+    if (pace_encoders_ready) arc_pace_reset(now);
     enter_phase(requested_x ? SENSOR_ONLY : START_STRAIGHT,now);
     last_line_at=now;
     rolling_entry=0U;
@@ -619,6 +709,16 @@ int main(void)
   HAL_NVIC_EnableIRQ(TIM6_IRQn);
   /* RaceTimer_Init starts/manages the timing subsystem per TA API. */
   if (RaceTimer_Init(&htim6,&hi2c1)!=HAL_OK) Error_Handler();
+  /* The timer library may already have enabled a wheel counter. */
+  pace_encoders_ready = 1U;
+  for (unsigned i=0; i<4U; ++i) {
+      TIM_HandleTypeDef *wheel = arc_timer[i];
+      uint32_t enabled = TIM_CCER_CC1E | TIM_CCER_CC2E;
+      if ((wheel->Instance->CR1 & TIM_CR1_CEN) && (wheel->Instance->CCER & enabled)==enabled)
+          continue;
+      if (HAL_TIM_Encoder_Start(wheel,TIM_CHANNEL_ALL)!=HAL_OK)
+          pace_encoders_ready = 0U;
+  }
   last_control=HAL_GetTick();
   /* USER CODE END 2 */
 
@@ -670,17 +770,20 @@ int main(void)
     if ((uint32_t)(now-last_control)<CONTROL_MS) continue;
     last_control=now;
     uint8_t mask=filtered_sensors(raw);
+    uint8_t filtered=mask;
     update_course(raw,mask,now);
     /* An all-black reading before arming should not trigger the turn logic. */
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
-    mask=select_line(mask);
+    mask=select_line(raw,mask);
 
     int side=0;
     if(mask==8 || mask==12) side=-1;
     if(mask==1 || mask==3) side=1;
     if(turn_side<0 && mask==2) side=1;
     if(turn_side>0 && mask==4) side=-1;
-    if(side && (!turn_side || side!=turn_side)) {
+    int switching = side && side!=turn_side;
+    if (follow_at_pace(raw,filtered,now,switching)) continue;
+    if(switching) {
         reset_center_pd();
         straight_active=0; cruise_pwm=STRAIGHT_PWM;
         uint32_t wait=turn_side ? OPPOSITE_CONFIRM_MS : EDGE_CONFIRM_MS;
