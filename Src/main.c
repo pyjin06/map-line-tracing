@@ -110,15 +110,15 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 #define CONTROL_MS 2U
 #define PWM_MAX 399
 #define PWM_MIN 200 /* minimum moving PWM, verify on floor */
-#define STRAIGHT_PWM 290
-#define FAST_PWM 325
+#define STRAIGHT_PWM 315
+#define FAST_PWM 350
 #define FAST_AFTER_MS 160U
 /* Q4 map hints from the actual CCW main-track PHOTO + Q3A VIDEO.
    Times below are milliseconds after KEY1, not video timestamps.
    They are only SOFT SPEED HINTS; every steering action stays IR-guided.
    If battery/starting point changes, times will drift, but no turn is forced. */
 #define MAP_HINTS_ENABLED 1
-#define MAP_STRAIGHT_PWM 345
+#define MAP_STRAIGHT_PWM 370
 #define MAP_CENTER_STABLE_MS 120U
 #define MAP_FIRST_STRAIGHT_BEGIN 0U
 #define MAP_FIRST_STRAIGHT_END   1400U
@@ -132,18 +132,19 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 #define PIVOT_AFTER_MS 4U
 static uint32_t straight_since, edge_since;
 static int straight_active, edge_side, cruise_pwm=STRAIGHT_PWM;
-#define CURVE_PWM 330
 #define SEARCH_PWM 300
 #define CENTER_CONFIRM_MS 10U
-/* Experimental midpoint of the previous 120ms and 600ms U-turn holds.
-   This retains right steering; it does not measure a 180-degree heading.
-   Start once per confirmed strong right bend, not once per sensor sample. */
-#define RIGHT_TURN_HOLD_MS 360U
-#define RIGHT_HOLD_INNER_PWM 0
-#define RIGHT_HOLD_OUTER_PWM 370
+/* Higher outer-wheel PWM with shorter experimental holds. Both timers start
+   once per confirmed strong bend; neither measures the physical angle. */
+#define RIGHT_TURN_HOLD_MS 280U
+#define LEFT_TURN_HOLD_MS 140U
+#define RIGHT_CURVE_PWM 390
+#define LEFT_CURVE_PWM 375
+#define HOLD_INNER_PWM 0
 #define RIGHT_CENTER_CONFIRM_MS 40U
-static uint8_t right_hold_started;
-static uint32_t right_hold_since;
+#define LEFT_CENTER_CONFIRM_MS 16U
+static int hold_side;
+static uint32_t hold_since;
 /* TA's RaceTimer owns KEY1 timing, 1-second buzzer and OLED display.
    The finish detector is armed only AFTER departing the start stripe. */
 #define FINISH_ARM_AFTER_MS 150U
@@ -437,9 +438,20 @@ static int line_error(uint8_t mask) {
     for(int i=0;i<4;i++) if(mask&(8U>>i)) {sum+=w[i];n++;}
     return n ? 10*sum/n : 0;
 }
-static uint8_t right_hold_running(uint32_t now) {
-    return right_hold_started && turn_side>0 &&
-           (uint32_t)(now-right_hold_since)<RIGHT_TURN_HOLD_MS;
+/* An opposite turn needs an unambiguous outer pair in the live sample.
+   Wide footprints (1110/0111) can include a nearby lane at a hairpin. */
+static int strong_raw_side(uint8_t raw) {
+    if(raw==0x08U || raw==0x0CU) return -1;
+    if(raw==0x01U || raw==0x03U) return 1;
+    return 0;
+}
+static uint8_t turn_hold_running(uint32_t now) {
+    if(!hold_side || turn_side!=hold_side) return 0U;
+    uint32_t duration=hold_side>0 ? RIGHT_TURN_HOLD_MS : LEFT_TURN_HOLD_MS;
+    return (uint32_t)(now-hold_since)<duration;
+}
+static int turn_outer_pwm(int side) {
+    return side>0 ? RIGHT_CURVE_PWM : LEFT_CURVE_PWM;
 }
 static void follow(uint8_t mask, uint32_t now, uint8_t clean_center) {
     if (!mask) {
@@ -466,24 +478,22 @@ static void follow(uint8_t mask, uint32_t now, uint8_t clean_center) {
     if(mag>=20 || turn_side) {reset_center_pd(); straight_active=0; cruise_pwm=STRAIGHT_PWM;}
     if(mag>=20) {
         turn_side=side;
-        if(side>0 && !right_hold_started) {
-            right_hold_started=1U;
-            right_hold_since=now;
-        } else if(side<0) right_hold_started=0U;
+        if(hold_side!=side) {hold_side=side; hold_since=now;}
         if(edge_side!=side) {edge_side=side; edge_since=now;}
         centering=0;
         turn_on_led(LED_YELLOW);
-        /* Strong patterns keep 04-hairpin's reverse-assisted correction.
-           The timed hold below only overrides mild/right-center readings. */
+        /* Strong patterns keep the reverse-assisted correction. A fresh
+           opposite bend replaces the current hold after confirmation. */
         if((uint32_t)(now-edge_since)>=PIVOT_AFTER_MS)
-            steer_strong_corner(side,ENABLE_REVERSE ? -REVERSE_PWM : 0,CURVE_PWM);
-        else steer_strong_corner(side,0,CURVE_PWM);
+            steer_strong_corner(side,ENABLE_REVERSE ? -REVERSE_PWM : 0,
+                                turn_outer_pwm(side));
+        else steer_strong_corner(side,0,turn_outer_pwm(side));
     } else if(mag>0) {
         edge_side=0; centering=0;
         turn_on_led(LED_YELLOW);
         if(turn_side) {
-            if(side>0 && right_hold_running(now)) {
-                steer(1,RIGHT_HOLD_INNER_PWM,RIGHT_HOLD_OUTER_PWM);
+            if(side==turn_side && turn_hold_running(now)) {
+                steer(side,HOLD_INNER_PWM,turn_outer_pwm(side));
             } else {
                 int correction=limit(abs(smooth_error)*3,12,42);
                 steer(side,270-correction,270+correction);
@@ -495,19 +505,19 @@ static void follow(uint8_t mask, uint32_t now, uint8_t clean_center) {
         }
     } else if(turn_side) {
         edge_side=0;
-        uint8_t holding=right_hold_running(now);
-        uint32_t confirm=(turn_side>0 && right_hold_started) ?
-                         RIGHT_CENTER_CONFIRM_MS : CENTER_CONFIRM_MS;
+        uint8_t holding=turn_hold_running(now);
+        uint32_t confirm=hold_side>0 ? RIGHT_CENTER_CONFIRM_MS :
+                         hold_side<0 ? LEFT_CENTER_CONFIRM_MS : CENTER_CONFIRM_MS;
         /* Count fresh raw+filtered center evidence only AFTER the hold. */
         if(holding || !clean_center) centering=0;
         else if(!centering) {centering=1; center_since=now;}
         if(centering && (uint32_t)(now-center_since)>=confirm) {
             turn_side=0; centering=0;
-            right_hold_started=0U;
+            hold_side=0;
             drive(STRAIGHT_PWM,STRAIGHT_PWM);
             turn_on_led(LED_GREEN);
         } else if(holding) {
-            steer(1,RIGHT_HOLD_INNER_PWM,RIGHT_HOLD_OUTER_PWM);
+            steer(turn_side,HOLD_INNER_PWM,turn_outer_pwm(turn_side));
             turn_on_led(LED_YELLOW);
         } else {
             /* 04-hairpin's gentle forward correction during confirmation. */
@@ -520,7 +530,7 @@ static void follow(uint8_t mask, uint32_t now, uint8_t clean_center) {
         uint32_t stable=now-straight_since;
         /* Q3: Straight-only earlier acceleration; turn and recovery unchanged.
            Do not accelerate on unconfirmed center/curve patterns. */
-        int target=stable>=210U?FAST_PWM:stable>=140U?310:stable>=70U?300:STRAIGHT_PWM;
+        int target=stable>=210U?FAST_PWM:stable>=140U?340:stable>=70U?325:STRAIGHT_PWM;
         target=map_straight_target(now,stable,target);
         cruise_pwm=limit(cruise_pwm+2,STRAIGHT_PWM,target);
         center_drive(0,cruise_pwm);
@@ -538,7 +548,15 @@ static void track_step(uint8_t raw, uint32_t now) {
 
     int error=line_error(mask);
     int side=(error>0)-(error<0);
-    /* 1110/0111도 같은 방향 확인을 거쳐 회전 방향을 바꾸도록 한다. */
+    /* A weak opposite footprint must not reverse an already confirmed bend.
+       Keep the turn active until both filtered and live sensors see the
+       opposite outer pair for the normal confirmation interval. */
+    if(turn_side && side && side!=turn_side &&
+       (abs(error)<20 || strong_raw_side(raw)!=side)) {
+        mask=0x06U;
+        error=0;
+        side=0;
+    }
     if(side && ((turn_side && side!=turn_side) || (!turn_side && abs(error)>=20))) {
         reset_center_pd();
         straight_active=0; cruise_pwm=STRAIGHT_PWM;
@@ -559,8 +577,8 @@ static void track_step(uint8_t raw, uint32_t now) {
             return;
         }
         turn_side=side;
-        /* A confirmed opposite bend cancels the right hold early. */
-        if(side<0) right_hold_started=0U;
+        /* Start the new direction from confirmation, never from a transient. */
+        if(hold_side!=side) {hold_side=side; hold_since=now;}
         candidate_edge=0U;
     } else candidate_edge=0U;
 
@@ -581,7 +599,7 @@ static void reset_tracking_for_start(uint32_t now) {
     last_side=0; last_error=0; lost_since=now;
     losing=0; seen_line=0; out_left=0; out_right=0;
     turn_side=0; center_since=now; centering=0;
-    right_hold_started=0U; right_hold_since=now;
+    hold_side=0; hold_since=now;
     /* Idle motor_stop() owns the actual output state and cutoff timestamps. */
     candidate_edge=0; candidate_since=now;
     tracked_error=0; smooth_error=0; track_valid=0;
