@@ -163,7 +163,13 @@ static uint32_t center_since;
 static uint8_t centering;
 #define REVERSE_PWM 250
 #define ARC_REVERSE_PWM 280
+#define CORNER_ENTRY_MS 24U
+#define CORNER_CONFIRM_MS 4U
+#define PAIR_REVERSE_PWM 150
 static int spin_side; /* -1 left, +1 right, 0 tracking forward */
+static int corner_inner_pwm;
+static uint8_t corner_footprint;
+static uint32_t footprint_since;
 #define ENABLE_REVERSE 1 /* verify motor driver supports reverse */
 #define SWAP_MOTOR_SIDES 0
 /* Optional: boost ONLY the OUTER REAR wheel during strong corners.
@@ -477,6 +483,37 @@ static int corner_cluster(uint8_t input, uint8_t selected) {
     return bend_direction(selected);
 }
 
+/* A matched outer pair can be a steady arc. Holding equal/opposite
+   PWM there turns the chassis but supplies little forward drive. */
+static int corner_drive_inner(uint8_t raw, uint8_t filtered, int side, uint32_t now) {
+    uint8_t edge=side<0 ? 8U : 1U;
+    uint8_t pair=side<0 ? 12U : 3U;
+    uint8_t wide=side<0 ? 14U : 7U;
+    if (edge_side!=side) {
+        edge_side=side;
+        edge_since=now;
+        corner_footprint=0;
+        corner_inner_pwm=raw==wide ? -ARC_REVERSE_PWM : -PWM_MAX;
+    }
+    uint8_t agreed=raw==filtered ? raw : 0U;
+    if (corner_footprint!=agreed) {
+        corner_footprint=agreed;
+        footprint_since=now;
+    }
+    /* Keep 19's immediate full turn when the edge is far out, including
+       the split footprint beside the return straight. */
+    if (raw==edge || raw==(uint8_t)(pair | (side<0 ? 1U : 8U))) {
+        corner_inner_pwm=-PWM_MAX;
+    } else if (now-footprint_since>=CORNER_CONFIRM_MS) {
+        if (agreed==wide) {
+            corner_inner_pwm=PWM_MIN;
+        } else if (agreed==pair) {
+            corner_inner_pwm=now-edge_since<CORNER_ENTRY_MS ? -PWM_MAX : -PAIR_REVERSE_PWM;
+        }
+    }
+    return corner_inner_pwm;
+}
+
 static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
     uint8_t near_mask=select_line(filtered);
     uint8_t ahead_mask=select_line(raw);
@@ -522,11 +559,7 @@ static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
         spin_side=0;
     }
     if (spin_side) {
-        /* Full opposite wheel torque on the edge; ease the inner motor as
-           the footprint widens inward. Exit on reacquisition, even if the
-           same bend immediately needs another spin. No one-shot lockout. */
-        int inner=(outer && abs(ahead)>=20) ? -PWM_MAX : -ARC_REVERSE_PWM;
-        if (edge_side!=spin_side) { edge_side=spin_side; edge_since=now; }
+        int inner=corner_drive_inner(raw,filtered,spin_side,now);
         turn_side=last_side=spin_side;
         tracked_error=ahead;
         track_valid=1U;
