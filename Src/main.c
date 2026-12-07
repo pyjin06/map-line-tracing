@@ -126,13 +126,29 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 #define MAP_BOTTOM_STRAIGHT_END   3000U
 #define MAP_FINISH_APPROACH_BEGIN 15400U
 #define MAP_FINISH_APPROACH_END   16800U
-/* Start inner-wheel reverse 4ms after strong bend detection (was 24ms).
-   PIVOT still ends from IR line reacquisition, NOT from a fixed angle/time. */
-#define PIVOT_AFTER_MS 4U
+/* 일반 커브는 바깥 센서 하나가 24ms 지속될 때 역회전 보조를 사용한다.
+   이 CCW 코스의 우회전 U자 구간은 아래의 빠른 진입 설정을 사용한다. */
+#define PIVOT_AFTER_MS 24U
 static uint32_t straight_since, edge_since;
 static int straight_active, edge_side, cruise_pwm=STRAIGHT_PWM;
-#define CURVE_PWM 330
-#define SEARCH_PWM 300
+#define CURVE_PWM 350
+#define CURVE_INNER_PWM PWM_MIN
+#define CURVE_CENTER_PWM 270
+#define SEARCH_PWM 330
+/* Course-specific right U-turn assist, NOT a measured 180-degree command.
+   PWM/time cannot determine heading without calibrated angle feedback.
+   Keep reading IR every 2ms; opposite-line correction always takes priority. */
+#define RIGHT_UTURN_ASSIST 1
+#define RIGHT_CURVE_PWM 370
+#define RIGHT_ENTRY_CONFIRM_MS 6U
+#define RIGHT_PIVOT_AFTER_MS 6U
+/* Initial experimental hold, not a calibrated 180-degree duration.
+   The previous 120ms hold could release onto the adjacent straight. */
+#define RIGHT_TURN_MIN_MS 600U
+#define RIGHT_CENTER_CONFIRM_MS 40U
+#define RIGHT_HOLD_INNER_PWM 0
+#define RIGHT_HOLD_OUTER_PWM RIGHT_CURVE_PWM
+static uint32_t right_turn_since;
 /* TA's RaceTimer owns KEY1 timing, 1-second buzzer and OLED display.
    The finish detector is armed only AFTER departing the start stripe. */
 #define FINISH_ARM_AFTER_MS 150U
@@ -171,7 +187,9 @@ static uint8_t centering;
 #error Rear wheel pair selector must be 0 or 1
 #endif
 static int applied_left, applied_right;
-static uint32_t left_ready, right_ready;
+static int left_last_direction, right_last_direction;
+static uint32_t left_off_since, right_off_since;
+#define MOTOR_REVERSE_DEADTIME_MS 10U
 /* 바깥 센서 입력을 6ms 확인한 뒤 회전을 확정한다.
    3샘플 다수결 필터는 유지하고 초기 반응만 2ms 앞당긴다. */
 #define EDGE_CONFIRM_MS 6U
@@ -271,14 +289,24 @@ static void motor_pair(TIM_HandleTypeDef *t, uint32_t f, uint32_t r, int v) {
         __HAL_TIM_SET_COMPARE(t, r, -v);
     }
 }
-/* Brief zero-output interval before reversing either side. */
-static int safe_side(int target, int *applied, uint32_t *ready) {
+/* 마지막 구동 방향을 기억해 전진 -> 출력 0 -> 역회전에서도
+   총 10ms의 출력 차단 시간이 확보되도록 한다. */
+static int safe_side(int target, int *applied, int *last_direction,
+                     uint32_t *off_since) {
     uint32_t now=HAL_GetTick();
-    if ((int32_t)(now-*ready)<0) return 0;
-    if ((*applied>0 && target<0) || (*applied<0 && target>0)) {
-        *applied=0; *ready=now+10U; return 0;
+    int direction=(target>0)-(target<0);
+    int applied_direction=(*applied>0)-(*applied<0);
+    if (*applied && direction!=applied_direction) {
+        *applied=0;
+        *off_since=now;
     }
-    *applied=target; return target;
+    if (!direction) return 0;
+    if (*last_direction && direction!=*last_direction &&
+        (uint32_t)(now-*off_since)<MOTOR_REVERSE_DEADTIME_MS)
+        return 0;
+    *applied=target;
+    *last_direction=direction;
+    return target;
 }
 /* One logical PWM per side remains the default (Q4A behavior).
    corner_side < 0: left curve -> outer side RIGHT.
@@ -291,8 +319,8 @@ static void drive_internal(int left, int right, int corner_side) {
         int temp=left; left=right; right=temp;
         corner_side=-corner_side;
     }
-    left=safe_side(left,&applied_left,&left_ready);
-    right=safe_side(right,&applied_right,&right_ready);
+    left=safe_side(left,&applied_left,&left_last_direction,&left_off_since);
+    right=safe_side(right,&applied_right,&right_last_direction,&right_off_since);
     int left_rear=left, right_rear=right;
 #if REAR_CORNER_ASSIST
     if (corner_side>0 && left>0)
@@ -402,7 +430,20 @@ static int map_straight_target(uint32_t now, uint32_t stable, int base_target) {
 #endif
     return base_target;
 }
-static void follow(uint8_t mask, uint32_t now) {
+/* 비트 순서는 왼쪽부터 8, 4, 2, 1이며 부호는 선이 치우친 방향이다.
+   디지털 센서의 편차 크기를 사용하며 실제 커브 반경을 측정하지는 않는다. */
+static int line_error(uint8_t mask) {
+    static const int w[4]={-3,-1,1,3};
+    int sum=0,n=0;
+    for(int i=0;i<4;i++) if(mask&(8U>>i)) {sum+=w[i];n++;}
+    return n ? 10*sum/n : 0;
+}
+static void commit_turn(int side, uint32_t now) {
+    if(side>0 && turn_side!=side) right_turn_since=now;
+    turn_side=side;
+}
+static void follow(uint8_t mask, uint32_t now, uint8_t outer_only,
+                   uint8_t clean_center) {
     if (!mask) {
         reset_center_pd();
         straight_active=0; cruise_pwm=STRAIGHT_PWM; edge_side=0;
@@ -413,39 +454,55 @@ static void follow(uint8_t mask, uint32_t now) {
         /* Keep the original recovery direction; do not sweep onto adjacent lanes. */
         turn_on_led(LED_RED);
         if (!turn_side && abs(tracked_error)<=10 && elapsed<24U) drive(230,230);
-        else steer(side,ENABLE_REVERSE ? -REVERSE_PWM : 0,SEARCH_PWM);
+        else steer(side,ENABLE_REVERSE ? -REVERSE_PWM : 0,
+                   (RIGHT_UTURN_ASSIST && side>0) ? RIGHT_CURVE_PWM : SEARCH_PWM);
         return;
     }
     losing=0; seen_line=1;
-    static const int w[4]={-3,-1,1,3};
-    int sum=0,n=0;
-    for(int i=0;i<4;i++) if(mask&(8U>>i)) {sum+=w[i];n++;}
-    int error=10*sum/n;
+    int error=line_error(mask);
     tracked_error=error; track_valid=1;
     smooth_error=(3*smooth_error+error)/4;
     int mag=abs(error);
     int side=error<0?-1:1;
-    /* 코너 주행 중에는 순간적인 센서 오차 부호로 복구 방향을 바꾸지 않는다. */
-    if(error) last_side=turn_side ? turn_side : side;
+    /* 방향 확인을 통과한 센서 정보만 라인 유실 시 복구 방향에 저장한다. */
+    if(error) last_side=side;
     if(mag>=20 || turn_side) {reset_center_pd(); straight_active=0; cruise_pwm=STRAIGHT_PWM;}
     if(mag>=20) {
-        int active_side=turn_side ? turn_side : side;
-        if(edge_side!=active_side) {edge_side=active_side; edge_since=now;}
-        if(!turn_side) turn_side=active_side;
+        commit_turn(side,now);
         centering=0;
         turn_on_led(LED_YELLOW);
-        /* Quick-turn: strong turn while outer IR stays on the line.
-           Reduces forward overrun on tight radius corners without increasing
-           speed everywhere. Existing motor polarity deadtime is preserved. */
-        if(now-edge_since>=PIVOT_AFTER_MS)
-            steer_strong_corner(active_side,ENABLE_REVERSE ? -REVERSE_PWM : 0,CURVE_PWM);
-        else steer_strong_corner(active_side,0,CURVE_PWM);
+        uint8_t right_uturn=RIGHT_UTURN_ASSIST && side>0;
+        int outer=right_uturn ? RIGHT_CURVE_PWM : CURVE_PWM;
+        if(mag<30) {
+            /* 0011: 우회전 U자 진입에서는 안쪽을 멈춰 앞으로 밀리는 양을 줄인다.
+               1100: 일반 좌회전은 두 바퀴 모두 전진한다. */
+            edge_side=0;
+            steer(side,right_uturn ? 0 : CURVE_INNER_PWM,outer);
+        } else {
+            /* 1000/0001: 안쪽 출력을 0으로 줄여 더 급하게 전진 회전한다.
+               원시/필터 센서 모두 같은 바깥 하나만 연속 감지해야 역회전한다.
+               떨어진 두 선 중 하나를 고른 결과에는 역회전을 허용하지 않는다. */
+            if(!outer_only) edge_side=0;
+            else if(edge_side!=side) {edge_side=side; edge_since=now;}
+            uint32_t pivot_after=right_uturn ? RIGHT_PIVOT_AFTER_MS : PIVOT_AFTER_MS;
+            if(outer_only && (uint32_t)(now-edge_since)>=pivot_after)
+                steer_strong_corner(side,ENABLE_REVERSE ? -REVERSE_PWM : 0,outer);
+            else steer_strong_corner(side,0,outer);
+        }
     } else if(mag>0) {
         edge_side=0; centering=0;
         turn_on_led(LED_YELLOW);
         if(turn_side) {
-            int correction=limit(abs(smooth_error)*3,12,42);
-            steer(turn_side,270-correction,270+correction);
+            if(RIGHT_UTURN_ASSIST && side>0 &&
+               (uint32_t)(now-right_turn_since)<RIGHT_TURN_MIN_MS) {
+                /* 약한 우측 입력에서도 초반 회전 강도를 갑자기 풀지 않는다. */
+                steer(1,RIGHT_HOLD_INNER_PWM,RIGHT_HOLD_OUTER_PWM);
+            } else {
+                int correction=limit(abs(smooth_error)*3,12,42);
+                if(RIGHT_UTURN_ASSIST && side>0)
+                    correction=limit(correction,35,42);
+                steer(side,CURVE_CENTER_PWM-correction,CURVE_CENTER_PWM+correction);
+            }
         } else {
             straight_active=0;
             cruise_pwm=STRAIGHT_PWM;
@@ -453,13 +510,26 @@ static void follow(uint8_t mask, uint32_t now) {
         }
     } else if(turn_side) {
         edge_side=0;
-        if(!centering) {centering=1; center_since=now;}
-        if(now-center_since>=10U) {
+        uint8_t right_uturn=RIGHT_UTURN_ASSIST && turn_side>0;
+        uint8_t holding=right_uturn &&
+                        (uint32_t)(now-right_turn_since)<RIGHT_TURN_MIN_MS;
+        uint32_t confirm=right_uturn ? RIGHT_CENTER_CONFIRM_MS : 10U;
+        /* 유지 시간 이후에 새로 중앙 감지를 확인한다.
+           초반 감지/필터 잔상/1111 대체값을 완료 판정에 누적하지 않는다. */
+        if(holding || !clean_center) centering=0;
+        else if(!centering) {centering=1; center_since=now;}
+        if(centering && (uint32_t)(now-center_since)>=confirm) {
             turn_side=0; centering=0;
             drive(STRAIGHT_PWM,STRAIGHT_PWM);
             turn_on_led(LED_GREEN);
+        } else if(right_uturn && (holding || !clean_center)) {
+            /* 인접 직선을 중앙으로 오인해 초반에 가속하는 것을 억제한다.
+               반대쪽 입력은 track_step()에서 계속 보정한다. */
+            steer(1,RIGHT_HOLD_INNER_PWM,RIGHT_HOLD_OUTER_PWM);
+            turn_on_led(LED_YELLOW);
         } else {
-            steer(turn_side,245,285);
+            /* 유지 구간을 지난 뒤에는 출력을 같게 하고 중앙 재포착을 확인한다. */
+            drive(CURVE_CENTER_PWM,CURVE_CENTER_PWM);
             turn_on_led(LED_YELLOW);
         }
     } else {
@@ -476,15 +546,63 @@ static void follow(uint8_t mask, uint32_t now) {
     }
     last_error=error;
 }
-/* Reset all run-specific history; prevents previous runs changing the next start. */
+/* 직선과 커브 모두 동일한 2ms 주기로 새 센서를 읽어 출력을 결정한다. */
+static void track_step(uint8_t raw, uint32_t now) {
+    uint8_t filtered=filtered_sensors(raw);
+    uint8_t mask=filtered;
+    /* 출발선의 전체 검정 처리는 기존 종료 판정과 분리하여 유지한다. */
+    if(raw==0x0FU || mask==0x0FU) mask=0x06U;
+    mask=select_line(mask);
+
+    int error=line_error(mask);
+    int side=(error>0)-(error<0);
+    /* 1110/0111도 같은 방향 확인을 거쳐 회전 방향을 바꾸도록 한다. */
+    if(side && ((turn_side && side!=turn_side) || (!turn_side && abs(error)>=20))) {
+        reset_center_pd();
+        straight_active=0; cruise_pwm=STRAIGHT_PWM;
+        edge_side=0; centering=0;
+        losing=0; seen_line=1;
+        uint32_t wait=turn_side ? OPPOSITE_CONFIRM_MS : EDGE_CONFIRM_MS;
+        uint8_t right_entry=RIGHT_UTURN_ASSIST && side>0 &&
+                            raw==mask && filtered==mask && (mask==1U || mask==3U);
+        if(right_entry) wait=RIGHT_ENTRY_CONFIRM_MS;
+        uint8_t direction_key=side<0?8:1;
+        if(candidate_edge!=direction_key) {
+            candidate_edge=direction_key;
+            candidate_since=now;
+        }
+        if((uint32_t)(now-candidate_since)<wait) {
+            /* 확인 중에도 새 센서 방향으로 전진 조향한다.
+               반대 방향으로 계속 밀거나 역회전하는 명령은 내리지 않는다. */
+            if(right_entry) steer(1,0,RIGHT_CURVE_PWM);
+            else if(abs(error)>=20) steer(side,CURVE_INNER_PWM,CURVE_PWM);
+            else steer(side,245,285);
+            return;
+        }
+        commit_turn(side,now);
+        candidate_edge=0U;
+    } else candidate_edge=0U;
+
+    if(raw!=6 && mask!=6) {straight_active=0; cruise_pwm=STRAIGHT_PWM;}
+    if(raw!=6 && mask==6) {
+        cruise_pwm=STRAIGHT_PWM;
+        straight_active=0;
+        reset_center_pd();
+    }
+    uint8_t outer_only=(raw==mask && filtered==mask && (mask==8U || mask==1U));
+    uint8_t clean_center=(raw==6U && filtered==6U);
+    follow(mask,now,outer_only,clean_center);
+    if(raw!=6 && mask==6) straight_active=0;
+}
+/* Reset tracking history; motor direction/deadtime history survives a restart. */
 static void reset_tracking_for_start(uint32_t now) {
     straight_since=now; edge_since=now; straight_active=0;
     edge_side=0; cruise_pwm=STRAIGHT_PWM;
     last_side=0; last_error=0; lost_since=now;
     losing=0; seen_line=0; out_left=0; out_right=0;
     turn_side=0; center_since=now; centering=0;
-    applied_left=0; applied_right=0;
-    left_ready=now; right_ready=now;
+    right_turn_since=now;
+    /* Idle motor_stop() owns the actual output state and cutoff timestamps. */
     candidate_edge=0; candidate_since=now;
     tracked_error=0; smooth_error=0; track_valid=0;
     reset_center_pd();
@@ -609,48 +727,7 @@ int main(void)
 
     if ((uint32_t)(now-last_control)<CONTROL_MS) continue;
     last_control=now;
-    uint8_t mask=filtered_sensors(raw);
-    /* An all-black reading before arming should not trigger the turn logic. */
-    if (raw==0x0FU || mask==0x0FU) mask=0x06U;
-    mask=select_line(mask);
-
-    int side=0;
-    if(mask==8 || mask==12) side=-1;
-    if(mask==1 || mask==3) side=1;
-    if(turn_side<0 && mask==2) side=1;
-    if(turn_side>0 && mask==4) side=-1;
-    if(side && (!turn_side || side!=turn_side)) {
-        reset_center_pd();
-        straight_active=0; cruise_pwm=STRAIGHT_PWM;
-        uint32_t wait=turn_side ? OPPOSITE_CONFIRM_MS : EDGE_CONFIRM_MS;
-        uint8_t direction_key=side<0?8:1;
-        if(candidate_edge!=direction_key) {
-            candidate_edge=direction_key;
-            candidate_since=now;
-        }
-        if((uint32_t)(now-candidate_since)<wait) {
-            if(turn_side) steer(turn_side,200,280);
-            else if(track_valid && abs(tracked_error)<=10) drive(230,230);
-            else if(side<0) drive(200,280);
-            else drive(280,200);
-            continue;
-        }
-        /* 반대 방향 후보는 확인 시간이 지난 뒤에만 코너 상태에 반영한다. */
-        if(turn_side && side!=turn_side) {
-            turn_side=side;
-            edge_side=0;
-            centering=0U;
-        }
-        candidate_edge=0U;
-    } else candidate_edge=0;
-    if(raw!=6 && mask!=6) {straight_active=0; cruise_pwm=STRAIGHT_PWM;}
-    if(raw!=6 && mask==6) {
-        cruise_pwm=STRAIGHT_PWM;
-        straight_active=0;
-        reset_center_pd();
-    }
-    follow(mask,now);
-    if(raw!=6 && mask==6) straight_active=0;
+    track_step(raw,now);
   }
   /* USER CODE END 3 */
 }
