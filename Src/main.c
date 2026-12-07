@@ -107,7 +107,8 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 /* Tune on the actual robot before track evaluation. */
 #define BLACK_LEVEL GPIO_PIN_RESET /* change to SET if black reads 1 */
 #define REVERSE_SENSOR_ORDER 0
-#define CONTROL_MS 2U
+#define SPRINT_SAMPLE_MS 1U
+#define OFFSET_SAMPLE_MS 2U
 #define PWM_MAX 399
 #define PWM_MIN 200 /* minimum moving PWM, verify on floor */
 #define STRAIGHT_PWM 290
@@ -122,7 +123,7 @@ typedef enum {
 static CoursePhase course_phase;
 static uint32_t phase_since, last_line_at;
 static unsigned landmark_votes, center_credit;
-#define LANDMARK_VOTES 12U        /* at least 24 ms of bend evidence at 2 ms */
+#define LANDMARK_HOLD_MS 24U
 #define LANDMARK_SPACING_MS 180U
 #define PHASE_TIMEOUT_MS 6000U
 #define LOST_MAP_MS 80U
@@ -152,7 +153,7 @@ static uint32_t run_started_at = 0U;
 static int8_t requested_x = 0; /* -1 = left of line, 0 = center, +1 = right */
 static uint8_t coordinate_keys_released = 1U;
 static uint32_t coordinate_key_since = 0U;
-static uint8_t history[4];
+static uint8_t previous_raw, older_raw;
 static int last_side = 0, last_error = 0;
 static uint32_t lost_since;
 static uint8_t losing, seen_line;
@@ -339,23 +340,22 @@ static void motor_stop(void) { drive(0,0); }
    X1=PF13, X2=PF14, X3=PF15, X4=PG0 (verified by user).
    Output mask has 1 for BLACK, e.g. two centered black = 0b0110. */
 static uint8_t raw_sensors(void) {
-    uint8_t b[4] = {
-        HAL_GPIO_ReadPin(GPIOF, GPIO_PIN_14) == BLACK_LEVEL, /* left X2 */
-        HAL_GPIO_ReadPin(GPIOF, GPIO_PIN_13) == BLACK_LEVEL, /* inner left X1 */
-        HAL_GPIO_ReadPin(GPIOF, GPIO_PIN_15) == BLACK_LEVEL, /* inner right X3 */
-        HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_0) == BLACK_LEVEL   /* right X4 */
-    };
-    uint8_t mask = 0;
-    for (int i=0;i<4;i++) mask |= b[REVERSE_SENSOR_ORDER ? 3-i:i] << (3-i);
+    uint32_t f=GPIOF->IDR, g=GPIOG->IDR;
+    uint8_t mask=((f & GPIO_PIN_14) ? 8U : 0U) |
+                 ((f & GPIO_PIN_13) ? 4U : 0U) |
+                 ((f & GPIO_PIN_15) ? 2U : 0U) |
+                 ((g & GPIO_PIN_0)  ? 1U : 0U);
+    if (BLACK_LEVEL==GPIO_PIN_RESET) mask^=15U;
+#if REVERSE_SENSOR_ORDER
+    mask=((mask & 8U)>>3) | ((mask & 4U)>>1) | ((mask & 2U)<<1) | ((mask & 1U)<<3);
+#endif
     return mask;
 }
 static uint8_t filtered_sensors(uint8_t raw) {
-    uint8_t mask=0;
-    for (int i=0;i<4;i++) {
-        history[i] = ((history[i]<<1) | ((raw>>(3-i))&1U)) & 7U;
-        uint8_t h=history[i];
-        if (((h&1U)+((h>>1)&1U)+((h>>2)&1U))>=2U) mask |= 1U<<(3-i);
-    }
+    /* Bitwise majority across three samples for all four sensors. */
+    uint8_t mask=(raw & previous_raw) | (older_raw & (raw | previous_raw));
+    older_raw=previous_raw;
+    previous_raw=raw;
     return mask;
 }
 /* Signed differential steering; negative PWM requests reverse. */
@@ -407,7 +407,7 @@ static int bend_direction(uint8_t mask) {
     default: return 0;
     }
 }
-static void update_course(uint8_t raw, uint8_t filtered, uint32_t now) {
+static void update_course(uint8_t raw, uint8_t filtered, uint32_t now, unsigned sample_ms) {
     if (course_phase==SENSOR_ONLY) return;
     if (raw && filtered) last_line_at=now;
     if (now-last_line_at>=LOST_MAP_MS || now-phase_since>=PHASE_TIMEOUT_MS) {
@@ -425,16 +425,16 @@ static void update_course(uint8_t raw, uint8_t filtered, uint32_t now) {
 
     CoursePhase next;
     int expected=0;
-    unsigned required=LANDMARK_VOTES;
+    unsigned required=LANDMARK_HOLD_MS/sample_ms;
     switch (course_phase) {
     case START_STRAIGHT:      expected=-1; next=BOTTOM_LEFT_BENDS; break;
     case BOTTOM_LEFT_BENDS:   expected=1;  next=LOWER_RIGHT_HAIRPIN; break;
     case LOWER_RIGHT_HAIRPIN: expected=-1; next=LOWER_S_EXIT; break;
-    case LOWER_S_EXIT:        required=160U/CONTROL_MS; next=RIGHT_STRAIGHT; break;
+    case LOWER_S_EXIT:        required=160U/sample_ms; next=RIGHT_STRAIGHT; break;
     case RIGHT_STRAIGHT:      expected=-1; next=UPPER_S_ENTRY; break;
     case UPPER_S_ENTRY:       expected=1;  next=UPPER_RIGHT_HAIRPIN; break;
     case UPPER_RIGHT_HAIRPIN: expected=-1; next=TOP_LEFT_BEND; break;
-    case TOP_LEFT_BEND:       required=360U/CONTROL_MS; next=HOME_STRAIGHT; break;
+    case TOP_LEFT_BEND:       required=360U/sample_ms; next=HOME_STRAIGHT; break;
     /* A short straight across the top can look like the home straight.
        Revoke the hint if the remaining left bend is subsequently seen. */
     case HOME_STRAIGHT:       expected=-1; next=TOP_LEFT_BEND; break;
@@ -498,6 +498,19 @@ static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
     int ahead=sprint_position(ahead_mask ? ahead_mask : near_mask);
     int outer=corner_cluster(raw,ahead_mask);
     int filtered_outer=corner_cluster(filtered,near_mask);
+    /* First sample of a clear centre-to-edge pair: unload the inner
+       wheel immediately while the majority filter confirms the bend. */
+    if (!spin_side && filtered==6U && (raw==12U || raw==3U)) {
+        int side=raw==12U ? -1 : 1;
+        tracked_error=side*20;
+        last_side=side;
+        track_valid=1U;
+        centering=0U;
+        edge_side=0;
+        steer(side,PWM_MIN/2,PWM_MAX);
+        turn_on_led(LED_YELLOW);
+        return;
+    }
     /* A front outer pair plus independent same-side filtered evidence can
        start the spin. A lone outer sensor must be confirmed by the filter. */
     if (outer && near_mask && outer*near>0 &&
@@ -657,9 +670,7 @@ static void reset_tracking_for_start(uint32_t now) {
     tracked_error=0; smooth_error=0; track_valid=0;
     reset_center_pd();
     finish_armed=0U;
-    uint8_t initial=raw_sensors();
-    for (int i=0; i<4; ++i)
-        history[i]=(initial & (8U>>i)) ? 7U : 0U;
+    older_raw=previous_raw=raw_sensors();
 }
 /* Idle-time optional input: KEY2 cycles X=-1,0,+1; KEY3 resets X=0.
    PE LEDs indicate the selected input. The motor PD uses this setpoint. */
@@ -754,11 +765,12 @@ int main(void)
     }
 
     /* A rising edge of the library's running flag marks a new attempt. */
+    unsigned sample_ms=requested_x ? OFFSET_SAMPLE_MS : SPRINT_SAMPLE_MS;
     if (!timer_was_running) {
         timer_was_running=1U;
         run_started_at=now;
         reset_tracking_for_start(now);
-        last_control=now-CONTROL_MS;
+        last_control=now-sample_ms;
     }
 
     /* CHECK FINISH BEFORE filtering/steering. Do not smooth the TA's
@@ -775,10 +787,10 @@ int main(void)
         continue;
     }
 
-    if ((uint32_t)(now-last_control)<CONTROL_MS) continue;
+    if ((uint32_t)(now-last_control)<sample_ms) continue;
     last_control=now;
     uint8_t mask=filtered_sensors(raw);
-    update_course(raw,mask,now);
+    update_course(raw,mask,now,sample_ms);
     /* An all-black reading before arming should not trigger the turn logic. */
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
     if (!requested_x) {
