@@ -161,11 +161,8 @@ static int turn_side;
 static uint32_t center_since;
 static uint8_t centering;
 #define REVERSE_PWM 250
-#define EARLY_PIVOT_PWM 300
-#define EARLY_PIVOT_MS 28U
-static int pivot_side;
-static uint8_t pivot_active;
-static uint32_t pivot_started_at;
+#define ARC_REVERSE_PWM 280
+static int spin_side; /* -1 left, +1 right, 0 tracking forward */
 #define ENABLE_REVERSE 1 /* verify motor driver supports reverse */
 #define SWAP_MOTOR_SIDES 0
 /* Optional: boost ONLY the OUTER REAR wheel during strong corners.
@@ -472,11 +469,19 @@ static int sprint_position(uint8_t mask) {
     return count ? sum/count : 0;
 }
 
+/* Only use a real outer cluster for counter-rotation. The split footprints
+   accepted by select_line can also represent the upper pocket beside home. */
+static int corner_cluster(uint8_t input, uint8_t selected) {
+    if (input!=selected && !(input==11U && selected==3U) &&
+                           !(input==13U && selected==12U)) return 0;
+    return bend_direction(selected);
+}
+
 static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
     uint8_t near_mask=select_line(filtered);
     uint8_t ahead_mask=select_line(raw);
     if (!near_mask && !ahead_mask) {
-        pivot_active=0U;
+        spin_side=0;
         centering=0U;
         edge_side=0;
         if (!losing) { losing=1U; lost_since=now; }
@@ -491,8 +496,33 @@ static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
     losing=0U;
     int near=sprint_position(near_mask ? near_mask : ahead_mask);
     int ahead=sprint_position(ahead_mask ? ahead_mask : near_mask);
-    int sharp_entry=near_mask && ahead_mask &&
-                    near*ahead>0 && abs(near)>=14 && abs(ahead)>=20;
+    int outer=corner_cluster(raw,ahead_mask);
+    int filtered_outer=corner_cluster(filtered,near_mask);
+    /* A front outer pair plus independent same-side filtered evidence can
+       start the spin. A lone outer sensor must be confirmed by the filter. */
+    if (outer && near_mask && outer*near>0 &&
+        (outer==filtered_outer || (abs(ahead)==20 && near_mask==filtered))) {
+        spin_side=outer;
+    } else if (spin_side && (!raw || (ahead*spin_side<0) ||
+               (!outer && filtered_outer!=spin_side) ||
+               (outer && outer!=spin_side))) {
+        spin_side=0;
+    }
+    if (spin_side) {
+        /* Full opposite wheel torque on the edge; ease the inner motor as
+           the footprint widens inward. Exit on reacquisition, even if the
+           same bend immediately needs another spin. No one-shot lockout. */
+        int inner=(outer && abs(ahead)>=20) ? -PWM_MAX : -ARC_REVERSE_PWM;
+        if (edge_side!=spin_side) { edge_side=spin_side; edge_since=now; }
+        turn_side=last_side=spin_side;
+        tracked_error=ahead;
+        track_valid=1U;
+        centering=0U;
+        steer(spin_side,inner,PWM_MAX);
+        turn_on_led(LED_YELLOW);
+        return;
+    }
+    edge_side=0;
     /* A single sample across the line cannot flip a confirmed direction.
        Change direction as soon as raw and filtered readings agree. */
     if (near*ahead>0 && (abs(near)>=14 || abs(ahead)>=14))
@@ -502,7 +532,6 @@ static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
         if (!centering) { centering=1U; center_since=now; }
         if (now-center_since>=8U) {
             turn_side=0;
-            pivot_side=0;
         }
     } else centering=0U;
 
@@ -511,7 +540,6 @@ static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
     track_valid=1U;
     if (!position) {
         edge_side=0;
-        pivot_active=0U;
         drive(PWM_MAX,PWM_MAX);
         turn_on_led(LED_GREEN);
         return;
@@ -525,21 +553,6 @@ static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
         (course_phase==UPPER_S_ENTRY || course_phase==UPPER_RIGHT_HAIRPIN))
         cut+=35;
     int inner=PWM_MAX-limit(cut,0,PWM_MAX);
-    uint8_t outer=side<0 ? 8U : 1U;
-    if (raw==outer && filtered==outer) {
-        if (edge_side!=side) { edge_side=side; edge_since=now; }
-    } else edge_side=0;
-    /* Kick once per confirmed bend as soon as the line reaches the
-       outer pair. Stop the kick at the first raw inner-only reading. */
-    if ((raw & outer) && sharp_entry && pivot_side!=side) {
-        pivot_side=side;
-        pivot_active=1U;
-        pivot_started_at=now;
-    }
-    if (pivot_side!=side || !(raw & outer) ||
-        now-pivot_started_at>=EARLY_PIVOT_MS)
-        pivot_active=0U;
-    if (pivot_active) inner=-EARLY_PIVOT_PWM;
     steer(side,inner,PWM_MAX);
     turn_on_led(LED_YELLOW);
 }
@@ -629,9 +642,7 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
 }
 /* Reset all run-specific history; prevents previous runs changing the next start. */
 static void reset_tracking_for_start(uint32_t now) {
-    pivot_side=0;
-    pivot_active=0U;
-    pivot_started_at=now;
+    spin_side=0;
     enter_phase(requested_x ? SENSOR_ONLY : START_STRAIGHT,now);
     last_line_at=now;
     rolling_entry=0U;
