@@ -47,6 +47,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "race_timer.h"  /* TA-supplied library, NOT a local race_timer.c */
+#include "trial_keys.h"
 
 /* USER CODE END Includes */
 
@@ -145,14 +146,13 @@ static int straight_active, edge_side, cruise_pwm=STRAIGHT_PWM;
 /* Additional feature: select a lateral X coordinate while idle using KEY2/KEY3. */
 #define ENABLE_COORDINATE_INPUT 1
 #define COORDINATE_ERROR_STEP 10
-#define COORDINATE_KEY_DEBOUNCE_MS 60U
 static uint8_t timer_was_running = 0U;
 static uint8_t finish_latched = 0U;
 static uint8_t finish_armed = 0U;
 static uint32_t run_started_at = 0U;
 static int8_t requested_x = 0; /* -1 = left of line, 0 = center, +1 = right */
-static uint8_t coordinate_keys_released = 1U;
-static uint32_t coordinate_key_since = 0U;
+static FieldMode selected_mode=FIELD_MAP_05, run_mode=FIELD_MAP_05;
+static int curve_memory;
 static uint8_t previous_raw, older_raw;
 static int last_side = 0, last_error = 0;
 static uint32_t lost_since;
@@ -207,8 +207,12 @@ static uint8_t select_line(uint8_t mask) {
     if (!mask || mask==15) return mask;
     /* Keep the turn-side pair when the distant sensor sees another lane.
        Prior rightward tracking can identify the upper pocket on entry. */
-    if (mask==13U && turn_side<0) return 12U;
-    if (mask==11U && (turn_side>0 ||
+    if (run_mode==FIELD_MAP_05) {
+        if (mask==11U && turn_side>0 &&
+            (course_phase==LOWER_RIGHT_HAIRPIN || course_phase==UPPER_RIGHT_HAIRPIN))
+            return 3U;
+    } else if (mask==13U && turn_side<0) return 12U;
+    else if (mask==11U && (turn_side>0 ||
         (turn_side==0 && tracked_error>0 &&
          (course_phase==UPPER_S_ENTRY || course_phase==UPPER_RIGHT_HAIRPIN))))
         return 3U;
@@ -603,6 +607,78 @@ static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
     turn_on_led(LED_YELLOW);
 }
 
+/* Raw IR, ordered left to right (bit 3 to bit 0). This benchmark requests
+   the maximum wheel differential even for a single inner-sensor error. */
+static void max_response_follow(uint8_t raw, uint32_t now) {
+    int side;
+    switch (raw) {
+    case 0U:
+        if (!losing) { losing=1U; lost_since=now; }
+        side=last_side;
+        if (!side && now-lost_since>=8U) side=1;
+        break;
+    case 8U: case 4U: case 12U: case 14U: case 13U:
+        side=-1; break;
+    case 1U: case 2U: case 3U: case 7U: case 11U:
+        side=1; break;
+    /* Separated hits: prefer the last direction. With no history use
+       the inner sensor if exactly one inner sensor sees the line. */
+    case 5U:  side=last_side ? last_side : -1; break;
+    case 10U: side=last_side ? last_side : 1; break;
+    case 9U:  side=last_side; break;
+    default:  side=0; break; /* centre pair or unarmed start stripe */
+    }
+    if (raw) {
+        losing=0U;
+        if (side) last_side=side;
+    }
+    if (side) steer(side,-PWM_MAX,PWM_MAX);
+    else drive(PWM_MAX,PWM_MAX);
+    turn_on_led(!raw ? LED_RED : side ? LED_YELLOW : LED_GREEN);
+}
+
+/* Both new modes get the same sensor samples and outside-wheel power.
+   Forward PD turns by reducing inside drive. Adaptive curve accumulates
+   persistent same-side error and can cross into counter-rotation. */
+static void experimental_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
+    if (!(raw | filtered)) {
+        if (!losing) { losing=1U; lost_since=now; }
+        curve_memory=0;
+        int side=last_side ? last_side : 1;
+        if (!last_side && now-lost_since<8U) drive(PWM_MAX,PWM_MAX);
+        else steer(side,now-lost_since<12U ? 0 : -REVERSE_PWM,SEARCH_PWM);
+        turn_on_led(LED_RED);
+        return;
+    }
+    losing=0U;
+    int sensed=sprint_position(select_line(filtered ? filtered : raw));
+    int lead=sprint_position(select_line(raw ? raw : filtered));
+    int demand;
+    if (run_mode==FIELD_FORWARD_PD) {
+        /* Raw minus majority-filtered position is the short-term trend. */
+        demand=limit(14*lead+6*(lead-sensed),-(PWM_MAX-80),PWM_MAX-80);
+    } else {
+        /* Integrate only agreeing evidence. Clear old curvature on a sign
+           change so the next half of an S bend starts in its own direction. */
+        if (raw && filtered && sensed*lead>0) {
+            if (curve_memory*lead<0) curve_memory=0;
+            curve_memory=limit(curve_memory+lead/4,-500,500);
+        } else if (!lead || curve_memory*lead<0) {
+            curve_memory=limit(curve_memory,-240,240);
+            curve_memory-=limit(curve_memory,-8,8);
+        }
+        demand=limit(10*lead+curve_memory,-2*PWM_MAX,2*PWM_MAX);
+    }
+    tracked_error=lead;
+    track_valid=1U;
+    if (lead) last_side=lead<0 ? -1 : 1;
+    if (raw && filtered && lead*sensed>0 && abs(lead)>=14)
+        turn_side=last_side;
+    else if (!lead && !sensed && !curve_memory) turn_side=0;
+    steer(demand<0 ? -1 : 1,PWM_MAX-abs(demand),PWM_MAX);
+    turn_on_led(demand ? LED_YELLOW : LED_GREEN);
+}
+
 static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
     if (!mask) {
         reset_center_pd();
@@ -688,6 +764,7 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
 }
 /* Reset all run-specific history; prevents previous runs changing the next start. */
 static void reset_tracking_for_start(uint32_t now) {
+    curve_memory=0;
     spin_side=0;
     enter_phase(requested_x ? SENSOR_ONLY : START_STRAIGHT,now);
     last_line_at=now;
@@ -708,21 +785,22 @@ static void reset_tracking_for_start(uint32_t now) {
 /* Idle-time optional input: KEY2 cycles X=-1,0,+1; KEY3 resets X=0.
    PE LEDs indicate the selected input. The motor PD uses this setpoint. */
 static void update_coordinate_input(uint32_t now) {
-#if ENABLE_COORDINATE_INPUT
     uint8_t k2=(HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_4)==GPIO_PIN_RESET);
     uint8_t k3=(HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_5)==GPIO_PIN_RESET);
-    if (!k2 && !k3 && now-coordinate_key_since>=COORDINATE_KEY_DEBOUNCE_MS)
-        coordinate_keys_released=1U;
-    if (coordinate_keys_released && (k2 || k3)) {
-        coordinate_keys_released=0U;
-        coordinate_key_since=now;
-        if (k3) requested_x=0;
-        else requested_x=(requested_x==1)?-1:(requested_x+1);
-    }
+    trial_keys_update(now,k2|(k3<<1),&selected_mode,&requested_x);
+#if !ENABLE_COORDINATE_INPUT
+    requested_x=0;
 #endif
     if (requested_x<0) turn_on_led(LED_BLUE);
     else if (requested_x>0) turn_on_led(LED_RED);
-    else turn_on_led(LED_GREEN);
+    else {
+        static const uint8_t colors[FIELD_MODE_COUNT]={
+            [FIELD_MAP_05]=LED_GREEN, [FIELD_CARRY_20]=LED_YELLOW,
+            [FIELD_MAX_21]=LED_PURPLE, [FIELD_FORWARD_PD]=LED_GREEN|LED_BLUE,
+            [FIELD_ADAPTIVE_CURVE]=LED_WHITE
+        };
+        turn_on_led(colors[selected_mode]);
+    }
 }
 /* The RaceTimer library now performs finish timing, 1-s buzzer and OLED. */
 
@@ -740,6 +818,7 @@ int main(void)
 {
   /* USER CODE BEGIN 1 */
   uint32_t last_control;
+  uint8_t last_sprint_mask=0xFFU;
 /* USER CODE END 1 */
 
   HAL_Init();
@@ -798,8 +877,11 @@ int main(void)
     }
 
     /* A rising edge of the library's running flag marks a new attempt. */
-    unsigned sample_ms=requested_x ? OFFSET_SAMPLE_MS : SPRINT_SAMPLE_MS;
+    unsigned sample_ms=(requested_x || selected_mode==FIELD_MAP_05) ? OFFSET_SAMPLE_MS : SPRINT_SAMPLE_MS;
     if (!timer_was_running) {
+        run_mode=selected_mode;
+        trial_keys_lock();
+        last_sprint_mask=0xFFU;
         timer_was_running=1U;
         run_started_at=now;
         reset_tracking_for_start(now);
@@ -820,14 +902,24 @@ int main(void)
         continue;
     }
 
+    if (!requested_x && run_mode==FIELD_MAX_21) {
+        if (raw!=last_sprint_mask || now!=last_control) {
+            last_sprint_mask=raw;
+            last_control=now;
+            max_response_follow(raw,now);
+        }
+        continue;
+    }
     if ((uint32_t)(now-last_control)<sample_ms) continue;
     last_control=now;
     uint8_t mask=filtered_sensors(raw);
     update_course(raw,mask,now,sample_ms);
     /* An all-black reading before arming should not trigger the turn logic. */
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
-    if (!requested_x) {
-        sprint_follow(raw==0x0FU ? 0x06U : raw,mask,now);
+    if (!requested_x && run_mode!=FIELD_MAP_05) {
+        uint8_t steering_raw=raw==0x0FU ? 0x06U : raw;
+        if (run_mode==FIELD_CARRY_20) sprint_follow(steering_raw,mask,now);
+        else experimental_follow(steering_raw,mask,now);
         continue;
     }
     mask=select_line(mask);
