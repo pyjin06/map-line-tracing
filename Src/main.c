@@ -151,7 +151,13 @@ static uint8_t finish_latched = 0U;
 static uint8_t finish_armed = 0U;
 static uint32_t run_started_at = 0U;
 static int8_t requested_x = 0; /* -1 = left of line, 0 = center, +1 = right */
-static FieldMode selected_mode=FIELD_MAP_05, run_mode=FIELD_MAP_05;
+static FieldMode selected_mode=FIELD_PURPLE_RELAY, run_mode=FIELD_PURPLE_RELAY;
+static uint8_t relay_using_carry;
+/* At the reported purple pace the car reached the right straight at ~5.1 s.
+   The deadline selects steering only; IR still steers and detects the stripe. */
+#define RELAY_EARLIEST_MS 3400U
+#define RELAY_LOWER_EXIT_MS 4400U
+#define RELAY_DEADLINE_MS 5100U
 static int curve_memory;
 static uint8_t previous_raw, older_raw;
 static int last_side = 0, last_error = 0;
@@ -764,6 +770,7 @@ static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
 }
 /* Reset all run-specific history; prevents previous runs changing the next start. */
 static void reset_tracking_for_start(uint32_t now) {
+    relay_using_carry=0U;
     curve_memory=0;
     spin_side=0;
     enter_phase(requested_x ? SENSOR_ONLY : START_STRAIGHT,now);
@@ -793,7 +800,9 @@ static void update_coordinate_input(uint32_t now) {
 #endif
     if (requested_x<0) turn_on_led(LED_BLUE);
     else if (requested_x>0) turn_on_led(LED_RED);
-    else {
+    else if (selected_mode==FIELD_PURPLE_RELAY) {
+        turn_on_led((now%800U)<560U ? LED_PURPLE : 0);
+    } else {
         static const uint8_t colors[FIELD_MODE_COUNT]={
             [FIELD_MAP_05]=LED_GREEN, [FIELD_CARRY_20]=LED_YELLOW,
             [FIELD_MAX_21]=LED_PURPLE, [FIELD_FORWARD_PD]=LED_GREEN|LED_BLUE,
@@ -902,12 +911,32 @@ int main(void)
         continue;
     }
 
-    if (!requested_x && run_mode==FIELD_MAX_21) {
-        if (raw!=last_sprint_mask || now!=last_control) {
-            last_sprint_mask=raw;
-            last_control=now;
-            max_response_follow(raw,now);
+    if (!requested_x && (run_mode==FIELD_MAX_21 ||
+                        (run_mode==FIELD_PURPLE_RELAY && !relay_using_carry))) {
+        if (raw==last_sprint_mask && now==last_control) continue;
+        if (run_mode==FIELD_PURPLE_RELAY && now!=last_control) {
+            /* Observe landmarks at 1 ms; purple still reacts to every changed
+               raw pattern between samples. Never count loop iterations as votes. */
+            uint8_t filtered=filtered_sensors(raw);
+            update_course(raw,filtered,now,SPRINT_SAMPLE_MS);
+            uint32_t elapsed=now-run_started_at;
+            int on_right=course_phase==RIGHT_STRAIGHT || course_phase==UPPER_S_ENTRY ||
+                         course_phase==UPPER_RIGHT_HAIRPIN;
+            if ((on_right && elapsed>=RELAY_EARLIEST_MS) ||
+                (course_phase==LOWER_S_EXIT && elapsed>=RELAY_LOWER_EXIT_MS) ||
+                elapsed>=RELAY_DEADLINE_MS) {
+                relay_using_carry=1U;
+                if (!on_right) enter_phase(RIGHT_STRAIGHT,now);
+                last_line_at=now;
+                last_control=now;
+                sprint_follow(raw==15U ? 6U : raw,
+                              (raw==15U || filtered==15U) ? 6U : filtered,now);
+                continue;
+            }
         }
+        last_sprint_mask=raw;
+        last_control=now;
+        max_response_follow(raw,now);
         continue;
     }
     if ((uint32_t)(now-last_control)<sample_ms) continue;
@@ -918,7 +947,8 @@ int main(void)
     if (raw==0x0FU || mask==0x0FU) mask=0x06U;
     if (!requested_x && run_mode!=FIELD_MAP_05) {
         uint8_t steering_raw=raw==0x0FU ? 0x06U : raw;
-        if (run_mode==FIELD_CARRY_20) sprint_follow(steering_raw,mask,now);
+        if (run_mode==FIELD_CARRY_20 || run_mode==FIELD_PURPLE_RELAY)
+            sprint_follow(steering_raw,mask,now);
         else experimental_follow(steering_raw,mask,now);
         continue;
     }
