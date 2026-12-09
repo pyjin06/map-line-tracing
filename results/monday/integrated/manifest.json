@@ -1,0 +1,50 @@
+{
+  "firmware_commit": "d88f89afc04df6126456855aca7ce050bb1dcbc2",
+  "baseline_commit": "7dd9d85a533ad26548dd66abe4e808ff6eca6a6b",
+  "firmware_sha256": {
+    "Src/main.c": "d3f7637e6360d6ea2032bda9f83b58782d80730f13fb5338fedeea79e164b2af",
+    "Inc/field_trial.h": "db7b56b2fff054c94901a61ac2e8536f4d2bcab50758a4d9a6f5bf6cb471ea5c",
+    "Inc/fast_drive.h": "596e870ef20e029eaa259d5111bdc2183ed711c98d7b75f3dcec8b6b070fadc1",
+    "Inc/finish_approach.h": "5607f7d823c1fadbfd77d7abf5a708e18cc7c4d75d04d40ac38608f7e6dec1a0",
+    "Inc/race_timer.h": "0a51d336377bb3a2e1c5ec96729e4d076277c5d84867372db151486e5b7c0b89",
+    "Src/stm32f1xx_it.c": "dd18e4ceeb601862d9bab284fe110ad9e3736a92fca90afb4402968765217c84"
+  },
+  "modes": [
+    "A",
+    "B",
+    "B+C",
+    "B+D2",
+    "B+D4",
+    "B+D6"
+  ],
+  "forward_pwm": [
+    399,
+    385,
+    370
+  ],
+  "firm_corner_trim_pwm": 14,
+  "firm_corner_ir_masks": [
+    1,
+    3,
+    8,
+    12
+  ],
+  "max_reverse_pwm": -399,
+  "soft_inner_pwm": 270,
+  "direction_protection_ms": 10,
+  "sample_ms": 1,
+  "default": {
+    "mode": "B",
+    "forward_pwm": 399,
+    "corner_trim": false,
+    "finish_guard": false
+  },
+  "comparison_config": {
+    "forward_pwm": 399,
+    "corner_trim": false,
+    "finish_guard": false
+  },
+  "setting_checks": 72,
+  "finish_checks": 360,
+  "panel_checkpoints": 96
+}

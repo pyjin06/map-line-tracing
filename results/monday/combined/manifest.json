@@ -1,0 +1,46 @@
+{
+  "base_branch": "pyj-exp/22-drive-lab",
+  "base_commit": "7dd9d85a533ad26548dd66abe4e808ff6eca6a6b",
+  "firmware_mode": "FIELD_MAX_21",
+  "sample_ms": 1,
+  "candidates": {
+    "A": "Original 22 purple",
+    "B": "Keep last powered direction and enforce 10 ms off",
+    "B+C": "Keep last powered direction and enforce 10 ms off; Single inner sensor uses +270",
+    "B+D2": "Keep last powered direction and enforce 10 ms off; +270 immediately; reverse after 2 ms on the same inner sensor",
+    "B+D4": "Keep last powered direction and enforce 10 ms off; +270 immediately; reverse after 4 ms on the same inner sensor",
+    "B+D6": "Keep last powered direction and enforce 10 ms off; +270 immediately; reverse after 6 ms on the same inner sensor"
+  },
+  "soft_inner_pwm": 270,
+  "outer_pwm": 399,
+  "reversal_off_ms": 10,
+  "sensor_cases": [
+    "straight",
+    "deviation",
+    "corner",
+    "sharp",
+    "s_bend",
+    "adjacent",
+    "lost",
+    "course_landmarks",
+    "relay_deadline",
+    "encoder_samples",
+    "sweep_inner_left",
+    "sweep_inner_right",
+    "sweep_outer_left",
+    "sweep_outer_right",
+    "rapid_inner",
+    "center_then_opposite",
+    "s_series"
+  ],
+  "direct_pwm_cases": [
+    "direct_pwm",
+    "direct_safety"
+  ],
+  "finish_cases": [
+    "false_finish",
+    "wide_false_finish",
+    "straight_lookalike",
+    "finish"
+  ]
+}

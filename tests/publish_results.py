@@ -4,7 +4,6 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
-import shutil
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
@@ -58,7 +57,7 @@ def copy_results(run_name, case_names):
     for path in paths:
         target = destination / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source / path, target)
+        target.write_text((source / path).read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     print(f"{run_name}: {len(paths)} files, {verify_report(destination)} report references verified")
 
 
@@ -90,7 +89,7 @@ def main():
         raise ValueError("Firmware build log has no successful completion line")
     if re.search(r"(?i)\b[A-Z]:[\\/]|\\\\[^\s\\]+\\", build_log):
         raise ValueError("Local absolute path in build log")
-    (PUBLISHED / "build.log").write_text(build_log, encoding="utf-8")
+    (PUBLISHED / "build.log").write_text(build_log, encoding="utf-8", newline="\n")
     forbidden = {".exe", ".obj", ".o", ".elf", ".hex", ".dll", ".map", ".a"}
     assert not any(path.suffix.lower() in forbidden for path in PUBLISHED.rglob("*") if path.is_file())
     print(f"Published evidence for source {manifest['firmware_commit']}")

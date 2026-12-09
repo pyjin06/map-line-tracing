@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 590">
+<style>text{font:13px sans-serif;fill:#142437}.title{font:bold 19px sans-serif}.grid{stroke:#d7dee8}.series{fill:none;stroke-width:2}.req{stroke:#5a5a5a;stroke-dasharray:5 4}.pwm{stroke:#1767ac}.rear{stroke:#129387;stroke-dasharray:2 3}.finish{stroke:#c53b3b;stroke-width:2}.ir{stroke:#6655ab}</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="18" y="24" class="title">center_then_opposite</text>
+<text x="18" y="46">Dashed gray: requested PWM | Blue: applied PWM (channels 1/2) | Green: applied PWM (channels 3/4, when different) | Red: finish call</text>
+<text x="124" y="67">Left PWM</text><text x="690" y="67">Right PWM</text>
+<text x="18" y="91">IR mask 0–15</text>
+<path class="series ir" d="M124,93.20H149.641V82.40H226.564V93.20H229.769V98.60H306.692V93.20H386.821V102.20H463.744V93.20H466.949V89.60H543.872V93.20H624"/>
+<path class="series ir" d="M690,93.20H715.641V82.40H792.564V93.20H795.769V98.60H872.692V93.20H952.821V102.20H1029.744V93.20H1032.949V89.60H1109.872V93.20H1190"/>
+<text x="18" y="135">A</text>
+<text x="18" y="153">no finish</text>
+<path class="grid" d="M124,169.0h500"/>
+<text x="628" y="173.0">-399</text>
+<path class="grid" d="M124,142.0h500"/>
+<text x="628" y="146.0">0</text>
+<path class="grid" d="M124,115.0h500"/>
+<text x="628" y="119.0">399</text>
+<path class="series pwm" d="M124,115.00H149.641V142.00H181.692V169.00H226.564V142.00H258.615V115.00H466.949V142.00H499.000V169.00H543.872V142.00H575.923V115.00H624"/>
+<path class="series req" d="M124,115.00H149.641V169.00H226.564V115.00H466.949V169.00H543.872V115.00H624"/>
+<path class="grid" d="M690,169.0h500"/>
+<text x="1194" y="173.0">-399</text>
+<path class="grid" d="M690,142.0h500"/>
+<text x="1194" y="146.0">0</text>
+<path class="grid" d="M690,115.0h500"/>
+<text x="1194" y="119.0">399</text>
+<path class="series pwm" d="M690,115.00H795.769V142.00H827.821V169.00H872.692V142.00H904.744V115.00H952.821V142.00H984.872V169.00H1029.744V142.00H1061.795V115.00H1190"/>
+<path class="series req" d="M690,115.00H795.769V169.00H872.692V115.00H952.821V169.00H1029.744V115.00H1190"/>
+<text x="18" y="211">B</text>
+<text x="18" y="229">no finish</text>
+<path class="grid" d="M124,245.0h500"/>
+<text x="628" y="249.0">-399</text>
+<path class="grid" d="M124,218.0h500"/>
+<text x="628" y="222.0">0</text>
+<path class="grid" d="M124,191.0h500"/>
+<text x="628" y="195.0">399</text>
+<path class="series pwm" d="M124,191.00H149.641V218.00H181.692V245.00H226.564V218.00H258.615V191.00H466.949V218.00H499.000V245.00H543.872V218.00H575.923V191.00H624"/>
+<path class="series req" d="M124,191.00H149.641V245.00H226.564V191.00H466.949V245.00H543.872V191.00H624"/>
+<path class="grid" d="M690,245.0h500"/>
+<text x="1194" y="249.0">-399</text>
+<path class="grid" d="M690,218.0h500"/>
+<text x="1194" y="222.0">0</text>
+<path class="grid" d="M690,191.0h500"/>
+<text x="1194" y="195.0">399</text>
+<path class="series pwm" d="M690,191.00H795.769V218.00H827.821V245.00H872.692V218.00H904.744V191.00H952.821V218.00H984.872V245.00H1029.744V218.00H1061.795V191.00H1190"/>
+<path class="series req" d="M690,191.00H795.769V245.00H872.692V191.00H952.821V245.00H1029.744V191.00H1190"/>
+<text x="18" y="287">B+C</text>
+<text x="18" y="305">no finish</text>
+<path class="grid" d="M124,321.0h500"/>
+<text x="628" y="325.0">-399</text>
+<path class="grid" d="M124,294.0h500"/>
+<text x="628" y="298.0">0</text>
+<path class="grid" d="M124,267.0h500"/>
+<text x="628" y="271.0">399</text>
+<path class="series pwm" d="M124,267.00H149.641V294.00H181.692V321.00H226.564V294.00H258.615V267.00H466.949V294.00H499.000V321.00H543.872V294.00H575.923V267.00H624"/>
+<path class="series req" d="M124,267.00H149.641V321.00H226.564V267.00H466.949V321.00H543.872V267.00H624"/>
+<path class="grid" d="M690,321.0h500"/>
+<text x="1194" y="325.0">-399</text>
+<path class="grid" d="M690,294.0h500"/>
+<text x="1194" y="298.0">0</text>
+<path class="grid" d="M690,267.0h500"/>
+<text x="1194" y="271.0">399</text>
+<path class="series pwm" d="M690,267.00H795.769V294.00H827.821V321.00H872.692V294.00H904.744V267.00H952.821V294.00H984.872V321.00H1029.744V294.00H1061.795V267.00H1190"/>
+<path class="series req" d="M690,267.00H795.769V321.00H872.692V267.00H952.821V321.00H1029.744V267.00H1190"/>
+<text x="18" y="363">B+D2</text>
+<text x="18" y="381">no finish</text>
+<path class="grid" d="M124,397.0h500"/>
+<text x="628" y="401.0">-399</text>
+<path class="grid" d="M124,370.0h500"/>
+<text x="628" y="374.0">0</text>
+<path class="grid" d="M124,343.0h500"/>
+<text x="628" y="347.0">399</text>
+<path class="series pwm" d="M124,343.00H149.641V370.00H181.692V397.00H226.564V370.00H258.615V343.00H466.949V370.00H499.000V397.00H543.872V370.00H575.923V343.00H624"/>
+<path class="series req" d="M124,343.00H149.641V397.00H226.564V343.00H466.949V397.00H543.872V343.00H624"/>
+<path class="grid" d="M690,397.0h500"/>
+<text x="1194" y="401.0">-399</text>
+<path class="grid" d="M690,370.0h500"/>
+<text x="1194" y="374.0">0</text>
+<path class="grid" d="M690,343.0h500"/>
+<text x="1194" y="347.0">399</text>
+<path class="series pwm" d="M690,343.00H795.769V370.00H827.821V397.00H872.692V370.00H904.744V343.00H952.821V370.00H984.872V397.00H1029.744V370.00H1061.795V343.00H1190"/>
+<path class="series req" d="M690,343.00H795.769V397.00H872.692V343.00H952.821V397.00H1029.744V343.00H1190"/>
+<text x="18" y="439">B+D4</text>
+<text x="18" y="457">no finish</text>
+<path class="grid" d="M124,473.0h500"/>
+<text x="628" y="477.0">-399</text>
+<path class="grid" d="M124,446.0h500"/>
+<text x="628" y="450.0">0</text>
+<path class="grid" d="M124,419.0h500"/>
+<text x="628" y="423.0">399</text>
+<path class="series pwm" d="M124,419.00H149.641V446.00H181.692V473.00H226.564V446.00H258.615V419.00H466.949V446.00H499.000V473.00H543.872V446.00H575.923V419.00H624"/>
+<path class="series req" d="M124,419.00H149.641V473.00H226.564V419.00H466.949V473.00H543.872V419.00H624"/>
+<path class="grid" d="M690,473.0h500"/>
+<text x="1194" y="477.0">-399</text>
+<path class="grid" d="M690,446.0h500"/>
+<text x="1194" y="450.0">0</text>
+<path class="grid" d="M690,419.0h500"/>
+<text x="1194" y="423.0">399</text>
+<path class="series pwm" d="M690,419.00H795.769V446.00H827.821V473.00H872.692V446.00H904.744V419.00H952.821V446.00H984.872V473.00H1029.744V446.00H1061.795V419.00H1190"/>
+<path class="series req" d="M690,419.00H795.769V473.00H872.692V419.00H952.821V473.00H1029.744V419.00H1190"/>
+<text x="18" y="515">B+D6</text>
+<text x="18" y="533">no finish</text>
+<path class="grid" d="M124,549.0h500"/>
+<text x="628" y="553.0">-399</text>
+<path class="grid" d="M124,522.0h500"/>
+<text x="628" y="526.0">0</text>
+<path class="grid" d="M124,495.0h500"/>
+<text x="628" y="499.0">399</text>
+<path class="series pwm" d="M124,495.00H149.641V522.00H181.692V549.00H226.564V522.00H258.615V495.00H466.949V522.00H499.000V549.00H543.872V522.00H575.923V495.00H624"/>
+<path class="series req" d="M124,495.00H149.641V549.00H226.564V495.00H466.949V549.00H543.872V495.00H624"/>
+<path class="grid" d="M690,549.0h500"/>
+<text x="1194" y="553.0">-399</text>
+<path class="grid" d="M690,522.0h500"/>
+<text x="1194" y="526.0">0</text>
+<path class="grid" d="M690,495.0h500"/>
+<text x="1194" y="499.0">399</text>
+<path class="series pwm" d="M690,495.00H795.769V522.00H827.821V549.00H872.692V522.00H904.744V495.00H952.821V522.00H984.872V549.00H1029.744V522.00H1061.795V495.00H1190"/>
+<path class="series req" d="M690,495.00H795.769V549.00H872.692V495.00H952.821V549.00H1029.744V495.00H1190"/>
+<text x="124.00" y="576" text-anchor="middle">192 ms</text>
+<text x="223.36" y="576" text-anchor="middle">223 ms</text>
+<text x="322.72" y="576" text-anchor="middle">254 ms</text>
+<text x="422.08" y="576" text-anchor="middle">285 ms</text>
+<text x="521.44" y="576" text-anchor="middle">316 ms</text>
+<text x="624.00" y="576" text-anchor="middle">348 ms</text>
+<text x="690.00" y="576" text-anchor="middle">192 ms</text>
+<text x="789.36" y="576" text-anchor="middle">223 ms</text>
+<text x="888.72" y="576" text-anchor="middle">254 ms</text>
+<text x="988.08" y="576" text-anchor="middle">285 ms</text>
+<text x="1087.44" y="576" text-anchor="middle">316 ms</text>
+<text x="1190.00" y="576" text-anchor="middle">348 ms</text>
+</svg>
