@@ -9,10 +9,12 @@
 3. **새 출발이나 리셋 전에** PowerShell에서 아래 명령을 실행한다. 파일 이름은 주행마다 다르게 둔다.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "D:\실습\LED_test\Core\tools\Save-RunTrace.ps1" -Port COM5 -Path "D:\실습\26-purple.txt"
+powershell -NoProfile -ExecutionPolicy Bypass -File "D:\실습\LED_test\Core\tools\Save-RunTrace.ps1" -Port COM6 -Path "D:\실습\26-purple.txt"
 ```
 
-COM5는 실습 PC에서 확인한 CH340K 포트다. 시리얼 터미널에서는 115200 / 8N1 / 흐름 제어 없음으로 열고 `d`를 보낸다. 완전한 로그의 첫 줄에는 `mode=purple22`, 마지막 줄에는 `# END`가 있다. 로그와 같은 주행 영상을 함께 남긴다.
+USB를 다시 꽂으면 CH340K의 COM 번호가 바뀔 수 있다. 장치 관리자에서 현재 번호를 확인하고 명령의 COM 번호를 바꾼다. USB를 빼고 달릴 때는 차를 공급하는 전원을 켜 둔다. 저장 스크립트는 응답이 늦으면 재요청하고, 같은 이름이 이미 있으면 다른 이름으로 저장한다. 연결을 먼저 열고 정차할 때까지 기다리려면 `-WaitForRun`을 붙인다.
+
+시리얼 터미널에서는 115200 / 8N1 / 흐름 제어 없음으로 열고 `d`를 보낸다. 완전한 로그의 첫 줄에는 `mode=purple22`, 마지막 줄에는 `# END`가 있다. 로그와 같은 주행 영상을 함께 남긴다.
 
 ## 로그 읽기
 
