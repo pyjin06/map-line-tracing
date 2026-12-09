@@ -49,6 +49,7 @@
 #include "race_timer.h"  /* TA-supplied library, NOT a local race_timer.c */
 #include "trial_keys.h"
 #include "corner_control.h"
+#include "run_trace.h"
 
 /* USER CODE END Includes */
 
@@ -132,6 +133,17 @@ static int8_t requested_x = 0; /* -1 = left of line, 0 = center, +1 = right */
 static FieldMode selected_mode=FIELD_SENSOR, run_mode=FIELD_SENSOR;
 static CornerState corners;
 static StripeApproach stripe;
+static TraceRow sample_rows[TRACE_SAMPLE_ROWS], event_rows[TRACE_EVENT_ROWS];
+static TraceRing trace_samples={sample_rows,TRACE_SAMPLE_ROWS,0,0,0};
+static TraceRing trace_events={event_rows,TRACE_EVENT_ROWS,0,0,0};
+static TraceDrive trace_pwm;
+static uint32_t trace_last_sample, trace_duration;
+static uint8_t trace_last_ir, trace_last_bend, trace_last_flags;
+static int8_t trace_x;
+static const char *trace_end_reason;
+static uint16_t trace_sample_read, trace_event_read;
+static uint8_t trace_exporting, trace_aborted, trace_key_held;
+static uint32_t trace_key_at;
 static uint8_t previous_raw, older_raw;
 static int last_side, turn_side;
 static uint32_t lost_since, center_since;
@@ -287,8 +299,12 @@ static void drive_internal(int left, int right, int corner_side) {
         corner_side=-corner_side;
     }
     uint32_t now=HAL_GetTick();
+    trace_pwm.requested_left=left;
+    trace_pwm.requested_right=right;
     left=safe_side(left,&left_motor,now);
     right=safe_side(right,&right_motor,now);
+    trace_pwm.applied_left=left;
+    trace_pwm.applied_right=right;
     int left_rear=left, right_rear=right;
 #if REAR_CORNER_ASSIST
     if (corner_side>0 && left>0)
@@ -475,6 +491,114 @@ static void update_coordinate_input(uint32_t now) {
     else if (requested_x>0) turn_on_led(LED_RED);
     else turn_on_led(selected_mode==FIELD_SENSOR ? LED_PURPLE : (LED_GREEN|LED_BLUE));
 }
+
+static void start_trace(uint32_t now) {
+    trace_clear(&trace_samples);
+    trace_clear(&trace_events);
+    trace_last_sample=now-TRACE_PERIOD_MS;
+    trace_last_ir=0xFFU;
+    trace_x=requested_x;
+    trace_end_reason=NULL;
+    trace_exporting=0;
+    trace_key_held=0;
+}
+
+static void record_trace(uint8_t raw, uint32_t now, int final) {
+    int use_map=!requested_x && run_mode==FIELD_COURSE;
+    uint8_t bend=use_map ? (uint8_t)corners.guide.next : 0xFFU;
+    uint8_t flags=0;
+    if (finish_armed) flags|=TRACE_ARMED;
+    if (stripe.have_center) flags|=TRACE_CENTER_SEEN;
+    if (stripe.pending) flags|=TRACE_STRIPE_PENDING;
+    if (use_map && corners.guide.expired) flags|=TRACE_MAP_EXPIRED;
+    if (trace_pwm.requested_left && !trace_pwm.applied_left) flags|=TRACE_LEFT_DEADTIME;
+    if (trace_pwm.requested_right && !trace_pwm.applied_right) flags|=TRACE_RIGHT_DEADTIME;
+
+    int regular=now-trace_last_sample>=TRACE_PERIOD_MS;
+    int changed=final || raw!=trace_last_ir || bend!=trace_last_bend || flags!=trace_last_flags;
+    if (!regular && !changed) return;
+
+    TraceRow row={
+        .ms=now-run_started_at,
+        .encoder={
+            (uint16_t)__HAL_TIM_GET_COUNTER(&htim2), (uint16_t)__HAL_TIM_GET_COUNTER(&htim3),
+            (uint16_t)__HAL_TIM_GET_COUNTER(&htim4), (uint16_t)__HAL_TIM_GET_COUNTER(&htim5)
+        },
+        .pwm=trace_pwm, .ir=raw, .bend=bend, .flags=flags
+    };
+    row.pwm.applied_left=limit(row.pwm.applied_left,-PWM_MAX,PWM_MAX);
+    row.pwm.applied_right=limit(row.pwm.applied_right,-PWM_MAX,PWM_MAX);
+    if (regular) {
+        trace_append(&trace_samples,&row);
+        trace_last_sample=now;
+    }
+    if (changed) {
+        trace_append(&trace_events,&row);
+        trace_last_ir=raw;
+        trace_last_bend=bend;
+        trace_last_flags=flags;
+    }
+}
+
+static void end_trace(const char *reason, uint8_t raw, uint32_t now) {
+    record_trace(raw,now,1);
+    trace_duration=now-run_started_at;
+    trace_end_reason=reason;
+}
+
+/* If the car misses the stripe, KEY3 saves a stopped run without claiming a
+   finish. The TA library has no cancel operation, so remain stopped until reset. */
+static int trace_stop_requested(uint32_t now) {
+    if (GPIOG->IDR & GPIO_PIN_5) {
+        trace_key_held=0;
+        return 0;
+    }
+    if (!trace_key_held) {
+        trace_key_at=now;
+        trace_key_held=1;
+    }
+    return now-trace_key_at>=800U;
+}
+
+/* Called after motor_stop only. Send at most one row per main loop so KEY1
+   and OLED servicing continue between rows. A new start cancels the export. */
+static void service_trace_uart(void) {
+    char line[224];
+    uint8_t command;
+    int length;
+    if (HAL_UART_Receive(&huart1,&command,1U,0U)==HAL_OK &&
+        (command=='d' || command=='D')) {
+        trace_exporting=trace_end_reason!=NULL;
+        trace_sample_read=trace_event_read=0;
+        length=trace_exporting ? snprintf(line,sizeof(line),
+            "# RACE_TRACE v1 mode=%s x=%d stop=%s elapsed_ms=%lu dropped_s=%lu dropped_e=%lu\r\n"
+            "ms,kind,ir,req_l,req_r,out_l,out_r,tim2,tim3,tim4,tim5,bend,flags\r\n",
+            run_mode==FIELD_COURSE ? "map" : "sensor",trace_x,trace_end_reason,
+            (unsigned long)trace_duration,(unsigned long)trace_samples.overwritten,
+            (unsigned long)trace_events.overwritten)
+            : snprintf(line,sizeof(line),"# NO_RUN\r\n");
+    } else if (trace_exporting) {
+        const TraceRow *s=trace_read(&trace_samples,trace_sample_read);
+        const TraceRow *e=trace_read(&trace_events,trace_event_read);
+        if (!s && !e) {
+            trace_exporting=0;
+            length=snprintf(line,sizeof(line),"# END\r\n");
+        } else {
+            int sample=s && (!e || s->ms<=e->ms);
+            const TraceRow *row=sample ? s : e;
+            if (sample) ++trace_sample_read;
+            else ++trace_event_read;
+            length=snprintf(line,sizeof(line),"%lu,%c,%u,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u\r\n",
+                (unsigned long)row->ms,sample ? 'S' : 'E',(unsigned)row->ir,
+                row->pwm.requested_left,row->pwm.requested_right,row->pwm.applied_left,row->pwm.applied_right,
+                (unsigned)row->encoder[0],(unsigned)row->encoder[1],
+                (unsigned)row->encoder[2],(unsigned)row->encoder[3],(unsigned)row->bend,(unsigned)row->flags);
+        }
+    } else return;
+
+    if (length>0 && (unsigned)length<sizeof(line))
+        HAL_UART_Transmit(&huart1,(uint8_t *)line,(uint16_t)length,25U);
+}
 /* The RaceTimer library now performs finish timing, 1-s buzzer and OLED. */
 
 /* USER CODE END 0 */
@@ -535,11 +659,14 @@ int main(void)
     uint32_t now=HAL_GetTick();
 
     /* The library, not this file, handles KEY1 and the timing state. */
-    if (!timer_running) {
+    if (trace_aborted || !timer_running) {
         motor_stop();
+        if (timer_was_running && !trace_end_reason) end_trace("TIMER_STOP",raw_sensors(),now);
         timer_was_running=0U;
         finish_latched=0U;
-        update_coordinate_input(now);
+        if (trace_aborted) turn_on_led(LED_WHITE);
+        else update_coordinate_input(now);
+        service_trace_uart();
         continue;
     }
     /* Guard against unexpected library behavior after Finish():
@@ -557,11 +684,18 @@ int main(void)
         timer_was_running=1U;
         run_started_at=now;
         reset_tracking_for_start(now);
+        start_trace(now);
         last_control=now-OFFSET_SAMPLE_MS;
     }
 
     uint8_t raw=raw_sensors();
     if (!requested_x && raw==last_raw_mask && now==last_control) continue;
+    if (trace_stop_requested(now)) {
+        trace_aborted=1U;
+        motor_stop();
+        end_trace("KEY3_STOP",raw,now);
+        continue;
+    }
     if (!finish_armed && now-run_started_at>=FINISH_ARM_AFTER_MS && raw!=15U)
         finish_armed=1U;
 
@@ -572,6 +706,7 @@ int main(void)
         finish_latched=1U;
         RaceTimer_Finish();
         motor_stop();
+        end_trace("FINISH_CALL",raw,now);
         continue;
     }
 
@@ -581,10 +716,14 @@ int main(void)
         uint8_t footprint=(raw==15U && (!finish_armed || stripe.pending)) ? 6U : raw;
         WheelCommand cmd=corner_command(&corners,footprint,now,run_mode==FIELD_COURSE);
         steer(cmd.side,cmd.inner,cmd.outer);
+        record_trace(raw,now,0);
         turn_on_led(!raw ? LED_RED : raw==15U ? LED_WHITE : cmd.side ? LED_YELLOW : LED_GREEN);
         continue;
     }
-    if (now-last_control<OFFSET_SAMPLE_MS) continue;
+    if (now-last_control<OFFSET_SAMPLE_MS) {
+        record_trace(raw,now,0);
+        continue;
+    }
     last_control=now;
     uint8_t mask=filtered_sensors(raw);
     if (raw==15U || mask==15U) mask=6U;
@@ -609,6 +748,7 @@ int main(void)
             else if(track_valid && abs(tracked_error)<=10) drive(230,230);
             else if(side<0) drive(200,280);
             else drive(280,200);
+            record_trace(raw,now,0);
             continue;
         }
         /* 반대 방향 후보는 확인 시간이 지난 뒤에만 코너 상태에 반영한다. */
@@ -627,6 +767,7 @@ int main(void)
         reset_center_pd();
     }
     follow(mask,now);
+    record_trace(raw,now,0);
     if(raw!=6 && mask==6) straight_active=0;
   }
   /* USER CODE END 3 */
