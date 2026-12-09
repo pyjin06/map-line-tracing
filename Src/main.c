@@ -49,6 +49,7 @@
 #include "race_timer.h"  /* TA-supplied library, NOT a local race_timer.c */
 #include "trial_keys.h"
 #include "run_trace.h"
+#include "finish_approach.h"
 
 /* USER CODE END Includes */
 
@@ -152,7 +153,8 @@ static uint8_t finish_latched = 0U;
 static uint8_t finish_armed = 0U;
 static uint32_t run_started_at = 0U;
 static int8_t requested_x = 0; /* -1 = left of line, 0 = center, +1 = right */
-static FieldMode selected_mode=FIELD_MAX_21, run_mode=FIELD_MAX_21;
+static FieldMode selected_mode=FIELD_STRIPE_GUARD, run_mode=FIELD_STRIPE_GUARD;
+static FinishApproach stripe;
 static TraceRow sample_rows[TRACE_SAMPLE_ROWS], event_rows[TRACE_EVENT_ROWS];
 static TraceRing trace_samples={sample_rows,TRACE_SAMPLE_ROWS,0,0,0};
 static TraceRing trace_events={event_rows,TRACE_EVENT_ROWS,0,0,0};
@@ -620,7 +622,7 @@ static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
 
 /* Raw IR, ordered left to right (bit 3 to bit 0). This benchmark requests
    the maximum wheel differential even for a single inner-sensor error. */
-static void max_response_follow(uint8_t raw, uint32_t now) {
+static void max_response_follow(uint8_t raw, uint32_t now, int forward_pwm) {
     int side;
     switch (raw) {
     case 0U:
@@ -643,8 +645,8 @@ static void max_response_follow(uint8_t raw, uint32_t now) {
         losing=0U;
         if (side) last_side=side;
     }
-    if (side) steer(side,-PWM_MAX,PWM_MAX);
-    else drive(PWM_MAX,PWM_MAX);
+    if (side) steer(side,-PWM_MAX,forward_pwm);
+    else drive(forward_pwm,forward_pwm);
     turn_on_led(!raw ? LED_RED : side ? LED_YELLOW : LED_GREEN);
 }
 
@@ -791,6 +793,7 @@ static void reset_tracking_for_start(uint32_t now) {
     tracked_error=0; smooth_error=0; track_valid=0;
     reset_center_pd();
     finish_armed=0U;
+    stripe=(FinishApproach){.last_mask=6U};
     older_raw=previous_raw=raw_sensors();
 }
 /* Idle-time optional input: KEY2 cycles X=-1,0,+1; KEY3 resets X=0.
@@ -804,7 +807,10 @@ static void update_coordinate_input(uint32_t now) {
 #endif
     if (requested_x<0) turn_on_led(LED_BLUE);
     else if (requested_x>0) turn_on_led(LED_RED);
-    else {
+    else if (selected_mode==FIELD_STRIPE_GUARD || selected_mode==FIELD_STRIPE_390) {
+        int color=selected_mode==FIELD_STRIPE_GUARD ? LED_PURPLE : (LED_GREEN|LED_BLUE);
+        turn_on_led(now%700U<520U ? color : 0);
+    } else {
         static const uint8_t colors[FIELD_MODE_COUNT]={
             [FIELD_MAP_05]=LED_GREEN, [FIELD_CARRY_20]=LED_YELLOW,
             [FIELD_MAX_21]=LED_PURPLE, [FIELD_FORWARD_PD]=LED_GREEN|LED_BLUE,
@@ -829,6 +835,8 @@ static void record_trace(uint8_t raw, uint32_t now, int final) {
     int req_left=SWAP_MOTOR_SIDES ? out_right : out_left;
     int req_right=SWAP_MOTOR_SIDES ? out_left : out_right;
     uint8_t flags=finish_armed ? TRACE_ARMED : 0;
+    if (stripe.inside_hits==6U) flags|=TRACE_CENTER_SEEN;
+    if (stripe.pending) flags|=TRACE_STRIPE_PENDING;
     if (req_left && !applied_left) flags|=TRACE_LEFT_DEADTIME;
     if (req_right && !applied_right) flags|=TRACE_RIGHT_DEADTIME;
 
@@ -882,6 +890,7 @@ static int trace_stop_requested(uint32_t now) {
 static void service_trace_uart(void) {
     static const char *const mode_names[FIELD_MODE_COUNT]={
         [FIELD_MAP_05]="map05", [FIELD_CARRY_20]="carry20", [FIELD_MAX_21]="purple22",
+        [FIELD_STRIPE_GUARD]="purple399_guard", [FIELD_STRIPE_390]="purple390_guard",
         [FIELD_FORWARD_PD]="forward_pd", [FIELD_ADAPTIVE_CURVE]="adaptive_curve"
     };
     char line[224];
@@ -1017,7 +1026,11 @@ int main(void)
         raw!=0x0FU)
         finish_armed=1U;
 
-    if (finish_armed && raw==0x0FU) {
+    int guard_stripe=!requested_x && (run_mode==FIELD_STRIPE_GUARD ||
+                                      run_mode==FIELD_STRIPE_390);
+    if (guard_stripe && raw==last_sprint_mask && now==last_control) continue;
+    int stripe_detected=guard_stripe ? finish_approach(&stripe,raw,now) : raw==0x0FU;
+    if (finish_armed && stripe_detected) {
         finish_latched=1U;
         RaceTimer_Finish();    /* Capture finish before changing motor outputs. */
         motor_stop();          /* The library never stops the motors itself. */
@@ -1035,11 +1048,13 @@ int main(void)
         }
     }
 
-    if (!requested_x && run_mode==FIELD_MAX_21) {
+    if (guard_stripe || (!requested_x && run_mode==FIELD_MAX_21)) {
         if (raw!=last_sprint_mask || now!=last_control) {
             last_sprint_mask=raw;
             last_control=now;
-            max_response_follow(raw,now);
+            uint8_t mask=guard_stripe ? stripe_steering_mask(&stripe,raw,now,finish_armed) : raw;
+            int forward_pwm=run_mode==FIELD_STRIPE_390 ? 390 : PWM_MAX;
+            max_response_follow(mask,now,forward_pwm);
             record_trace(raw,now,0);
         }
         continue;
