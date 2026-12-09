@@ -42,13 +42,10 @@
 
 /* USER CODE BEGIN Includes */
 
-#include <stdio.h>
-
-#include <stdlib.h>
-#include <string.h>
-#include "race_timer.h"  /* TA-supplied library, NOT a local race_timer.c */
-#include "trial_keys.h"
-
+#include "race_timer.h"
+#include "field_trial.h"
+#include "fast_drive.h"
+#include "finish_approach.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -60,20 +57,6 @@
 /* Private define ------------------------------------------------------------*/
 
 /* USER CODE BEGIN PD */
-
-char msg[] = "KEY1 Pressed!\r\n";
-
-#define LED_RED   0b00000100
-
-#define LED_GREEN (LED_RED << 1)
-
-#define LED_BLUE  (LED_RED << 2)
-
-#define LED_WHITE   (LED_RED | LED_GREEN | LED_BLUE)
-
-#define LED_YELLOW  (LED_RED | LED_GREEN)
-
-#define LED_PURPLE  (LED_RED | LED_BLUE)
 
 /* USER CODE END PD */
 
@@ -105,140 +88,16 @@ UART_HandleTypeDef huart1;
 I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 
 /* USER CODE BEGIN PV */
-/* Tune on the actual robot before track evaluation. */
-#define BLACK_LEVEL GPIO_PIN_RESET /* change to SET if black reads 1 */
-#define REVERSE_SENSOR_ORDER 0
-#define SPRINT_SAMPLE_MS 1U
-#define OFFSET_SAMPLE_MS 2U
-#define PWM_MAX 399
-#define PWM_MIN 200 /* minimum moving PWM, verify on floor */
-#define STRAIGHT_PWM 290
-#define FAST_PWM 325
-/* CCW from the stripe down the left straight. A phase names the last
-   landmark seen by both raw and filtered IR, not a scheduled manoeuvre. */
-typedef enum {
-    START_STRAIGHT, BOTTOM_LEFT_BENDS, LOWER_RIGHT_HAIRPIN,
-    LOWER_S_EXIT, RIGHT_STRAIGHT, UPPER_S_ENTRY, UPPER_RIGHT_HAIRPIN,
-    TOP_LEFT_BEND, HOME_STRAIGHT, SENSOR_ONLY
-} CoursePhase;
-static CoursePhase course_phase;
-static uint32_t phase_since, last_line_at;
-static unsigned landmark_votes, center_credit;
-#define LANDMARK_HOLD_MS 24U
-#define LANDMARK_SPACING_MS 180U
-#define PHASE_TIMEOUT_MS 6000U
-#define LOST_MAP_MS 80U
-#define MAIN_STRAIGHT_PWM 355
-#define RIGHT_STRAIGHT_PWM 340
-#define CENTER_CREDIT_MAX 8U
-#define ROLL_PAIR_MS 16U
-static uint8_t rolling_entry;
-/* Start inner-wheel reverse 4ms after strong bend detection (was 24ms).
-   PIVOT still ends from IR line reacquisition, NOT from a fixed angle/time. */
-#define PIVOT_AFTER_MS 4U
-static uint32_t straight_since, edge_since;
-static int straight_active, edge_side, cruise_pwm=STRAIGHT_PWM;
-#define CURVE_PWM 330
-#define SEARCH_PWM 300
-/* TA's RaceTimer owns KEY1 timing, 1-second buzzer and OLED display.
-   The finish detector is armed only AFTER departing the start stripe. */
-#define FINISH_ARM_AFTER_MS 150U
-/* Additional feature: select a lateral X coordinate while idle using KEY2/KEY3. */
-#define ENABLE_COORDINATE_INPUT 1
-#define COORDINATE_ERROR_STEP 10
-static uint8_t timer_was_running = 0U;
-static uint8_t finish_latched = 0U;
-static uint8_t finish_armed = 0U;
-static uint32_t run_started_at = 0U;
-static int8_t requested_x = 0; /* -1 = left of line, 0 = center, +1 = right */
-static FieldMode selected_mode=FIELD_MAP_05, run_mode=FIELD_MAP_05;
-static int curve_memory;
-static uint8_t previous_raw, older_raw;
-static int last_side = 0, last_error = 0;
-static uint32_t lost_since;
-static uint8_t losing, seen_line;
-static int out_left, out_right;
-static int turn_side;
-static uint32_t center_since;
-static uint8_t centering;
-#define REVERSE_PWM 250
-#define ARC_REVERSE_PWM 280
-#define CORNER_ENTRY_MS 24U
-#define CORNER_CONFIRM_MS 4U
-#define PAIR_REVERSE_PWM 150
-static int spin_side; /* -1 left, +1 right, 0 tracking forward */
-static int corner_inner_pwm;
-static uint8_t corner_footprint;
-static uint32_t footprint_since;
-#define ENABLE_REVERSE 1 /* verify motor driver supports reverse */
-#define SWAP_MOTOR_SIDES 0
-/* Optional: boost ONLY the OUTER REAR wheel during strong corners.
-   Keep disabled until wheel channel wiring is physically verified.
-   Pair 12 = the first forward/reverse PWM pair, pair 34 = the second.
-   These are ASSUMPTIONS, not established hardware facts. */
-#define REAR_CORNER_ASSIST 0
-#define REAR_BOOST_PWM 12
-#define LEFT_REAR_PAIR_IS_34 1
-#define RIGHT_REAR_PAIR_IS_34 1
-#if (LEFT_REAR_PAIR_IS_34 != 0 && LEFT_REAR_PAIR_IS_34 != 1) || \
-    (RIGHT_REAR_PAIR_IS_34 != 0 && RIGHT_REAR_PAIR_IS_34 != 1)
-#error Rear wheel pair selector must be 0 or 1
-#endif
-static int applied_left, applied_right;
-static uint32_t left_ready, right_ready;
-/* 바깥 센서 입력을 6ms 확인한 뒤 회전을 확정한다.
-   3샘플 다수결 필터는 유지하고 초기 반응만 2ms 앞당긴다. */
-#define EDGE_CONFIRM_MS 6U
-#define OPPOSITE_CONFIRM_MS 40U
-#define AMBIGUOUS_LIMIT_MS 80U
-static uint8_t candidate_edge;
-static uint32_t candidate_since;
-static int tracked_error;
-static int smooth_error;
-/* Straight-only PD: fixed point error (x16), 2 ms sample interval. */
-#define CENTER_KP 2
-#define CENTER_KD 1
-#define CENTER_LIMIT 40
-static int center_filtered, center_previous, center_output;
-static uint8_t center_pd_valid;
-static uint8_t track_valid;
-/* Choose a contiguous black cluster, not the average of separate lines. */
-static uint8_t select_line(uint8_t mask) {
-    if (!mask || mask==15) return mask;
-    /* Keep the turn-side pair when the distant sensor sees another lane.
-       Prior rightward tracking can identify the upper pocket on entry. */
-    if (run_mode==FIELD_MAP_05) {
-        if (mask==11U && turn_side>0 &&
-            (course_phase==LOWER_RIGHT_HAIRPIN || course_phase==UPPER_RIGHT_HAIRPIN))
-            return 3U;
-    } else if (mask==13U && turn_side<0) return 12U;
-    else if (mask==11U && (turn_side>0 ||
-        (turn_side==0 && tracked_error>0 &&
-         (course_phase==UPPER_S_ENTRY || course_phase==UPPER_RIGHT_HAIRPIN))))
-        return 3U;
-    /* On 1110/0111 the outer sensor has already found a bend: retain
-       the three-sensor footprint for a mild early correction. 1111 is
-       handled as a finish marker in main() BEFORE entering this function. */
-    if (mask==14U || mask==7U) return mask;
-    /* Retain the central pair in other wide/noisy footprints. */
-    if ((mask&6)==6) {
 
-        return 6;
-    }
-    if (mask==10 || mask==5 || mask==9) {
-        uint8_t best=0; int cost_best=1000;
-        for(int i=0;i<4;i++) if(mask&(8U>>i)) {
-            int e=10*(2*i-3);
-            int cost=abs(e-(track_valid?tracked_error:0));
-            if(turn_side && e*turn_side<0) cost+=65;
-            if(!turn_side && (i==1 || i==2)) cost-=28;
-            if(cost<cost_best) {cost_best=cost; best=8U>>i;}
-        }
-        return best;
-    }
-    return mask;
-}
-
+enum { FINISH_ARM_AFTER_MS = 150U };
+static TrialSettings selected_settings = TRIAL_DEFAULT;
+static TrialSettings run_settings = TRIAL_DEFAULT;
+static TrialPanel panel;
+static FastSteering steering;
+static FinishApproach stripe;
+static MotorSide left_motor, right_motor;
+static bool timer_was_running, finish_latched, finish_armed;
+static uint32_t run_started_at;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -268,542 +127,74 @@ static void MX_I2C1_Init(void);
 
 /* USER CODE BEGIN PFP */
 
-void turn_on_led(int color);
-
-void turn_off_led(void);
-
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 
 /* USER CODE BEGIN 0 */
-void turn_on_led(int color) {
-    GPIOE->ODR = (GPIOE->ODR & ~0x1CU) | color;
+
+static void turn_on_led(int color) {
+    GPIOE->ODR = (GPIOE->ODR & ~0x1CU) | (uint32_t)color;
 }
-void turn_off_led(void) { turn_on_led(0); }
-static int limit(int v, int lo, int hi) {
-    return v < lo ? lo : (v > hi ? hi : v);
-}
-/* Forward polarity preserved from the supplied motor_forward().
-   Only one direction input of each motor is energized. */
-static void motor_pair(TIM_HandleTypeDef *t, uint32_t f, uint32_t r, int v) {
-    v = limit(v, -PWM_MAX, PWM_MAX);
-    if (v >= 0) {
-        __HAL_TIM_SET_COMPARE(t, r, 0);
-        __HAL_TIM_SET_COMPARE(t, f, v);
+
+static void motor_pair(TIM_HandleTypeDef *timer, uint32_t forward, uint32_t reverse, int pwm) {
+    if (pwm > PWM_MAX) pwm = PWM_MAX;
+    if (pwm < -PWM_MAX) pwm = -PWM_MAX;
+    if (pwm >= 0) {
+        __HAL_TIM_SET_COMPARE(timer, reverse, 0);
+        __HAL_TIM_SET_COMPARE(timer, forward, pwm);
     } else {
-        __HAL_TIM_SET_COMPARE(t, f, 0);
-        __HAL_TIM_SET_COMPARE(t, r, -v);
+        __HAL_TIM_SET_COMPARE(timer, forward, 0);
+        __HAL_TIM_SET_COMPARE(timer, reverse, -pwm);
     }
 }
-/* Brief zero-output interval before reversing either side. */
-static int safe_side(int target, int *applied, uint32_t *ready) {
-    uint32_t now=HAL_GetTick();
-    if ((int32_t)(now-*ready)<0) return 0;
-    if ((*applied>0 && target<0) || (*applied<0 && target>0)) {
-        *applied=0; *ready=now+10U; return 0;
-    }
-    *applied=target; return target;
+
+static void drive(int left, int right) {
+    uint32_t left_now = HAL_GetTick();
+    left = run_settings.mode == TRIAL_A ? legacy_safe_side(&left_motor, left, left_now) :
+                                        protected_pwm(&left_motor, left, left_now);
+    uint32_t right_now = HAL_GetTick();
+    right = run_settings.mode == TRIAL_A ? legacy_safe_side(&right_motor, right, right_now) :
+                                         protected_pwm(&right_motor, right, right_now);
+
+    motor_pair(&htim8, TIM_CHANNEL_2, TIM_CHANNEL_1, left);
+    motor_pair(&htim8, TIM_CHANNEL_4, TIM_CHANNEL_3, left);
+    motor_pair(&htim1, TIM_CHANNEL_1, TIM_CHANNEL_2, right);
+    motor_pair(&htim1, TIM_CHANNEL_3, TIM_CHANNEL_4, right);
+    motor_observe(&left_motor, left, left_now);
+    motor_observe(&right_motor, right, right_now);
 }
-/* One logical PWM per side remains the default (Q4A behavior).
-   corner_side < 0: left curve -> outer side RIGHT.
-   corner_side > 0: right curve -> outer side LEFT.
-   Optional rear assist is intentionally small and does NOT replace
-   the left/right differential or the reversing inner motors. */
-static void drive_internal(int left, int right, int corner_side) {
-    out_left=left; out_right=right;
-    if (SWAP_MOTOR_SIDES) {
-        int temp=left; left=right; right=temp;
-        corner_side=-corner_side;
-    }
-    left=safe_side(left,&applied_left,&left_ready);
-    right=safe_side(right,&applied_right,&right_ready);
-    int left_rear=left, right_rear=right;
-#if REAR_CORNER_ASSIST
-    if (corner_side>0 && left>0)
-        left_rear=limit(left+REAR_BOOST_PWM,0,PWM_MAX);
-    if (corner_side<0 && right>0)
-        right_rear=limit(right+REAR_BOOST_PWM,0,PWM_MAX);
-#else
-    (void)corner_side;
-#endif
-#if LEFT_REAR_PAIR_IS_34
-    motor_pair(&htim8,TIM_CHANNEL_2,TIM_CHANNEL_1,left);
-    motor_pair(&htim8,TIM_CHANNEL_4,TIM_CHANNEL_3,left_rear);
-#else
-    motor_pair(&htim8,TIM_CHANNEL_2,TIM_CHANNEL_1,left_rear);
-    motor_pair(&htim8,TIM_CHANNEL_4,TIM_CHANNEL_3,left);
-#endif
-#if RIGHT_REAR_PAIR_IS_34
-    motor_pair(&htim1,TIM_CHANNEL_1,TIM_CHANNEL_2,right);
-    motor_pair(&htim1,TIM_CHANNEL_3,TIM_CHANNEL_4,right_rear);
-#else
-    motor_pair(&htim1,TIM_CHANNEL_1,TIM_CHANNEL_2,right_rear);
-    motor_pair(&htim1,TIM_CHANNEL_3,TIM_CHANNEL_4,right);
-#endif
-}
-static void drive(int left,int right) {
-    drive_internal(left,right,0);
-}
-static void motor_stop(void) { drive(0,0); }
-/* Physical left-to-right sensor order: X2, X1, X3, X4.
-   X1=PF13, X2=PF14, X3=PF15, X4=PG0 (verified by user).
-   Output mask has 1 for BLACK, e.g. two centered black = 0b0110. */
+
+static void motor_stop(void) { drive(0, 0); }
+
+/* Bit order X2, X1, X3, X4. The GPIO inputs read LOW on black. */
 static uint8_t raw_sensors(void) {
-    uint32_t f=GPIOF->IDR, g=GPIOG->IDR;
-    uint8_t mask=((f & GPIO_PIN_14) ? 8U : 0U) |
-                 ((f & GPIO_PIN_13) ? 4U : 0U) |
-                 ((f & GPIO_PIN_15) ? 2U : 0U) |
-                 ((g & GPIO_PIN_0)  ? 1U : 0U);
-    if (BLACK_LEVEL==GPIO_PIN_RESET) mask^=15U;
-#if REVERSE_SENSOR_ORDER
-    mask=((mask & 8U)>>3) | ((mask & 4U)>>1) | ((mask & 2U)<<1) | ((mask & 1U)<<3);
-#endif
-    return mask;
-}
-static uint8_t filtered_sensors(uint8_t raw) {
-    /* Bitwise majority across three samples for all four sensors. */
-    uint8_t mask=(raw & previous_raw) | (older_raw & (raw | previous_raw));
-    older_raw=previous_raw;
-    previous_raw=raw;
-    return mask;
-}
-/* Signed differential steering; negative PWM requests reverse. */
-static void steer(int side, int inner, int outer) {
-    if (side < 0) drive(inner, outer);
-    else drive(outer, inner);
-}
-static void steer_strong_corner(int side, int inner, int outer) {
-    if (side < 0) drive_internal(inner,outer,side);
-    else drive_internal(outer,inner,side);
-}
-static void reset_center_pd(void) {
-    center_filtered=0; center_previous=0; center_output=0;
-    center_pd_valid=0;
-}
-static void center_drive(int error, int base) {
-    /* Setpoint is the BLACK-line position relative to the robot center.
-       X=-1 (left of line) => line should be on the right (+10).
-       This affects motor PWM; default X=0 preserves the original PD. */
-    int desired_line_error = -COORDINATE_ERROR_STEP * (int)requested_x;
-    int feedback_error = error - desired_line_error;
-    if (!center_pd_valid) {
-        center_filtered=feedback_error*16;
-        center_previous=center_filtered;
-        center_pd_valid=1;
-    } else {
-        center_filtered=(3*center_filtered+feedback_error*16)/4;
-    }
-    int u=(CENTER_KP*center_filtered +
-           CENTER_KD*(center_filtered-center_previous))/16;
-    center_previous=center_filtered;
-    u=limit(u,-CENTER_LIMIT,CENTER_LIMIT);
-    /* Limit abrupt changes in steering, not forward speed. */
-    center_output+=limit(u-center_output,-6,6);
-    drive(base+center_output,base-center_output);
-}
-static void enter_phase(CoursePhase phase, uint32_t now) {
-    course_phase=phase;
-    phase_since=now;
-    landmark_votes=0U;
-    center_credit=0U;
-}
-/* Ignore split footprints when locating the car. An outer sensor plus
-   a contiguous cluster provides bend evidence independently of steering. */
-static int bend_direction(uint8_t mask) {
-    switch (mask) {
-    case 8U: case 12U: case 14U: return -1;
-    case 1U: case 3U: case 7U: return 1;
-    default: return 0;
-    }
-}
-static void update_course(uint8_t raw, uint8_t filtered, uint32_t now, unsigned sample_ms) {
-    if (course_phase==SENSOR_ONLY) return;
-    if (raw && filtered) last_line_at=now;
-    if (now-last_line_at>=LOST_MAP_MS || now-phase_since>=PHASE_TIMEOUT_MS) {
-        enter_phase(SENSOR_ONLY,now);
-        return;
-    }
-    /* All three mapped straights lead into a left bend or the stripe. */
-    if ((course_phase==START_STRAIGHT || course_phase==RIGHT_STRAIGHT || course_phase==HOME_STRAIGHT) &&
-        turn_side>0 && edge_side>0 && now-edge_since>=24U &&
-        bend_direction(raw)>0 && bend_direction(filtered)>0) {
-        enter_phase(SENSOR_ONLY,now);
-        return;
-    }
-    if (!finish_armed || now-phase_since<LANDMARK_SPACING_MS) return;
-
-    CoursePhase next;
-    int expected=0;
-    unsigned required=LANDMARK_HOLD_MS/sample_ms;
-    switch (course_phase) {
-    case START_STRAIGHT:      expected=-1; next=BOTTOM_LEFT_BENDS; break;
-    case BOTTOM_LEFT_BENDS:   expected=1;  next=LOWER_RIGHT_HAIRPIN; break;
-    case LOWER_RIGHT_HAIRPIN: expected=-1; next=LOWER_S_EXIT; break;
-    case LOWER_S_EXIT:        required=160U/sample_ms; next=RIGHT_STRAIGHT; break;
-    case RIGHT_STRAIGHT:      expected=-1; next=UPPER_S_ENTRY; break;
-    case UPPER_S_ENTRY:       expected=1;  next=UPPER_RIGHT_HAIRPIN; break;
-    case UPPER_RIGHT_HAIRPIN: expected=-1; next=TOP_LEFT_BEND; break;
-    case TOP_LEFT_BEND:       required=360U/sample_ms; next=HOME_STRAIGHT; break;
-    /* A short straight across the top can look like the home straight.
-       Revoke the hint if the remaining left bend is subsequently seen. */
-    case HOME_STRAIGHT:       expected=-1; next=TOP_LEFT_BEND; break;
-    default: return;
-    }
-    int matches=expected ? bend_direction(raw)==expected && bend_direction(filtered)==expected
-                         : raw==6U && filtered==6U && !turn_side;
-    if (matches) {
-        if (++landmark_votes>=required) enter_phase(next,now);
-    } else {
-        landmark_votes=landmark_votes>2U ? landmark_votes-2U : 0U;
-    }
-}
-static int straight_speed_limit(void) {
-    if (!finish_armed || requested_x) return FAST_PWM;
-    if (course_phase==START_STRAIGHT || course_phase==HOME_STRAIGHT) return MAIN_STRAIGHT_PWM;
-    if (course_phase==RIGHT_STRAIGHT) return RIGHT_STRAIGHT_PWM;
-    return FAST_PWM;
-}
-/* Heading uses the raw footprint to react sooner than the majority filter. */
-static int sprint_position(uint8_t mask) {
-    if (mask==14U) return -14;
-    if (mask==7U) return 14;
-    static const int position[4]={-30,-10,10,30};
-    int sum=0, count=0;
-    for (unsigned i=0; i<4U; ++i) {
-        if (mask & (8U>>i)) {
-            sum+=position[i];
-            ++count;
-        }
-    }
-    return count ? sum/count : 0;
+    uint32_t f = GPIOF->IDR, g = GPIOG->IDR;
+    return ((f & GPIO_PIN_14) ? 0U : 8U) |
+           ((f & GPIO_PIN_13) ? 0U : 4U) |
+           ((f & GPIO_PIN_15) ? 0U : 2U) |
+           ((g & GPIO_PIN_0) ? 0U : 1U);
 }
 
-/* Only use a real outer cluster for counter-rotation. The split footprints
-   accepted by select_line can also represent the upper pocket beside home. */
-static int corner_cluster(uint8_t input, uint8_t selected) {
-    if (input!=selected && !(input==11U && selected==3U) &&
-                           !(input==13U && selected==12U)) return 0;
-    return bend_direction(selected);
+static void update_panel(uint32_t now) {
+    uint8_t buttons = 0;
+    if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_4) == GPIO_PIN_RESET) buttons |= TRIAL_KEY2;
+    if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_5) == GPIO_PIN_RESET) buttons |= TRIAL_KEY3;
+    trial_update(&panel, &selected_settings, now, buttons);
+    turn_on_led(trial_display(&panel, &selected_settings, now));
 }
 
-/* A matched outer pair can be a steady arc. Holding equal/opposite
-   PWM there turns the chassis but supplies little forward drive. */
-static int corner_drive_inner(uint8_t raw, uint8_t filtered, int side, uint32_t now) {
-    uint8_t edge=side<0 ? 8U : 1U;
-    uint8_t pair=side<0 ? 12U : 3U;
-    uint8_t wide=side<0 ? 14U : 7U;
-    if (edge_side!=side) {
-        edge_side=side;
-        edge_since=now;
-        corner_footprint=0;
-        corner_inner_pwm=raw==wide ? -ARC_REVERSE_PWM : -PWM_MAX;
-    }
-    uint8_t agreed=raw==filtered ? raw : 0U;
-    if (corner_footprint!=agreed) {
-        corner_footprint=agreed;
-        footprint_since=now;
-    }
-    /* Keep 19's immediate full turn when the edge is far out, including
-       the split footprint beside the return straight. */
-    if (raw==edge || raw==(uint8_t)(pair | (side<0 ? 1U : 8U))) {
-        corner_inner_pwm=-PWM_MAX;
-    } else if (now-footprint_since>=CORNER_CONFIRM_MS) {
-        if (agreed==wide) {
-            corner_inner_pwm=PWM_MIN;
-        } else if (agreed==pair) {
-            corner_inner_pwm=now-edge_since<CORNER_ENTRY_MS ? -PWM_MAX : -PAIR_REVERSE_PWM;
-        }
-    }
-    return corner_inner_pwm;
+static void start_run(uint32_t now) {
+    timer_was_running = true;
+    run_started_at = now;
+    run_settings = selected_settings;
+    trial_lock(&panel);
+    steering = (FastSteering){0};
+    stripe = (FinishApproach){0};
+    finish_armed = false;
+    left_motor.legacy_applied = right_motor.legacy_applied = 0;
+    left_motor.legacy_ready = right_motor.legacy_ready = now;
 }
-
-static void sprint_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
-    uint8_t near_mask=select_line(filtered);
-    uint8_t ahead_mask=select_line(raw);
-    if (!near_mask && !ahead_mask) {
-        spin_side=0;
-        centering=0U;
-        edge_side=0;
-        if (!losing) { losing=1U; lost_since=now; }
-        int side=turn_side ? turn_side : last_side;
-        uint32_t lost_age=now-lost_since;
-        turn_on_led(LED_RED);
-        if (!side && lost_age<8U) drive(PWM_MAX,PWM_MAX);
-        else steer(side ? side : 1, lost_age<12U ? 0 : -REVERSE_PWM, SEARCH_PWM);
-        return;
-    }
-
-    losing=0U;
-    int near=sprint_position(near_mask ? near_mask : ahead_mask);
-    int ahead=sprint_position(ahead_mask ? ahead_mask : near_mask);
-    int outer=corner_cluster(raw,ahead_mask);
-    int filtered_outer=corner_cluster(filtered,near_mask);
-    /* First sample of a clear centre-to-edge pair: unload the inner
-       wheel immediately while the majority filter confirms the bend. */
-    if (!spin_side && filtered==6U && (raw==12U || raw==3U)) {
-        int side=raw==12U ? -1 : 1;
-        tracked_error=side*20;
-        last_side=side;
-        track_valid=1U;
-        centering=0U;
-        edge_side=0;
-        steer(side,PWM_MIN/2,PWM_MAX);
-        turn_on_led(LED_YELLOW);
-        return;
-    }
-    /* A front outer pair plus independent same-side filtered evidence can
-       start the spin. A lone outer sensor must be confirmed by the filter. */
-    if (outer && near_mask && outer*near>0 &&
-        (outer==filtered_outer || (abs(ahead)==20 && near_mask==filtered))) {
-        spin_side=outer;
-    } else if (spin_side && (!raw || (ahead*spin_side<0) ||
-               (!outer && filtered_outer!=spin_side) ||
-               (outer && outer!=spin_side))) {
-        spin_side=0;
-    }
-    if (spin_side) {
-        int inner=corner_drive_inner(raw,filtered,spin_side,now);
-        turn_side=last_side=spin_side;
-        tracked_error=ahead;
-        track_valid=1U;
-        centering=0U;
-        steer(spin_side,inner,PWM_MAX);
-        turn_on_led(LED_YELLOW);
-        return;
-    }
-    edge_side=0;
-    /* A single sample across the line cannot flip a confirmed direction.
-       Change direction as soon as raw and filtered readings agree. */
-    if (near*ahead>0 && (abs(near)>=14 || abs(ahead)>=14))
-        turn_side=near<0 ? -1 : 1;
-    if (near*ahead<0) ahead=near;
-    if (!near && !ahead) {
-        if (!centering) { centering=1U; center_since=now; }
-        if (now-center_since>=8U) {
-            turn_side=0;
-        }
-    } else centering=0U;
-
-    int position=(near+2*ahead)/3;
-    tracked_error=position;
-    track_valid=1U;
-    if (!position) {
-        edge_side=0;
-        drive(PWM_MAX,PWM_MAX);
-        turn_on_led(LED_GREEN);
-        return;
-    }
-
-    int side=position<0 ? -1 : 1;
-    last_side=side;
-    int lookahead=limit(abs(ahead)-abs(near),0,12);
-    int cut=13*abs(position)+3*lookahead;
-    if (ahead>=14 && near>0 &&
-        (course_phase==UPPER_S_ENTRY || course_phase==UPPER_RIGHT_HAIRPIN))
-        cut+=35;
-    int inner=PWM_MAX-limit(cut,0,PWM_MAX);
-    steer(side,inner,PWM_MAX);
-    turn_on_led(LED_YELLOW);
-}
-
-/* Raw IR, ordered left to right (bit 3 to bit 0). This benchmark requests
-   the maximum wheel differential even for a single inner-sensor error. */
-static void max_response_follow(uint8_t raw, uint32_t now) {
-    int side;
-    switch (raw) {
-    case 0U:
-        if (!losing) { losing=1U; lost_since=now; }
-        side=last_side;
-        if (!side && now-lost_since>=8U) side=1;
-        break;
-    case 8U: case 4U: case 12U: case 14U: case 13U:
-        side=-1; break;
-    case 1U: case 2U: case 3U: case 7U: case 11U:
-        side=1; break;
-    /* Separated hits: prefer the last direction. With no history use
-       the inner sensor if exactly one inner sensor sees the line. */
-    case 5U:  side=last_side ? last_side : -1; break;
-    case 10U: side=last_side ? last_side : 1; break;
-    case 9U:  side=last_side; break;
-    default:  side=0; break; /* centre pair or unarmed start stripe */
-    }
-    if (raw) {
-        losing=0U;
-        if (side) last_side=side;
-    }
-    if (side) steer(side,-PWM_MAX,PWM_MAX);
-    else drive(PWM_MAX,PWM_MAX);
-    turn_on_led(!raw ? LED_RED : side ? LED_YELLOW : LED_GREEN);
-}
-
-/* Both new modes get the same sensor samples and outside-wheel power.
-   Forward PD turns by reducing inside drive. Adaptive curve accumulates
-   persistent same-side error and can cross into counter-rotation. */
-static void experimental_follow(uint8_t raw, uint8_t filtered, uint32_t now) {
-    if (!(raw | filtered)) {
-        if (!losing) { losing=1U; lost_since=now; }
-        curve_memory=0;
-        int side=last_side ? last_side : 1;
-        if (!last_side && now-lost_since<8U) drive(PWM_MAX,PWM_MAX);
-        else steer(side,now-lost_since<12U ? 0 : -REVERSE_PWM,SEARCH_PWM);
-        turn_on_led(LED_RED);
-        return;
-    }
-    losing=0U;
-    int sensed=sprint_position(select_line(filtered ? filtered : raw));
-    int lead=sprint_position(select_line(raw ? raw : filtered));
-    int demand;
-    if (run_mode==FIELD_FORWARD_PD) {
-        /* Raw minus majority-filtered position is the short-term trend. */
-        demand=limit(14*lead+6*(lead-sensed),-(PWM_MAX-80),PWM_MAX-80);
-    } else {
-        /* Integrate only agreeing evidence. Clear old curvature on a sign
-           change so the next half of an S bend starts in its own direction. */
-        if (raw && filtered && sensed*lead>0) {
-            if (curve_memory*lead<0) curve_memory=0;
-            curve_memory=limit(curve_memory+lead/4,-500,500);
-        } else if (!lead || curve_memory*lead<0) {
-            curve_memory=limit(curve_memory,-240,240);
-            curve_memory-=limit(curve_memory,-8,8);
-        }
-        demand=limit(10*lead+curve_memory,-2*PWM_MAX,2*PWM_MAX);
-    }
-    tracked_error=lead;
-    track_valid=1U;
-    if (lead) last_side=lead<0 ? -1 : 1;
-    if (raw && filtered && lead*sensed>0 && abs(lead)>=14)
-        turn_side=last_side;
-    else if (!lead && !sensed && !curve_memory) turn_side=0;
-    steer(demand<0 ? -1 : 1,PWM_MAX-abs(demand),PWM_MAX);
-    turn_on_led(demand ? LED_YELLOW : LED_GREEN);
-}
-
-static void follow(uint8_t raw, uint8_t mask, uint32_t now) {
-    if (!mask) {
-        reset_center_pd();
-        straight_active=0; cruise_pwm=STRAIGHT_PWM; edge_side=0;
-        centering=0;
-        if (!losing) { losing=1; lost_since=now; }
-        uint32_t elapsed=now-lost_since;
-        int side=turn_side ? turn_side : (last_side ? last_side : 1);
-        /* Keep the original recovery direction; do not sweep onto adjacent lanes. */
-        turn_on_led(LED_RED);
-        if (!turn_side && abs(tracked_error)<=10 && elapsed<24U) drive(230,230);
-        else steer(side,ENABLE_REVERSE ? -REVERSE_PWM : 0,SEARCH_PWM);
-        return;
-    }
-    losing=0; seen_line=1;
-    static const int w[4]={-3,-1,1,3};
-    int sum=0,n=0;
-    for(int i=0;i<4;i++) if(mask&(8U>>i)) {sum+=w[i];n++;}
-    int error=10*sum/n;
-    tracked_error=error; track_valid=1;
-    smooth_error=(3*smooth_error+error)/4;
-    int mag=abs(error);
-    int side=error<0?-1:1;
-    /* 코너 주행 중에는 순간적인 센서 오차 부호로 복구 방향을 바꾸지 않는다. */
-    if(error) last_side=turn_side ? turn_side : side;
-    if(mag>=20 || turn_side) {reset_center_pd(); straight_active=0; cruise_pwm=STRAIGHT_PWM;}
-    if(mag>=20) {
-        int active_side=turn_side ? turn_side : side;
-        if(edge_side!=active_side) {
-            edge_side=active_side;
-            edge_since=now;
-            rolling_entry=(course_phase==BOTTOM_LEFT_BENDS && active_side<0);
-        }
-        if(!turn_side) turn_side=active_side;
-        centering=0;
-        turn_on_led(LED_YELLOW);
-        /* Quick-turn: strong turn while outer IR stays on the line.
-           Reduces forward overrun on tight radius corners without increasing
-           speed everywhere. Existing motor polarity deadtime is preserved. */
-        /* The bottom outside bends allow a rolling entry while both left
-           sensors still see tape. An outer-only reading ends it immediately. */
-        if (raw!=12U || mask!=12U || course_phase!=BOTTOM_LEFT_BENDS)
-            rolling_entry=0U;
-        if (rolling_entry && now-edge_since<ROLL_PAIR_MS)
-            steer_strong_corner(active_side,PWM_MIN,CURVE_PWM);
-        else if(now-edge_since>=PIVOT_AFTER_MS)
-            steer_strong_corner(active_side,ENABLE_REVERSE ? -REVERSE_PWM : 0,CURVE_PWM);
-        else steer_strong_corner(active_side,0,CURVE_PWM);
-    } else if(mag>0) {
-        edge_side=0; centering=0;
-        turn_on_led(LED_YELLOW);
-        if(turn_side) {
-            int correction=limit(abs(smooth_error)*3,12,42);
-            steer(turn_side,270-correction,270+correction);
-        } else {
-            straight_active=0;
-            cruise_pwm=STRAIGHT_PWM;
-            center_drive(error,cruise_pwm);
-        }
-    } else if(turn_side) {
-        edge_side=0;
-        if(!centering) {centering=1; center_since=now;}
-        if(now-center_since>=10U) {
-            turn_side=0; centering=0;
-            drive(STRAIGHT_PWM,STRAIGHT_PWM);
-            turn_on_led(LED_GREEN);
-        } else {
-            steer(turn_side,245,285);
-            turn_on_led(LED_YELLOW);
-        }
-    } else {
-        edge_side=0;
-        if(!straight_active) {straight_active=1; straight_since=now;}
-        uint32_t stable=now-straight_since;
-        int target=stable>=210U?FAST_PWM:stable>=140U?310:stable>=70U?300:STRAIGHT_PWM;
-        int map_limit=straight_speed_limit();
-        if (map_limit>FAST_PWM && stable>=100U) target=map_limit;
-        cruise_pwm=limit(cruise_pwm+2,STRAIGHT_PWM,target);
-        center_drive(0,cruise_pwm);
-        turn_on_led(LED_GREEN);
-    }
-    last_error=error;
-}
-/* Reset all run-specific history; prevents previous runs changing the next start. */
-static void reset_tracking_for_start(uint32_t now) {
-    curve_memory=0;
-    spin_side=0;
-    enter_phase(requested_x ? SENSOR_ONLY : START_STRAIGHT,now);
-    last_line_at=now;
-    rolling_entry=0U;
-    straight_since=now; edge_since=now; straight_active=0;
-    edge_side=0; cruise_pwm=STRAIGHT_PWM;
-    last_side=0; last_error=0; lost_since=now;
-    losing=0; seen_line=0; out_left=0; out_right=0;
-    turn_side=0; center_since=now; centering=0;
-    applied_left=0; applied_right=0;
-    left_ready=now; right_ready=now;
-    candidate_edge=0; candidate_since=now;
-    tracked_error=0; smooth_error=0; track_valid=0;
-    reset_center_pd();
-    finish_armed=0U;
-    older_raw=previous_raw=raw_sensors();
-}
-/* Idle-time optional input: KEY2 cycles X=-1,0,+1; KEY3 resets X=0.
-   PE LEDs indicate the selected input. The motor PD uses this setpoint. */
-static void update_coordinate_input(uint32_t now) {
-    uint8_t k2=(HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_4)==GPIO_PIN_RESET);
-    uint8_t k3=(HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_5)==GPIO_PIN_RESET);
-    trial_keys_update(now,k2|(k3<<1),&selected_mode,&requested_x);
-#if !ENABLE_COORDINATE_INPUT
-    requested_x=0;
-#endif
-    if (requested_x<0) turn_on_led(LED_BLUE);
-    else if (requested_x>0) turn_on_led(LED_RED);
-    else {
-        static const uint8_t colors[FIELD_MODE_COUNT]={
-            [FIELD_MAP_05]=LED_GREEN, [FIELD_CARRY_20]=LED_YELLOW,
-            [FIELD_MAX_21]=LED_PURPLE, [FIELD_FORWARD_PD]=LED_GREEN|LED_BLUE,
-            [FIELD_ADAPTIVE_CURVE]=LED_WHITE
-        };
-        turn_on_led(colors[selected_mode]);
-    }
-}
-/* The RaceTimer library now performs finish timing, 1-s buzzer and OLED. */
-
 /* USER CODE END 0 */
 
 /**
@@ -851,6 +242,8 @@ int main(void)
   /* RaceTimer_Init starts/manages the timing subsystem per TA API. */
   if (RaceTimer_Init(&htim6,&hi2c1)!=HAL_OK) Error_Handler();
   last_control=HAL_GetTick();
+  panel.display_since=last_control;
+  trial_lock(&panel);
   /* USER CODE END 2 */
 
   /* USER CODE BEGIN WHILE */
@@ -858,126 +251,49 @@ int main(void)
   {
     /* USER CODE END WHILE */
     /* USER CODE BEGIN 3 */
-    uint8_t timer_running = RaceTimer_IsRunning() ? 1U : 0U;
-    uint32_t now=HAL_GetTick();
 
-    /* The library, not this file, handles KEY1 and the timing state. */
+    bool timer_running = RaceTimer_IsRunning();
+    uint32_t now = HAL_GetTick();
     if (!timer_running) {
         motor_stop();
-        timer_was_running=0U;
-        finish_latched=0U;
-        update_coordinate_input(now);
+        if (timer_was_running) panel.display_since = now;
+        timer_was_running = false;
+        finish_latched = false;
+        update_panel(now);
         continue;
     }
-    /* Guard against unexpected library behavior after Finish():
-       never resume motion until IsRunning() first reports false. */
     if (finish_latched) {
         motor_stop();
         continue;
     }
 
-    /* A rising edge of the library's running flag marks a new attempt. */
-    unsigned sample_ms=(requested_x || selected_mode==FIELD_MAP_05) ? OFFSET_SAMPLE_MS : SPRINT_SAMPLE_MS;
     if (!timer_was_running) {
-        run_mode=selected_mode;
-        trial_keys_lock();
-        last_sprint_mask=0xFFU;
-        timer_was_running=1U;
-        run_started_at=now;
-        reset_tracking_for_start(now);
-        last_control=now-sample_ms;
+        start_run(now);
+        last_sprint_mask = UINT8_MAX;
+        last_control = now - 1U;
     }
 
-    /* CHECK FINISH BEFORE filtering/steering. Do not smooth the TA's
-       all-four-black requirement into a 2-sensor center reading. */
-    uint8_t raw=raw_sensors();
-    if (!finish_armed && (uint32_t)(now-run_started_at)>=FINISH_ARM_AFTER_MS &&
-        raw!=0x0FU)
-        finish_armed=1U;
+    uint8_t raw = raw_sensors();
+    if (!finish_armed && now - run_started_at >= FINISH_ARM_AFTER_MS && raw != 15U)
+        finish_armed = true;
 
-    if (finish_armed && raw==0x0FU) {
-        finish_latched=1U;
-        RaceTimer_Finish();    /* Capture finish before changing motor outputs. */
-        motor_stop();          /* The library never stops the motors itself. */
+    bool new_sample = raw != last_sprint_mask || now != last_control;
+    if (run_settings.finish_guard && !new_sample) continue;
+    bool at_stripe = run_settings.finish_guard ? finish_approach(&stripe, raw, now) : raw == 15U;
+    if (finish_armed && at_stripe) {
+        finish_latched = true;
+        RaceTimer_Finish();
+        motor_stop();
         continue;
     }
 
-    if (!requested_x && run_mode==FIELD_MAX_21) {
-        if (raw!=last_sprint_mask || now!=last_control) {
-            last_sprint_mask=raw;
-            last_control=now;
-            max_response_follow(raw,now);
-        }
-        continue;
+    if (new_sample) {
+        last_sprint_mask = raw;
+        last_control = now;
+        DriveCommand command = fast_steering(&steering, &run_settings, raw, now);
+        drive(command.left, command.right);
+        turn_on_led(!raw ? LED_RED : command.side ? LED_YELLOW : LED_GREEN);
     }
-    if ((uint32_t)(now-last_control)<sample_ms) continue;
-    last_control=now;
-    uint8_t mask=filtered_sensors(raw);
-    update_course(raw,mask,now,sample_ms);
-    /* An all-black reading before arming should not trigger the turn logic. */
-    if (raw==0x0FU || mask==0x0FU) mask=0x06U;
-    if (!requested_x && run_mode!=FIELD_MAP_05) {
-        uint8_t steering_raw=raw==0x0FU ? 0x06U : raw;
-        if (run_mode==FIELD_CARRY_20) sprint_follow(steering_raw,mask,now);
-        else experimental_follow(steering_raw,mask,now);
-        continue;
-    }
-    mask=select_line(mask);
-
-    int side=0;
-    if(mask==8 || mask==12) side=-1;
-    if(mask==1 || mask==3) side=1;
-    if(turn_side<0 && mask==2) side=1;
-    if(turn_side>0 && mask==4) side=-1;
-    if(side && (!turn_side || side!=turn_side)) {
-        reset_center_pd();
-        straight_active=0; cruise_pwm=STRAIGHT_PWM;
-        uint32_t wait=turn_side ? OPPOSITE_CONFIRM_MS : EDGE_CONFIRM_MS;
-        uint8_t direction_key=side<0?8:1;
-        if(candidate_edge!=direction_key) {
-            candidate_edge=direction_key;
-            candidate_since=now;
-        }
-        if((uint32_t)(now-candidate_since)<wait) {
-            if(turn_side) steer(turn_side,200,280);
-            else if(track_valid && abs(tracked_error)<=10) drive(230,230);
-            else if(side<0) drive(200,280);
-            else drive(280,200);
-            continue;
-        }
-        /* 반대 방향 후보는 확인 시간이 지난 뒤에만 코너 상태에 반영한다. */
-        if(turn_side && side!=turn_side) {
-            turn_side=side;
-            edge_side=0;
-            centering=0U;
-        }
-        candidate_edge=0U;
-    } else candidate_edge=0;
-    /* On a mapped straight, four isolated inner-sensor samples can spend
-       a full reserve. Only centered samples earn it back. Keep steering
-       during the correction and hold the existing speed for those samples. */
-    if (raw==6U && mask==6U) {
-        if (center_credit<CENTER_CREDIT_MAX) ++center_credit;
-    } else if (straight_active && !turn_side && straight_speed_limit()>FAST_PWM &&
-               center_credit>=2U && now-straight_since>=70U &&
-               (raw==2U || raw==4U || raw==6U) &&
-               (mask==2U || mask==4U || mask==6U)) {
-        center_credit-=2U;
-        int error=mask==4U ? -10 : mask==2U ? 10 : 0;
-        if (error) last_side=error<0 ? -1 : 1;
-        tracked_error=error;
-        center_drive(error,cruise_pwm);
-        continue;
-    } else {
-        center_credit=0U;
-        straight_active=0;
-        cruise_pwm=STRAIGHT_PWM;
-    }
-    if(raw!=6 && mask==6) {
-        reset_center_pd();
-    }
-    follow(raw,mask,now);
-    if(raw!=6 && mask==6) straight_active=0;
   }
   /* USER CODE END 3 */
 }
