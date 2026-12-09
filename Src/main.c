@@ -49,6 +49,7 @@
 #include "race_timer.h"  /* TA-supplied library, NOT a local race_timer.c */
 #include "trial_keys.h"
 #include "run_trace.h"
+#include "encoder_turn.h"
 
 /* USER CODE END Includes */
 
@@ -152,12 +153,13 @@ static uint8_t finish_latched = 0U;
 static uint8_t finish_armed = 0U;
 static uint32_t run_started_at = 0U;
 static int8_t requested_x = 0; /* -1 = left of line, 0 = center, +1 = right */
-static FieldMode selected_mode=FIELD_MAX_21, run_mode=FIELD_MAX_21;
+static FieldMode selected_mode=FIELD_ENCODER_TURN, run_mode=FIELD_ENCODER_TURN;
+static EncoderTurn encoder_turn;
 static TraceRow sample_rows[TRACE_SAMPLE_ROWS], event_rows[TRACE_EVENT_ROWS];
 static TraceRing trace_samples={sample_rows,TRACE_SAMPLE_ROWS,0,0,0};
 static TraceRing trace_events={event_rows,TRACE_EVENT_ROWS,0,0,0};
 static uint32_t trace_last_sample, trace_duration;
-static uint8_t trace_last_ir, trace_last_flags;
+static uint8_t trace_last_ir, trace_last_flags, trace_last_phase;
 static int8_t trace_x;
 static const char *trace_end_reason;
 static uint16_t trace_sample_read, trace_event_read;
@@ -648,6 +650,24 @@ static void max_response_follow(uint8_t raw, uint32_t now) {
     turn_on_led(!raw ? LED_RED : side ? LED_YELLOW : LED_GREEN);
 }
 
+static void read_wheel_counts(uint16_t wheel[4]) {
+    wheel[0]=(uint16_t)__HAL_TIM_GET_COUNTER(&htim2);
+    wheel[1]=(uint16_t)__HAL_TIM_GET_COUNTER(&htim3);
+    wheel[2]=(uint16_t)__HAL_TIM_GET_COUNTER(&htim4);
+    wheel[3]=(uint16_t)__HAL_TIM_GET_COUNTER(&htim5);
+}
+
+static void encoder_turn_follow(uint8_t raw, uint32_t now) {
+    if (now-encoder_turn.sampled_at>=TURN_SAMPLE_MS) {
+        uint16_t wheel[4];
+        read_wheel_counts(wheel);
+        encoder_turn_sample(&encoder_turn,wheel,now);
+    }
+    EncoderTurnCommand cmd=encoder_turn_command(&encoder_turn,raw,now);
+    steer(cmd.side,cmd.inner,cmd.outer);
+    turn_on_led(!raw ? LED_RED : cmd.side ? LED_YELLOW : LED_GREEN);
+}
+
 /* Both new modes get the same sensor samples and outside-wheel power.
    Forward PD turns by reducing inside drive. Adaptive curve accumulates
    persistent same-side error and can cross into counter-rotation. */
@@ -792,6 +812,11 @@ static void reset_tracking_for_start(uint32_t now) {
     reset_center_pd();
     finish_armed=0U;
     older_raw=previous_raw=raw_sensors();
+    if (run_mode==FIELD_ENCODER_TURN && !requested_x) {
+        uint16_t wheel[4];
+        read_wheel_counts(wheel);
+        encoder_turn_reset(&encoder_turn,wheel,now);
+    }
 }
 /* Idle-time optional input: KEY2 cycles X=-1,0,+1; KEY3 resets X=0.
    PE LEDs indicate the selected input. The motor PD uses this setpoint. */
@@ -804,6 +829,8 @@ static void update_coordinate_input(uint32_t now) {
 #endif
     if (requested_x<0) turn_on_led(LED_BLUE);
     else if (requested_x>0) turn_on_led(LED_RED);
+    else if (selected_mode==FIELD_ENCODER_TURN)
+        turn_on_led((now%700U)<510U ? LED_GREEN|LED_BLUE : 0);
     else {
         static const uint8_t colors[FIELD_MODE_COUNT]={
             [FIELD_MAP_05]=LED_GREEN, [FIELD_CARRY_20]=LED_YELLOW,
@@ -831,21 +858,23 @@ static void record_trace(uint8_t raw, uint32_t now, int final) {
     uint8_t flags=finish_armed ? TRACE_ARMED : 0;
     if (req_left && !applied_left) flags|=TRACE_LEFT_DEADTIME;
     if (req_right && !applied_right) flags|=TRACE_RIGHT_DEADTIME;
+    uint8_t phase=0xFFU;
+    if (!trace_x && run_mode==FIELD_ENCODER_TURN) {
+        phase=encoder_turn.phase;
+        if (encoder_turn.feedback) flags|=TRACE_TURN_FEEDBACK;
+    }
 
     int regular=now-trace_last_sample>=TRACE_PERIOD_MS;
-    int changed=final || raw!=trace_last_ir || flags!=trace_last_flags;
+    int changed=final || raw!=trace_last_ir || flags!=trace_last_flags || phase!=trace_last_phase;
     if (!regular && !changed) return;
 
     TraceRow row={
         .ms=now-run_started_at,
-        .encoder={
-            (uint16_t)__HAL_TIM_GET_COUNTER(&htim2), (uint16_t)__HAL_TIM_GET_COUNTER(&htim3),
-            (uint16_t)__HAL_TIM_GET_COUNTER(&htim4), (uint16_t)__HAL_TIM_GET_COUNTER(&htim5)
-        },
         .pwm={req_left,req_right,limit(applied_left,-PWM_MAX,PWM_MAX),
               limit(applied_right,-PWM_MAX,PWM_MAX)},
-        .ir=raw, .bend=0xFFU, .flags=flags
+        .ir=raw, .bend=phase, .flags=flags
     };
+    read_wheel_counts(row.encoder);
     if (regular) {
         trace_append(&trace_samples,&row);
         trace_last_sample=now;
@@ -854,6 +883,7 @@ static void record_trace(uint8_t raw, uint32_t now, int final) {
         trace_append(&trace_events,&row);
         trace_last_ir=raw;
         trace_last_flags=flags;
+        trace_last_phase=phase;
     }
 }
 
@@ -882,6 +912,7 @@ static int trace_stop_requested(uint32_t now) {
 static void service_trace_uart(void) {
     static const char *const mode_names[FIELD_MODE_COUNT]={
         [FIELD_MAP_05]="map05", [FIELD_CARRY_20]="carry20", [FIELD_MAX_21]="purple22",
+        [FIELD_ENCODER_TURN]="encoder27",
         [FIELD_FORWARD_PD]="forward_pd", [FIELD_ADAPTIVE_CURVE]="adaptive_curve"
     };
     char line[224];
@@ -1035,11 +1066,12 @@ int main(void)
         }
     }
 
-    if (!requested_x && run_mode==FIELD_MAX_21) {
+    if (!requested_x && (run_mode==FIELD_MAX_21 || run_mode==FIELD_ENCODER_TURN)) {
         if (raw!=last_sprint_mask || now!=last_control) {
             last_sprint_mask=raw;
             last_control=now;
-            max_response_follow(raw,now);
+            if (run_mode==FIELD_ENCODER_TURN) encoder_turn_follow(raw,now);
+            else max_response_follow(raw,now);
             record_trace(raw,now,0);
         }
         continue;
