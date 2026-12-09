@@ -3,8 +3,7 @@
 #include <stdint.h>
 
 typedef enum {
-    FIELD_MAP_05, FIELD_CARRY_20, FIELD_PURPLE_RELAY, FIELD_MAX_21, FIELD_FORWARD_PD,
-    FIELD_ADAPTIVE_CURVE, FIELD_MODE_COUNT
+    FIELD_SENSOR, FIELD_COURSE, FIELD_MODE_COUNT
 } FieldMode;
 
 /* Same debounced release and 800 ms chord handling as field trial 14.
