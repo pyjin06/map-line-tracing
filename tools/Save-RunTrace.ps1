@@ -9,7 +9,7 @@ param(
     [Parameter(Mandatory = $true, ParameterSetName = 'Auto')]
     [switch]$Auto,
     [Parameter(ParameterSetName = 'Auto')]
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot '..\..\..\race-logs')
+    [string]$OutputDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -162,6 +162,9 @@ function Watch-Traces([string]$Directory) {
 }
 
 if ($Auto) {
+    if (!$OutputDirectory) {
+        $OutputDirectory = Join-Path $PSScriptRoot '..\..\..\race-logs'
+    }
     Watch-Traces $OutputDirectory
     return
 }
