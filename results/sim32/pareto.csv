@@ -1,0 +1,9 @@
+split,candidate,family,runs,safe,violations,timed_success,valid_lap,wrong_line,stressed_success,fastest_time_ms,median_time_ms,penalty_mean_ms,median_progress,lower_pass,upper_pass,upper_or_lower_intervention
+train,bc-270-300,BC,8,1,0,8,8,0,7,7176.0,8240.0,8801.38,99.935,8,8,0
+train,bc-350-399,BC,8,1,0,7,7,0,6,5684.0,8192.0,10946.5,99.895,8,8,0
+train,trend-fine-370-275--100--399,trend,8,1,0,6,6,0,5,4920.0,6070.0,12424.75,99.825,6,6,0
+train,trend-wait-6,trend,8,1,0,5,5,1,4,5832.0,5892.0,15725.38,99.97999999999999,7,6,0
+train,trend-100-370,trend,8,1,0,1,1,1,1,5608.0,5608.0,28701.0,21.700000000000003,3,2,0
+holdout,05-safe-325-300,05-safe,10,1,0,8,8,2,8,7272.0,10150.0,14758.4,99.645,9,8,0
+holdout,bc-270-300,BC,10,1,0,7,7,0,7,7304.0,8292.0,18247.7,99.5,9,8,0
+holdout,trend-fine-370-275--100--399,trend,10,1,0,5,5,1,5,5340.0,7842.0,19600.6,77.28999999999999,6,5,0

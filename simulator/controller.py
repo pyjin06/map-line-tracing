@@ -60,12 +60,18 @@ def build_libraries(output):
 
 
 class Controller:
-    def __init__(self, libraries, label):
-        branch, self.mode, self.profile, self.finish_rule = MODES[label]
+    def __init__(self, libraries, label, *, selection=None, tuning=None):
+        branch, self.mode, self.profile, self.finish_rule = MODES[label] if selection is None else selection
         self.path = libraries[branch]
+        self.tuning = tuning
 
     def __enter__(self):
         self.library = ct.CDLL(str(self.path))
+        if self.tuning is not None:
+            configure = self.library.sim_configure
+            configure.argtypes = (ct.POINTER(ct.c_int),)
+            configure.restype = None
+            configure((ct.c_int * len(self.tuning))(*self.tuning))
         start = self.library.sim_start
         start.argtypes = (ct.c_int, ct.c_uint, ct.c_uint)
         start.restype = None

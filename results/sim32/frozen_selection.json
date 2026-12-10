@@ -1,0 +1,134 @@
+[
+  {
+    "role": "stability",
+    "label": "05-safe-325-300",
+    "family": "05-safe",
+    "selection": [
+      "05-safe",
+      0,
+      0,
+      0
+    ],
+    "tuning": [
+      0,
+      399,
+      270,
+      0,
+      -399,
+      8,
+      0,
+      325,
+      300
+    ],
+    "parameters": {
+      "strategy": 0,
+      "cap": 399,
+      "inner": 270,
+      "middle": 0,
+      "edge": -399,
+      "confirm_ms": 8,
+      "course_evidence": 0,
+      "old_straight": 325,
+      "old_curve": 300
+    }
+  },
+  {
+    "role": "speed",
+    "label": "trend-fine-370-275--100--399",
+    "family": "trend",
+    "selection": [
+      "32",
+      0,
+      1,
+      0
+    ],
+    "tuning": [
+      2,
+      370,
+      275,
+      -100,
+      -399,
+      12,
+      0,
+      355,
+      330
+    ],
+    "parameters": {
+      "strategy": 2,
+      "cap": 370,
+      "inner": 275,
+      "middle": -100,
+      "edge": -399,
+      "confirm_ms": 12,
+      "course_evidence": 0,
+      "old_straight": 355,
+      "old_curve": 330
+    }
+  },
+  {
+    "role": "balanced",
+    "label": "bc-270-300",
+    "family": "BC",
+    "selection": [
+      "32",
+      0,
+      1,
+      0
+    ],
+    "tuning": [
+      0,
+      300,
+      270,
+      0,
+      -399,
+      8,
+      0,
+      355,
+      330
+    ],
+    "parameters": {
+      "strategy": 0,
+      "cap": 300,
+      "inner": 270,
+      "middle": 0,
+      "edge": -399,
+      "confirm_ms": 8,
+      "course_evidence": 0,
+      "old_straight": 355,
+      "old_curve": 330
+    }
+  },
+  {
+    "role": "u_turn",
+    "label": "gate-bc-270-399-both",
+    "family": "map",
+    "selection": [
+      "32",
+      4,
+      1,
+      0
+    ],
+    "tuning": [
+      0,
+      399,
+      270,
+      0,
+      -399,
+      8,
+      1,
+      355,
+      330
+    ],
+    "parameters": {
+      "strategy": 0,
+      "cap": 399,
+      "inner": 270,
+      "middle": 0,
+      "edge": -399,
+      "confirm_ms": 8,
+      "course_evidence": 1,
+      "old_straight": 355,
+      "old_curve": 330
+    }
+  }
+]

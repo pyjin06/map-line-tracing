@@ -1,0 +1,3231 @@
+{
+  "base_commit": "c937453ed3b2b2423c4f4e53ce74d476f94d4e11",
+  "firmware_refs": {
+    "05": "8f7618ec5cc85b5eb7de6b7bba9a8c96677b579d",
+    "22": "7dd9d85a533ad26548dd66abe4e808ff6eca6a6b",
+    "29": "186c98724643eaa2ba54e6e96419d62c69db219c",
+    "30": "992e998b049c37ba87ce98b48799267e52a1e09f"
+  },
+  "track_sha256": {
+    "track.json": "066d323903136c25456f33ad9bd9e41a1690b51f04e71fc207019d832230af2a",
+    "sensor_mask.png": "5f67dd9393c531334b9d8e38d1f3c7ae13566ad6f51666582b843d3e6c671d79",
+    "race_line_mask.png": "c1b05185eaf4e69df69a7fc37340144b4dfaa60f4a4bdd97230d54eae9b1e6e3",
+    "finish_mask.png": "09d6d9e7293d54f3b2993e771824c531ebbae20f86e3277edd9ac1a6b95a7994",
+    "centerline.csv": "d2320a187bd41c277458312971679d34f3cff86bf50f2ab0b227e4d822295917"
+  },
+  "search_inner_pwm": [
+    100,
+    150,
+    200,
+    225,
+    250,
+    270,
+    300,
+    325,
+    350
+  ],
+  "search_forward_pwm": [
+    300,
+    325,
+    350,
+    370,
+    385,
+    399
+  ],
+  "coarse_cases": [
+    "nominal",
+    "train_optic_narrow",
+    "train_slow_motor",
+    "train_weak_turn"
+  ],
+  "train": {
+    "nominal": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "train_optic_narrow": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 3.4,
+      "sensor_coverage": 0.8,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "train_slow_motor": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 96,
+      "motor_fall_ms": 72,
+      "coast_ms": 102,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "train_weak_turn": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.117,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 42,
+      "turn_efficiency": 0.58,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "train_compact_floor": {
+      "tape_width_mm": 24,
+      "size_factor": 0.88,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "train_wide_sensor": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 20,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "train_bias": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0.09,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": -2.5,
+      "start_heading_error_deg": 3,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "train_high_speed": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 1.24,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 29,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    }
+  },
+  "holdout": {
+    "hold_fast_narrow": {
+      "tape_width_mm": 24,
+      "size_factor": 1.07,
+      "top_speed_m_s": 1.13,
+      "wheel_track_m": 0.122,
+      "motor_rise_ms": 32,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 16.5,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.8,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "hold_mixed_slow": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.76,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 111,
+      "motor_fall_ms": 40,
+      "coast_ms": 112,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.69,
+      "skid_loss": 0.2,
+      "motor_bias": -0.05,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 13,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "hold_small_track": {
+      "tape_width_mm": 24,
+      "size_factor": 0.8,
+      "top_speed_m_s": 0.89,
+      "wheel_track_m": 0.092,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 14,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": -4,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "hold_large_track": {
+      "tape_width_mm": 24,
+      "size_factor": 1.21,
+      "top_speed_m_s": 1.36,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 68,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 39,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 17,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "hold_neg_start": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0.08,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 12,
+      "sensor_radius_mm": 3,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": -5.5,
+      "start_heading_error_deg": -6,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "hold_pos_start": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.085,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": -0.07,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 3.1,
+      "sensor_coverage": 0.4,
+      "flip_probability": 0,
+      "start_offset_mm": 5,
+      "start_heading_error_deg": 5,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "hold_noise_compound": {
+      "tape_width_mm": 24,
+      "size_factor": 0.94,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.119,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 38,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 16,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0.006,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 61,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "hold_loose_optic": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.82,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 42,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.91,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 3.6,
+      "sensor_coverage": 0.4,
+      "flip_probability": 0,
+      "start_offset_mm": 1,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "hold_low_grip": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 1.04,
+      "wheel_track_m": 0.132,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 52,
+      "turn_efficiency": 0.51,
+      "skid_loss": 0.34,
+      "motor_bias": 0.05,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 18.5,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    },
+    "hold_rapid_sampling": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 1.1,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 28,
+      "motor_fall_ms": 40,
+      "coast_ms": 60,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 14,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0.002,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 83,
+      "substeps": 2,
+      "max_ms": 32000,
+      "map_m_per_px": 0.00075
+    }
+  },
+  "legacy_extended": {
+    "nominal": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "tape_narrower": {
+      "tape_width_mm": 19.200000000000003,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "tape_wider": {
+      "tape_width_mm": 30.0,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "shorter_track": {
+      "tape_width_mm": 24,
+      "size_factor": 0.88,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "longer_track": {
+      "tape_width_mm": 24,
+      "size_factor": 1.12,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "slow_motor": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 94,
+      "motor_fall_ms": 80,
+      "coast_ms": 100,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "quick_motor": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 25,
+      "motor_fall_ms": 21,
+      "coast_ms": 42,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "weak_turn": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 45,
+      "turn_efficiency": 0.58,
+      "skid_loss": 0.3,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "tight_sensor": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 11,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "wide_sensor": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 20,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "strict_optics": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.8,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "loose_optics": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.4,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "bias_left": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0.1,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "bias_right": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": -0.1,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "start_left": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": -5,
+      "start_heading_error_deg": -5,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "start_right": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 5,
+      "start_heading_error_deg": 5,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "noisy": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0.006,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 91,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "low_speed": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.65,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "high_speed": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 1.2,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "fast_sensor": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 55,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.78,
+      "skid_loss": 0.2,
+      "motor_bias": 0,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0,
+      "start_offset_mm": 0,
+      "start_heading_error_deg": 0,
+      "seed": 31,
+      "substeps": 2,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    },
+    "stress": {
+      "tape_width_mm": 24,
+      "size_factor": 1,
+      "top_speed_m_s": 0.95,
+      "wheel_track_m": 0.105,
+      "motor_rise_ms": 75,
+      "motor_fall_ms": 40,
+      "coast_ms": 72,
+      "yaw_tau_ms": 25,
+      "turn_efficiency": 0.65,
+      "skid_loss": 0.2,
+      "motor_bias": 0.06,
+      "pwm_deadband": 65,
+      "sensor_fore_mm": 48,
+      "sensor_pitch_mm": 15,
+      "sensor_radius_mm": 2.2,
+      "sensor_coverage": 0.6,
+      "flip_probability": 0.004,
+      "start_offset_mm": 4,
+      "start_heading_error_deg": -4,
+      "seed": 77,
+      "substeps": 1,
+      "max_ms": 32000,
+      "map_m_per_px": null
+    }
+  },
+  "candidates": {
+    "05-map": {
+      "label": "05-map",
+      "family": "reference",
+      "selection": [
+        "05",
+        0,
+        0,
+        0
+      ],
+      "tuning": null,
+      "parameters": {}
+    },
+    "29-B": {
+      "label": "29-B",
+      "family": "reference",
+      "selection": [
+        "29",
+        1,
+        0,
+        0
+      ],
+      "tuning": null,
+      "parameters": {}
+    },
+    "29-BC": {
+      "label": "29-BC",
+      "family": "reference",
+      "selection": [
+        "29",
+        2,
+        0,
+        0
+      ],
+      "tuning": null,
+      "parameters": {}
+    },
+    "29-BD6": {
+      "label": "29-BD6",
+      "family": "reference",
+      "selection": [
+        "29",
+        5,
+        0,
+        0
+      ],
+      "tuning": null,
+      "parameters": {}
+    },
+    "30-upper-u": {
+      "label": "30-upper-u",
+      "family": "reference",
+      "selection": [
+        "30",
+        3,
+        1,
+        0
+      ],
+      "tuning": null,
+      "parameters": {}
+    },
+    "bc-100-300": {
+      "label": "bc-100-300",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        300,
+        100,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 300,
+        "inner": 100,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-100-350": {
+      "label": "bc-100-350",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        350,
+        100,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 350,
+        "inner": 100,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-100-399": {
+      "label": "bc-100-399",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        100,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 100,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-200-300": {
+      "label": "bc-200-300",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        300,
+        200,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 300,
+        "inner": 200,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-200-350": {
+      "label": "bc-200-350",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        350,
+        200,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 350,
+        "inner": 200,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-200-399": {
+      "label": "bc-200-399",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        200,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 200,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-270-300": {
+      "label": "bc-270-300",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        300,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 300,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-270-350": {
+      "label": "bc-270-350",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        350,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 350,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-270-399": {
+      "label": "bc-270-399",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-325-350": {
+      "label": "bc-325-350",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        350,
+        325,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 350,
+        "inner": 325,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-325-399": {
+      "label": "bc-325-399",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        325,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 325,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-350-399": {
+      "label": "bc-350-399",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        350,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 350,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "tiers-100-370": {
+      "label": "tiers-100-370",
+      "family": "tiers",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        370,
+        250,
+        100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 370,
+        "inner": 250,
+        "middle": 100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend-100-370": {
+      "label": "trend-100-370",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        370,
+        250,
+        100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 370,
+        "inner": 250,
+        "middle": 100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "tiers-100-399": {
+      "label": "tiers-100-399",
+      "family": "tiers",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        399,
+        250,
+        100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 399,
+        "inner": 250,
+        "middle": 100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend-100-399": {
+      "label": "trend-100-399",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        399,
+        250,
+        100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 399,
+        "inner": 250,
+        "middle": 100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "tiers-0-370": {
+      "label": "tiers-0-370",
+      "family": "tiers",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        370,
+        250,
+        0,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 370,
+        "inner": 250,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend-0-370": {
+      "label": "trend-0-370",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        370,
+        250,
+        0,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 370,
+        "inner": 250,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "tiers-0-399": {
+      "label": "tiers-0-399",
+      "family": "tiers",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        399,
+        250,
+        0,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 399,
+        "inner": 250,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend-0-399": {
+      "label": "trend-0-399",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        399,
+        250,
+        0,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 399,
+        "inner": 250,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "tiers--100-370": {
+      "label": "tiers--100-370",
+      "family": "tiers",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        370,
+        250,
+        -100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 370,
+        "inner": 250,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend--100-370": {
+      "label": "trend--100-370",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        370,
+        250,
+        -100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 370,
+        "inner": 250,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "tiers--100-399": {
+      "label": "tiers--100-399",
+      "family": "tiers",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        399,
+        250,
+        -100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 399,
+        "inner": 250,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend--100-399": {
+      "label": "trend--100-399",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        399,
+        250,
+        -100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 399,
+        "inner": 250,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "05-safe-325-300": {
+      "label": "05-safe-325-300",
+      "family": "05-safe",
+      "selection": [
+        "05-safe",
+        0,
+        0,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        325,
+        300
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 325,
+        "old_curve": 300
+      }
+    },
+    "05-safe-325-330": {
+      "label": "05-safe-325-330",
+      "family": "05-safe",
+      "selection": [
+        "05-safe",
+        0,
+        0,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        325,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 325,
+        "old_curve": 330
+      }
+    },
+    "05-safe-325-360": {
+      "label": "05-safe-325-360",
+      "family": "05-safe",
+      "selection": [
+        "05-safe",
+        0,
+        0,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        325,
+        360
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 325,
+        "old_curve": 360
+      }
+    },
+    "05-safe-355-300": {
+      "label": "05-safe-355-300",
+      "family": "05-safe",
+      "selection": [
+        "05-safe",
+        0,
+        0,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        300
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 300
+      }
+    },
+    "05-safe-355-330": {
+      "label": "05-safe-355-330",
+      "family": "05-safe",
+      "selection": [
+        "05-safe",
+        0,
+        0,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "05-safe-355-360": {
+      "label": "05-safe-355-360",
+      "family": "05-safe",
+      "selection": [
+        "05-safe",
+        0,
+        0,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        360
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 360
+      }
+    },
+    "05-safe-389-300": {
+      "label": "05-safe-389-300",
+      "family": "05-safe",
+      "selection": [
+        "05-safe",
+        0,
+        0,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        389,
+        300
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 389,
+        "old_curve": 300
+      }
+    },
+    "05-safe-389-330": {
+      "label": "05-safe-389-330",
+      "family": "05-safe",
+      "selection": [
+        "05-safe",
+        0,
+        0,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        389,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 389,
+        "old_curve": 330
+      }
+    },
+    "05-safe-389-360": {
+      "label": "05-safe-389-360",
+      "family": "05-safe",
+      "selection": [
+        "05-safe",
+        0,
+        0,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        389,
+        360
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 389,
+        "old_curve": 360
+      }
+    },
+    "strict-bc-270-399-dir": {
+      "label": "strict-bc-270-399-dir",
+      "family": "map",
+      "selection": [
+        "32",
+        1,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "strict-bc-270-399-upper": {
+      "label": "strict-bc-270-399-upper",
+      "family": "map",
+      "selection": [
+        "32",
+        3,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "strict-bc-270-399-both": {
+      "label": "strict-bc-270-399-both",
+      "family": "map",
+      "selection": [
+        "32",
+        4,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "strict-bc-270-399-combined": {
+      "label": "strict-bc-270-399-combined",
+      "family": "map",
+      "selection": [
+        "32",
+        5,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "gate-bc-270-399-dir": {
+      "label": "gate-bc-270-399-dir",
+      "family": "map",
+      "selection": [
+        "32",
+        1,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        1,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 1,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "gate-bc-270-399-upper": {
+      "label": "gate-bc-270-399-upper",
+      "family": "map",
+      "selection": [
+        "32",
+        3,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        1,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 1,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "gate-bc-270-399-both": {
+      "label": "gate-bc-270-399-both",
+      "family": "map",
+      "selection": [
+        "32",
+        4,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        1,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 1,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "gate-bc-270-399-combined": {
+      "label": "gate-bc-270-399-combined",
+      "family": "map",
+      "selection": [
+        "32",
+        5,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        270,
+        0,
+        -399,
+        8,
+        1,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 1,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-150-399": {
+      "label": "bc-150-399",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        150,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 150,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-225-399": {
+      "label": "bc-225-399",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        225,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 225,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-250-399": {
+      "label": "bc-250-399",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        250,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 250,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-300-399": {
+      "label": "bc-300-399",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        399,
+        300,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 399,
+        "inner": 300,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-270-325": {
+      "label": "bc-270-325",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        325,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 325,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-270-370": {
+      "label": "bc-270-370",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        370,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 370,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-270-385": {
+      "label": "bc-270-385",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        385,
+        270,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 385,
+        "inner": 270,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-250-325": {
+      "label": "bc-250-325",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        325,
+        250,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 325,
+        "inner": 250,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-250-350": {
+      "label": "bc-250-350",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        350,
+        250,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 350,
+        "inner": 250,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-250-370": {
+      "label": "bc-250-370",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        370,
+        250,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 370,
+        "inner": 250,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-300-325": {
+      "label": "bc-300-325",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        325,
+        300,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 325,
+        "inner": 300,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-300-350": {
+      "label": "bc-300-350",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        350,
+        300,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 350,
+        "inner": 300,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "bc-300-370": {
+      "label": "bc-300-370",
+      "family": "BC",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        0,
+        370,
+        300,
+        0,
+        -399,
+        8,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 0,
+        "cap": 370,
+        "inner": 300,
+        "middle": 0,
+        "edge": -399,
+        "confirm_ms": 8,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "tiers-fine-370-225--100--270": {
+      "label": "tiers-fine-370-225--100--270",
+      "family": "tiers",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        370,
+        225,
+        -100,
+        -270,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 370,
+        "inner": 225,
+        "middle": -100,
+        "edge": -270,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "tiers-fine-370-225--100--399": {
+      "label": "tiers-fine-370-225--100--399",
+      "family": "tiers",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        370,
+        225,
+        -100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 370,
+        "inner": 225,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "tiers-fine-370-275--100--270": {
+      "label": "tiers-fine-370-275--100--270",
+      "family": "tiers",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        370,
+        275,
+        -100,
+        -270,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 370,
+        "inner": 275,
+        "middle": -100,
+        "edge": -270,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "tiers-fine-370-275--100--399": {
+      "label": "tiers-fine-370-275--100--399",
+      "family": "tiers",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        370,
+        275,
+        -100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 370,
+        "inner": 275,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend-fine-370-225--100--270": {
+      "label": "trend-fine-370-225--100--270",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        370,
+        225,
+        -100,
+        -270,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 370,
+        "inner": 225,
+        "middle": -100,
+        "edge": -270,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend-fine-370-225--100--399": {
+      "label": "trend-fine-370-225--100--399",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        370,
+        225,
+        -100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 370,
+        "inner": 225,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend-fine-370-275--100--270": {
+      "label": "trend-fine-370-275--100--270",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        370,
+        275,
+        -100,
+        -270,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 370,
+        "inner": 275,
+        "middle": -100,
+        "edge": -270,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend-fine-370-275--100--399": {
+      "label": "trend-fine-370-275--100--399",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        370,
+        275,
+        -100,
+        -399,
+        12,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 370,
+        "inner": 275,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend-wait-6": {
+      "label": "trend-wait-6",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        370,
+        250,
+        -100,
+        -399,
+        6,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 370,
+        "inner": 250,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 6,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "trend-wait-20": {
+      "label": "trend-wait-20",
+      "family": "trend",
+      "selection": [
+        "32",
+        0,
+        1,
+        0
+      ],
+      "tuning": [
+        2,
+        370,
+        250,
+        -100,
+        -399,
+        20,
+        0,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 2,
+        "cap": 370,
+        "inner": 250,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 20,
+        "course_evidence": 0,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "gate-tiers--100-370-upper": {
+      "label": "gate-tiers--100-370-upper",
+      "family": "map",
+      "selection": [
+        "32",
+        3,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        370,
+        250,
+        -100,
+        -399,
+        12,
+        1,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 370,
+        "inner": 250,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 1,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    },
+    "gate-tiers--100-370-combined": {
+      "label": "gate-tiers--100-370-combined",
+      "family": "map",
+      "selection": [
+        "32",
+        5,
+        1,
+        0
+      ],
+      "tuning": [
+        1,
+        370,
+        250,
+        -100,
+        -399,
+        12,
+        1,
+        355,
+        330
+      ],
+      "parameters": {
+        "strategy": 1,
+        "cap": 370,
+        "inner": 250,
+        "middle": -100,
+        "edge": -399,
+        "confirm_ms": 12,
+        "course_evidence": 1,
+        "old_straight": 355,
+        "old_curve": 330
+      }
+    }
+  },
+  "evaluation": {
+    "limit_ms": 32000,
+    "penalty_ms_for_unsuccessful_trial": 32000,
+    "candidate_freeze_before_holdout": true,
+    "corner_windows_px": [
+      [
+        600,
+        1440
+      ],
+      [
+        1380,
+        1940
+      ],
+      [
+        2340,
+        2760
+      ],
+      [
+        2700,
+        3100
+      ],
+      [
+        3040,
+        3800
+      ]
+    ]
+  },
+  "source_sha256": {
+    "Inc/steering32.h": "f0cb3a958c4b1064f637e824880e1151128f632bb8d35044d8e96bae29263e7a",
+    "simulator/controller32.py": "153aebbf4082c48fb8bf74780ae113c0add41d2a7522c870a38d8934daa4bfd7",
+    "simulator/controller32_host.c": "7e6f3fb1ce6af17b14f957c54094551a16506adb2a67c4e11f8e2e71b22a451e",
+    "simulator/study32.py": "97ce64fedfff66d060c3e227f94350581b544fa650c1b86796d971416b173df6",
+    "simulator/vehicle.py": "f05eb500be905e5a3ade62fcb1b3244c46b7d6874769954b901cb3560d7e76de",
+    "simulator/experiment.py": "d0dbb2f2c651351dc138eafde2a134b0c617fd40cc8955f95a34d889301a8f8e"
+  }
+}

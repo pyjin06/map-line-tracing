@@ -29,15 +29,19 @@ class Config:
     seed: int = 31
     substeps: int = 1
     max_ms: int = 18000
+    map_m_per_px: float | None = None
 
     def m_per_px(self, start):
-        return self.tape_width_mm / 1000 / start.tape_px * self.size_factor
+        nominal = self.map_m_per_px if self.map_m_per_px is not None else self.tape_width_mm / 1000 / start.tape_px
+        return nominal * self.size_factor
 
     def validate(self):
         for key in ("tape_width_mm", "size_factor", "top_speed_m_s", "wheel_track_m", "motor_rise_ms",
                     "motor_fall_ms", "coast_ms", "yaw_tau_ms", "sensor_pitch_mm", "max_ms"):
             if not math.isfinite(getattr(self, key)) or getattr(self, key) <= 0:
                 raise ValueError(f"Expected positive finite {key}")
+        if self.map_m_per_px is not None and (not math.isfinite(self.map_m_per_px) or self.map_m_per_px <= 0):
+            raise ValueError("Expected positive finite map scale")
         for key in ("start_offset_mm", "start_heading_error_deg", "sensor_fore_mm", "sensor_radius_mm"):
             if not math.isfinite(getattr(self, key)):
                 raise ValueError(f"Expected finite {key}")

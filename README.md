@@ -1,4 +1,12 @@
-# Line Tracing · 31번 폐쇄 루프 시뮬레이터
+# Line Tracing · 32번 조향 탐색
+
+31번의 사진 마스크와 차체 모델을 유지해 B+C PWM, 다단계 조향, 코스 추정 및 05 반전 보호를 비교한다.
+
+- [후보와 독립 검증 결과](results/sim32/README.md)
+- [재생 리포트](results/sim32/report.html) · [Pareto](results/sim32/pareto.svg) · [전체 데이터](results/sim32)
+- [C 구현, 모형 한계와 실차 시험 순서](simulator/README32.md)
+
+## 보존한 31번 폐쇄 루프 시뮬레이터
 
 31번은 제공받은 트랙 마스크 위에서 실제 05·22·29·30번 C 제어를 비교한다. STM32 실차 코드는 30번 그대로다.
 

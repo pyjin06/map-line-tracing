@@ -34,7 +34,7 @@ def cases(config):
     return {name: replace(config, **values) for name, values in variants.items()}
 
 
-def run_trial(libraries, mode, name, config, track, *, trace_ms=None):
+def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=None):
     config.validate()
     car = Vehicle(config, track.start)
     truth, audit = Evaluation(track), ReversalAudit()
@@ -44,7 +44,17 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None):
     next_score = 0
     end_reason = "time_limit"
     channels = (0, 0, 0, 0)
-    with Controller(libraries, mode) as controller:
+    measure_course = candidate is not None and candidate.selection[0] in ("30", "32")
+    entered, false_entries = set(), set()
+    fallback_ms = fallback_s = None
+    intervention_samples = u_intervention_samples = 0
+    # Broad windows over the supplied ordered centerline are evaluation labels.
+    # They are never used by the controller or by the plant.
+    course_windows = {1: (600, 1440), 2: (1380, 1940), 5: (2340, 2760),
+                      6: (2700, 3100), 7: (3040, 3800)}
+    old_phase = -2
+    settings = {} if candidate is None else dict(selection=candidate.selection, tuning=candidate.tuning)
+    with Controller(libraries, mode, **settings) as controller:
         for substep in range(config.max_ms * config.substeps):
             ms = substep / config.substeps
             tick = substep // config.substeps
@@ -56,10 +66,21 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None):
                 last_tick, last_raw = tick, raw
             left, right = (channels[0] + channels[1]) / 2, (channels[2] + channels[3]) / 2
             finish_edge = bool(control.finish and truth.call_at is None)
+            phase_event = measure_course and control.phase != old_phase
             score_now = ms >= next_score or finish_edge
             if score_now:
                 truth.observe(ms, point, probes, car.h, (car.vl + car.vr) / 2, finish_edge)
                 next_score = ms + 4
+            if measure_course:
+                if phase_event:
+                    if control.phase in course_windows:
+                        low, high = course_windows[control.phase]
+                        (entered if low <= truth.progress <= high else false_entries).add(control.phase)
+                    if control.fault and fallback_ms is None:
+                        fallback_ms, fallback_s = ms, round(truth.progress, 2)
+                    old_phase = control.phase
+                intervention_samples += bool(control.action)
+                u_intervention_samples += bool(control.action) and control.phase in (2, 6)
             event = (control.phase, control.u_stage, control.action, truth.lap_at, truth.call_at,
                      truth.first_departure, truth.first_wrong)
             ended = False
@@ -124,6 +145,16 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None):
     speeds = [dict(mode=mode, case=name, segment=segment, sample_count=n,
                    mean_m_s=round(total / n, 4), max_m_s=round(peak, 4))
               for segment, (n, total, peak) in truth.speeds.items()]
+    if candidate is not None:
+        expected = {p for p, (_, high) in course_windows.items() if truth.farthest >= high}
+        result.update(course_seen=len(entered) if measure_course else None,
+                      course_false=len(false_entries) if measure_course else None,
+                      course_missed=len(expected - entered) if measure_course else None,
+                      course_fallback_ms=fallback_ms, course_fallback_s_px=fallback_s,
+                      map_intervention_ms=intervention_samples / config.substeps if measure_course else None,
+                      u_intervention_ms=u_intervention_samples / config.substeps if measure_course else None,
+                      wrong_line=int(truth.first_wrong is not None),
+                      depart_mean_m_s=next((s["mean_m_s"] for s in speeds if s["segment"] == "depart"), None))
     return result, trace, speeds
 
 
