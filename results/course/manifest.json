@@ -1,0 +1,91 @@
+{
+  "reference": "186c98724643eaa2ba54e6e96419d62c69db219c",
+  "firmware_commit": "7054d9d0e2eaa7ade88f6ba87e74808aed99cc88",
+  "sample_ms": 1,
+  "modes": [
+    "BASE",
+    "MAP-DIR",
+    "MAP-SPEED",
+    "UPPER-U",
+    "BOTH-U",
+    "MAP-COMBINED"
+  ],
+  "phases": [
+    "DEPART",
+    "BOTTOM_LEFTS",
+    "LOWER_U",
+    "LOWER_EXIT",
+    "MID_STRAIGHT",
+    "UPPER_ENTRY",
+    "UPPER_U",
+    "TOP_LEFTS",
+    "HOME_STRAIGHT",
+    "SENSOR_ONLY"
+  ],
+  "faults": [
+    "OK",
+    "CONFLICT",
+    "NO_LINE",
+    "STALLED"
+  ],
+  "finish_rules": [
+    "22",
+    "28",
+    "COURSE"
+  ],
+  "profiles": [
+    [
+      399,
+      399,
+      399
+    ],
+    [
+      385,
+      370,
+      340
+    ],
+    [
+      385,
+      340,
+      370
+    ]
+  ],
+  "profiles_order": [
+    "ordinary",
+    "lower_u",
+    "upper_u"
+  ],
+  "timing_ms": {
+    "FIRM_MS": 12,
+    "ENTRY_MS": 4,
+    "CENTER_WITNESS_MS": 4,
+    "EXIT_MS": 14,
+    "MID_CENTER_MS": 36,
+    "HOME_CENTER_MS": 58,
+    "CONFLICT_MS": 28,
+    "LOST_EVIDENCE_MS": 70,
+    "WATCHDOG_MS": 4800,
+    "AMBIGUITY_MS": 18,
+    "APPROACH_MIN_MS": 10,
+    "APPROACH_MAX_MS": 30
+  },
+  "default": {
+    "mode": "BASE",
+    "profile": 2,
+    "finish": "22"
+  },
+  "report": {
+    "profile": 2,
+    "finish": "28",
+    "upper_lookalike_finish": "COURSE"
+  },
+  "action_bits": {
+    "1": "right_hint",
+    "2": "reduced_PWM",
+    "4": "approach",
+    "8": "reacquire"
+  },
+  "encoder_policy": "ignored",
+  "reverse_pwm": -399,
+  "reversal_off_ms": 10
+}

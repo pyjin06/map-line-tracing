@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1090 410">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" font-size="13" fill="#1d334a">
+<text x="18" y="28" font-size="18">CoursePhase · input time in ms</text>
+<text x="10" y="77">BASE</text>
+<rect x="128.00" y="60" width="181.10" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="309.10" y="60" width="93.29" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / NONE @ 231 ms</title></rect>
+<rect x="402.40" y="60" width="20.38" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / ENTRY @ 350 ms</title></rect>
+<rect x="422.78" y="60" width="65.07" height="22" fill="#bf6a29"><title>LOWER_U / TURN @ 376 ms</title></rect>
+<rect x="487.85" y="60" width="10.98" height="22" fill="#bf6a29"><title>LOWER_U / REACQUIRE @ 459 ms</title></rect>
+<rect x="498.83" y="60" width="26.66" height="22" fill="#bf6a29"><title>LOWER_U / EXIT @ 473 ms</title></rect>
+<rect x="525.48" y="60" width="47.04" height="22" fill="#427874"><title>LOWER_EXIT / NONE @ 507 ms</title></rect>
+<rect x="572.52" y="60" width="75.26" height="22" fill="#29765b"><title>MID_STRAIGHT / NONE @ 567 ms</title></rect>
+<rect x="647.78" y="60" width="47.04" height="22" fill="#6e54aa"><title>UPPER_ENTRY / NONE @ 663 ms</title></rect>
+<rect x="694.82" y="60" width="20.38" height="22" fill="#6e54aa"><title>UPPER_ENTRY / ENTRY @ 723 ms</title></rect>
+<rect x="715.21" y="60" width="32.93" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 749 ms</title></rect>
+<rect x="748.13" y="60" width="12.54" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 791 ms</title></rect>
+<rect x="760.68" y="60" width="47.82" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 807 ms</title></rect>
+<rect x="808.50" y="60" width="10.98" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 868 ms</title></rect>
+<rect x="819.48" y="60" width="25.87" height="22" fill="#ba4167"><title>UPPER_U / EXIT @ 882 ms</title></rect>
+<rect x="845.35" y="60" width="114.46" height="22" fill="#875c39"><title>TOP_LEFTS / NONE @ 915 ms</title></rect>
+<rect x="959.81" y="60" width="108.19" height="22" fill="#408640"><title>HOME_STRAIGHT / NONE @ 1061 ms</title></rect>
+<path d="M1035.07,56v30" stroke="#111827" stroke-width="3"/>
+<text x="10" y="113">MAP-DIR</text>
+<rect x="128.00" y="96" width="181.10" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="309.10" y="96" width="93.29" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / NONE @ 231 ms</title></rect>
+<rect x="402.40" y="96" width="20.38" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / ENTRY @ 350 ms</title></rect>
+<rect x="422.78" y="96" width="65.07" height="22" fill="#bf6a29"><title>LOWER_U / TURN @ 376 ms</title></rect>
+<rect x="487.85" y="96" width="10.98" height="22" fill="#bf6a29"><title>LOWER_U / REACQUIRE @ 459 ms</title></rect>
+<rect x="498.83" y="96" width="26.66" height="22" fill="#bf6a29"><title>LOWER_U / EXIT @ 473 ms</title></rect>
+<rect x="525.48" y="96" width="47.04" height="22" fill="#427874"><title>LOWER_EXIT / NONE @ 507 ms</title></rect>
+<rect x="572.52" y="96" width="75.26" height="22" fill="#29765b"><title>MID_STRAIGHT / NONE @ 567 ms</title></rect>
+<rect x="647.78" y="96" width="47.04" height="22" fill="#6e54aa"><title>UPPER_ENTRY / NONE @ 663 ms</title></rect>
+<rect x="694.82" y="96" width="20.38" height="22" fill="#6e54aa"><title>UPPER_ENTRY / ENTRY @ 723 ms</title></rect>
+<rect x="715.21" y="96" width="32.93" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 749 ms</title></rect>
+<rect x="748.13" y="96" width="12.54" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 791 ms</title></rect>
+<rect x="760.68" y="96" width="47.82" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 807 ms</title></rect>
+<rect x="808.50" y="96" width="10.98" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 868 ms</title></rect>
+<rect x="819.48" y="96" width="25.87" height="22" fill="#ba4167"><title>UPPER_U / EXIT @ 882 ms</title></rect>
+<rect x="845.35" y="96" width="114.46" height="22" fill="#875c39"><title>TOP_LEFTS / NONE @ 915 ms</title></rect>
+<rect x="959.81" y="96" width="108.19" height="22" fill="#408640"><title>HOME_STRAIGHT / NONE @ 1061 ms</title></rect>
+<path d="M1035.07,92v30" stroke="#111827" stroke-width="3"/>
+<text x="10" y="149">MAP-SPEED</text>
+<rect x="128.00" y="132" width="181.10" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="309.10" y="132" width="93.29" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / NONE @ 231 ms</title></rect>
+<rect x="402.40" y="132" width="20.38" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / ENTRY @ 350 ms</title></rect>
+<rect x="422.78" y="132" width="65.07" height="22" fill="#bf6a29"><title>LOWER_U / TURN @ 376 ms</title></rect>
+<rect x="487.85" y="132" width="10.98" height="22" fill="#bf6a29"><title>LOWER_U / REACQUIRE @ 459 ms</title></rect>
+<rect x="498.83" y="132" width="26.66" height="22" fill="#bf6a29"><title>LOWER_U / EXIT @ 473 ms</title></rect>
+<rect x="525.48" y="132" width="47.04" height="22" fill="#427874"><title>LOWER_EXIT / NONE @ 507 ms</title></rect>
+<rect x="572.52" y="132" width="75.26" height="22" fill="#29765b"><title>MID_STRAIGHT / NONE @ 567 ms</title></rect>
+<rect x="647.78" y="132" width="47.04" height="22" fill="#6e54aa"><title>UPPER_ENTRY / NONE @ 663 ms</title></rect>
+<rect x="694.82" y="132" width="20.38" height="22" fill="#6e54aa"><title>UPPER_ENTRY / ENTRY @ 723 ms</title></rect>
+<rect x="715.21" y="132" width="32.93" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 749 ms</title></rect>
+<rect x="748.13" y="132" width="12.54" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 791 ms</title></rect>
+<rect x="760.68" y="132" width="47.82" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 807 ms</title></rect>
+<rect x="808.50" y="132" width="10.98" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 868 ms</title></rect>
+<rect x="819.48" y="132" width="25.87" height="22" fill="#ba4167"><title>UPPER_U / EXIT @ 882 ms</title></rect>
+<rect x="845.35" y="132" width="114.46" height="22" fill="#875c39"><title>TOP_LEFTS / NONE @ 915 ms</title></rect>
+<rect x="959.81" y="132" width="108.19" height="22" fill="#408640"><title>HOME_STRAIGHT / NONE @ 1061 ms</title></rect>
+<path d="M1035.07,128v30" stroke="#111827" stroke-width="3"/>
+<text x="10" y="185">UPPER-U</text>
+<rect x="128.00" y="168" width="181.10" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="309.10" y="168" width="93.29" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / NONE @ 231 ms</title></rect>
+<rect x="402.40" y="168" width="20.38" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / ENTRY @ 350 ms</title></rect>
+<rect x="422.78" y="168" width="65.07" height="22" fill="#bf6a29"><title>LOWER_U / TURN @ 376 ms</title></rect>
+<rect x="487.85" y="168" width="10.98" height="22" fill="#bf6a29"><title>LOWER_U / REACQUIRE @ 459 ms</title></rect>
+<rect x="498.83" y="168" width="26.66" height="22" fill="#bf6a29"><title>LOWER_U / EXIT @ 473 ms</title></rect>
+<rect x="525.48" y="168" width="47.04" height="22" fill="#427874"><title>LOWER_EXIT / NONE @ 507 ms</title></rect>
+<rect x="572.52" y="168" width="75.26" height="22" fill="#29765b"><title>MID_STRAIGHT / NONE @ 567 ms</title></rect>
+<rect x="647.78" y="168" width="47.04" height="22" fill="#6e54aa"><title>UPPER_ENTRY / NONE @ 663 ms</title></rect>
+<rect x="694.82" y="168" width="20.38" height="22" fill="#6e54aa"><title>UPPER_ENTRY / ENTRY @ 723 ms</title></rect>
+<rect x="715.21" y="168" width="32.93" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 749 ms</title></rect>
+<rect x="748.13" y="168" width="12.54" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 791 ms</title></rect>
+<rect x="760.68" y="168" width="47.82" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 807 ms</title></rect>
+<rect x="808.50" y="168" width="10.98" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 868 ms</title></rect>
+<rect x="819.48" y="168" width="25.87" height="22" fill="#ba4167"><title>UPPER_U / EXIT @ 882 ms</title></rect>
+<rect x="845.35" y="168" width="114.46" height="22" fill="#875c39"><title>TOP_LEFTS / NONE @ 915 ms</title></rect>
+<rect x="959.81" y="168" width="108.19" height="22" fill="#408640"><title>HOME_STRAIGHT / NONE @ 1061 ms</title></rect>
+<path d="M1035.07,164v30" stroke="#111827" stroke-width="3"/>
+<text x="10" y="221">BOTH-U</text>
+<rect x="128.00" y="204" width="181.10" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="309.10" y="204" width="93.29" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / NONE @ 231 ms</title></rect>
+<rect x="402.40" y="204" width="20.38" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / ENTRY @ 350 ms</title></rect>
+<rect x="422.78" y="204" width="65.07" height="22" fill="#bf6a29"><title>LOWER_U / TURN @ 376 ms</title></rect>
+<rect x="487.85" y="204" width="10.98" height="22" fill="#bf6a29"><title>LOWER_U / REACQUIRE @ 459 ms</title></rect>
+<rect x="498.83" y="204" width="26.66" height="22" fill="#bf6a29"><title>LOWER_U / EXIT @ 473 ms</title></rect>
+<rect x="525.48" y="204" width="47.04" height="22" fill="#427874"><title>LOWER_EXIT / NONE @ 507 ms</title></rect>
+<rect x="572.52" y="204" width="75.26" height="22" fill="#29765b"><title>MID_STRAIGHT / NONE @ 567 ms</title></rect>
+<rect x="647.78" y="204" width="47.04" height="22" fill="#6e54aa"><title>UPPER_ENTRY / NONE @ 663 ms</title></rect>
+<rect x="694.82" y="204" width="20.38" height="22" fill="#6e54aa"><title>UPPER_ENTRY / ENTRY @ 723 ms</title></rect>
+<rect x="715.21" y="204" width="32.93" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 749 ms</title></rect>
+<rect x="748.13" y="204" width="12.54" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 791 ms</title></rect>
+<rect x="760.68" y="204" width="47.82" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 807 ms</title></rect>
+<rect x="808.50" y="204" width="10.98" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 868 ms</title></rect>
+<rect x="819.48" y="204" width="25.87" height="22" fill="#ba4167"><title>UPPER_U / EXIT @ 882 ms</title></rect>
+<rect x="845.35" y="204" width="114.46" height="22" fill="#875c39"><title>TOP_LEFTS / NONE @ 915 ms</title></rect>
+<rect x="959.81" y="204" width="108.19" height="22" fill="#408640"><title>HOME_STRAIGHT / NONE @ 1061 ms</title></rect>
+<path d="M1035.07,200v30" stroke="#111827" stroke-width="3"/>
+<text x="10" y="257">MAP-COMBINED</text>
+<rect x="128.00" y="240" width="181.10" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="309.10" y="240" width="93.29" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / NONE @ 231 ms</title></rect>
+<rect x="402.40" y="240" width="20.38" height="22" fill="#3778ab"><title>BOTTOM_LEFTS / ENTRY @ 350 ms</title></rect>
+<rect x="422.78" y="240" width="65.07" height="22" fill="#bf6a29"><title>LOWER_U / TURN @ 376 ms</title></rect>
+<rect x="487.85" y="240" width="10.98" height="22" fill="#bf6a29"><title>LOWER_U / REACQUIRE @ 459 ms</title></rect>
+<rect x="498.83" y="240" width="26.66" height="22" fill="#bf6a29"><title>LOWER_U / EXIT @ 473 ms</title></rect>
+<rect x="525.48" y="240" width="47.04" height="22" fill="#427874"><title>LOWER_EXIT / NONE @ 507 ms</title></rect>
+<rect x="572.52" y="240" width="75.26" height="22" fill="#29765b"><title>MID_STRAIGHT / NONE @ 567 ms</title></rect>
+<rect x="647.78" y="240" width="47.04" height="22" fill="#6e54aa"><title>UPPER_ENTRY / NONE @ 663 ms</title></rect>
+<rect x="694.82" y="240" width="20.38" height="22" fill="#6e54aa"><title>UPPER_ENTRY / ENTRY @ 723 ms</title></rect>
+<rect x="715.21" y="240" width="32.93" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 749 ms</title></rect>
+<rect x="748.13" y="240" width="12.54" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 791 ms</title></rect>
+<rect x="760.68" y="240" width="47.82" height="22" fill="#ba4167"><title>UPPER_U / TURN @ 807 ms</title></rect>
+<rect x="808.50" y="240" width="10.98" height="22" fill="#ba4167"><title>UPPER_U / REACQUIRE @ 868 ms</title></rect>
+<rect x="819.48" y="240" width="25.87" height="22" fill="#ba4167"><title>UPPER_U / EXIT @ 882 ms</title></rect>
+<rect x="845.35" y="240" width="114.46" height="22" fill="#875c39"><title>TOP_LEFTS / NONE @ 915 ms</title></rect>
+<rect x="959.81" y="240" width="108.19" height="22" fill="#408640"><title>HOME_STRAIGHT / NONE @ 1061 ms</title></rect>
+<path d="M1035.07,236v30" stroke="#111827" stroke-width="3"/>
+<text x="128.00" y="290" text-anchor="middle">0</text>
+<text x="315.37" y="290" text-anchor="middle">239</text>
+<text x="503.53" y="290" text-anchor="middle">479</text>
+<text x="691.69" y="290" text-anchor="middle">719</text>
+<text x="879.84" y="290" text-anchor="middle">959</text>
+<text x="1068.00" y="290" text-anchor="middle">1199</text>
+<rect x="25" y="324" width="12" height="12" fill="#68829a"/><text x="42" y="335">DEPART</text>
+<rect x="237" y="324" width="12" height="12" fill="#3778ab"/><text x="254" y="335">BOTTOM_LEFTS</text>
+<rect x="449" y="324" width="12" height="12" fill="#bf6a29"/><text x="466" y="335">LOWER_U</text>
+<rect x="661" y="324" width="12" height="12" fill="#427874"/><text x="678" y="335">LOWER_EXIT</text>
+<rect x="873" y="324" width="12" height="12" fill="#29765b"/><text x="890" y="335">MID_STRAIGHT</text>
+<rect x="25" y="354" width="12" height="12" fill="#6e54aa"/><text x="42" y="365">UPPER_ENTRY</text>
+<rect x="237" y="354" width="12" height="12" fill="#ba4167"/><text x="254" y="365">UPPER_U</text>
+<rect x="449" y="354" width="12" height="12" fill="#875c39"/><text x="466" y="365">TOP_LEFTS</text>
+<rect x="661" y="354" width="12" height="12" fill="#408640"/><text x="678" y="365">HOME_STRAIGHT</text>
+<rect x="873" y="354" width="12" height="12" fill="#b63431"/><text x="890" y="365">SENSOR_ONLY</text>
+<text x="25" y="392">Black line: finish call. See state CSV for exact U-stage times.</text></g></svg>

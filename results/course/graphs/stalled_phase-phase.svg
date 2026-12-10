@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1090 410">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" font-size="13" fill="#1d334a">
+<text x="18" y="28" font-size="18">CoursePhase · input time in ms</text>
+<text x="10" y="77">BASE</text>
+<rect x="128.00" y="60" width="935.13" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="1063.13" y="60" width="4.87" height="22" fill="#b63431"><title>SENSOR_ONLY / NONE @ 4800 ms</title></rect>
+<text x="10" y="113">MAP-DIR</text>
+<rect x="128.00" y="96" width="935.13" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="1063.13" y="96" width="4.87" height="22" fill="#b63431"><title>SENSOR_ONLY / NONE @ 4800 ms</title></rect>
+<text x="10" y="149">MAP-SPEED</text>
+<rect x="128.00" y="132" width="935.13" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="1063.13" y="132" width="4.87" height="22" fill="#b63431"><title>SENSOR_ONLY / NONE @ 4800 ms</title></rect>
+<text x="10" y="185">UPPER-U</text>
+<rect x="128.00" y="168" width="935.13" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="1063.13" y="168" width="4.87" height="22" fill="#b63431"><title>SENSOR_ONLY / NONE @ 4800 ms</title></rect>
+<text x="10" y="221">BOTH-U</text>
+<rect x="128.00" y="204" width="935.13" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="1063.13" y="204" width="4.87" height="22" fill="#b63431"><title>SENSOR_ONLY / NONE @ 4800 ms</title></rect>
+<text x="10" y="257">MAP-COMBINED</text>
+<rect x="128.00" y="240" width="935.13" height="22" fill="#68829a"><title>DEPART / NONE @ 0 ms</title></rect>
+<rect x="1063.13" y="240" width="4.87" height="22" fill="#b63431"><title>SENSOR_ONLY / NONE @ 4800 ms</title></rect>
+<text x="128.00" y="290" text-anchor="middle">0</text>
+<text x="316.00" y="290" text-anchor="middle">965</text>
+<text x="504.00" y="290" text-anchor="middle">1930</text>
+<text x="692.00" y="290" text-anchor="middle">2895</text>
+<text x="880.00" y="290" text-anchor="middle">3860</text>
+<text x="1068.00" y="290" text-anchor="middle">4825</text>
+<rect x="25" y="324" width="12" height="12" fill="#68829a"/><text x="42" y="335">DEPART</text>
+<rect x="237" y="324" width="12" height="12" fill="#3778ab"/><text x="254" y="335">BOTTOM_LEFTS</text>
+<rect x="449" y="324" width="12" height="12" fill="#bf6a29"/><text x="466" y="335">LOWER_U</text>
+<rect x="661" y="324" width="12" height="12" fill="#427874"/><text x="678" y="335">LOWER_EXIT</text>
+<rect x="873" y="324" width="12" height="12" fill="#29765b"/><text x="890" y="335">MID_STRAIGHT</text>
+<rect x="25" y="354" width="12" height="12" fill="#6e54aa"/><text x="42" y="365">UPPER_ENTRY</text>
+<rect x="237" y="354" width="12" height="12" fill="#ba4167"/><text x="254" y="365">UPPER_U</text>
+<rect x="449" y="354" width="12" height="12" fill="#875c39"/><text x="466" y="365">TOP_LEFTS</text>
+<rect x="661" y="354" width="12" height="12" fill="#408640"/><text x="678" y="365">HOME_STRAIGHT</text>
+<rect x="873" y="354" width="12" height="12" fill="#b63431"/><text x="890" y="365">SENSOR_ONLY</text>
+<text x="25" y="392">Black line: finish call. See state CSV for exact U-stage times.</text></g></svg>
