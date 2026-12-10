@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="445" viewBox="0 0 920 445">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" fill="#213649" font-size="14">
+<text x="20" y="30" font-size="21">Closed-loop controller comparison</text>
+<text x="20" y="55">Blue: median ordered progress · Green: valid simulation laps / scenarios</text>
+<text x="20" y="88">SAFE05</text>
+<rect x="198" y="75" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="75" width="619.81" height="9" fill="#2b6cb0"/>
+<rect x="198" y="86" width="372.00" height="9" fill="#2b835c"/>
+<text x="830" y="89">100.0%</text>
+<text x="20" y="119">BC300</text>
+<rect x="198" y="106" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="106" width="617.30" height="9" fill="#2b6cb0"/>
+<rect x="198" y="117" width="434.00" height="9" fill="#2b835c"/>
+<text x="830" y="120">99.6%</text>
+<text x="20" y="150">BC399</text>
+<rect x="198" y="137" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="137" width="618.26" height="9" fill="#2b6cb0"/>
+<rect x="198" y="148" width="496.00" height="9" fill="#2b835c"/>
+<text x="830" y="151">99.7%</text>
+<text x="20" y="181">TREND</text>
+<rect x="198" y="168" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="168" width="272.71" height="9" fill="#2b6cb0"/>
+<rect x="198" y="179" width="186.00" height="9" fill="#2b835c"/>
+<text x="830" y="182">44.0%</text>
+<text x="20" y="212">MAP-U</text>
+<rect x="198" y="199" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="199" width="618.70" height="9" fill="#2b6cb0"/>
+<rect x="198" y="210" width="434.00" height="9" fill="#2b835c"/>
+<text x="830" y="213">99.8%</text>
+<text x="20" y="243">ADAPTIVE</text>
+<rect x="198" y="230" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="230" width="580.38" height="9" fill="#2b6cb0"/>
+<rect x="198" y="241" width="310.00" height="9" fill="#2b835c"/>
+<text x="830" y="244">93.6%</text>
+<text x="20" y="274">factor-A</text>
+<rect x="198" y="261" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="261" width="379.19" height="9" fill="#2b6cb0"/>
+<rect x="198" y="272" width="186.00" height="9" fill="#2b835c"/>
+<text x="830" y="275">61.2%</text>
+<text x="20" y="305">factor-AB</text>
+<rect x="198" y="292" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="292" width="618.45" height="9" fill="#2b6cb0"/>
+<rect x="198" y="303" width="372.00" height="9" fill="#2b835c"/>
+<text x="830" y="306">99.8%</text>
+<text x="20" y="336">factor-AC</text>
+<rect x="198" y="323" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="323" width="620.00" height="9" fill="#2b6cb0"/>
+<rect x="198" y="334" width="496.00" height="9" fill="#2b835c"/>
+<text x="830" y="337">100.0%</text>
+<text x="20" y="367">factor-ABC</text>
+<rect x="198" y="354" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="354" width="620.00" height="9" fill="#2b6cb0"/>
+<rect x="198" y="365" width="496.00" height="9" fill="#2b835c"/>
+<text x="830" y="368">100.0%</text>
+<text x="198" y="421">0%</text>
+<text x="817" y="421" text-anchor="end">100%</text>
+</g></svg>

@@ -1,0 +1,14 @@
+{
+  "default_mode": "BC300",
+  "default_finish": "22",
+  "independent_experimental_finish": ["28", "COURSE"],
+  "motor_reversal_minimum_off_hal_ms": 10,
+  "modes": {
+    "BC300": {"strategy": "B+C", "cap": 300, "inner": 270, "edge": -399},
+    "BC399": {"strategy": "B+C", "cap": 399, "inner": 270, "edge": -399, "baseline": "29-BC"},
+    "TREND": {"strategy": "trend", "cap": 370, "inner": 275, "middle": -100, "edge": -399, "confirm_ms": 12, "growing_confirm_ms": 6},
+    "MAP-U": {"strategy": "B+C + BOTH_U", "cap": 399, "inner": 270, "edge": -399, "course_evidence": 1, "profile_index": 1, "lower_u_cap": 370, "upper_u_cap": 340},
+    "ADAPTIVE": {"strategy": "sensor state + stable center", "high": 350, "low": 300, "inner": 265, "stable_ms": 55, "ramp_step": 12, "ramp_ms": 12, "middle": 0, "edge": -399, "confirm_ms": 12, "history_enabled": false},
+    "SAFE05": {"strategy": "05 with protected reversal", "source_05": "8f7618ec5cc85b5eb7de6b7bba9a8c96677b579d", "coordinate_x": 0, "main_straight": 325, "right_straight": 310, "fast": 295, "curve": 300, "straight": 290, "reverse_magnitude": 250, "separate_image": true}
+  }
+}

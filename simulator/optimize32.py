@@ -54,12 +54,12 @@ def batch(pool, todo, display):
     return results
 
 
-def scores(candidate, rows):
+def scores(candidate, rows, *, nominal_case="nominal"):
     finish_times = [r["lap_ms"] for r in rows if r["timed_success"]]
     wrong = sum(r["wrong_line"] for r in rows)
     hazards = sum(r["reversal_violations"] for r in rows)
     success = len(finish_times)
-    stressed_success = sum(r["timed_success"] for r in rows if r["case"] != "nominal")
+    stressed_success = sum(r["timed_success"] for r in rows if r["case"] != nominal_case)
     penalty = mean(r["lap_ms"] if r["timed_success"] else HORIZON for r in rows)
     return dict(candidate=candidate.label, family=candidate.family, runs=len(rows), safe=int(hazards == 0),
                 violations=hazards, timed_success=success, valid_lap=sum(r["valid_lap"] for r in rows),

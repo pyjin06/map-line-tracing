@@ -60,14 +60,15 @@ def main():
                                    for label,p in c1.items() for n in stage1],"coarse33"):
             trials[row["mode"],row["case"]]=row
             search.append(row)
-        rank1=sorted([scores(tuned(label,p),[trials[label,n] for n in stage1]) for label,p in c1.items()],key=rank)
+        rank1=sorted([scores(tuned(label,p),[trials[label,n] for n in stage1],nominal_case="nominal33")
+                      for label,p in c1.items()],key=rank)
         c2=refine33(c1,[r["candidate"] for r in rank1])
         for row,_,_ in batch(pool,[(tuned(label,p),n,config,None,"refine33")
                                   for label,p in c2.items() for n,config in training.items()
                                   if (label,n) not in trials],"refine33"):
             trials[row["mode"],row["case"]]=row
             search.append(row)
-        train_scores=sorted([scores(tuned(label,p),[trials[label,n] for n in training])
+        train_scores=sorted([scores(tuned(label,p),[trials[label,n] for n in training],nominal_case="nominal33")
                              for label,p in c2.items()],key=rank)
     frozen=selection(train_scores,c2)
     params=c2[frozen["candidate"]]

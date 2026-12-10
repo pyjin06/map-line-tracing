@@ -1,0 +1,11 @@
+{
+  "source_commit": "6c58f08edb9ea9df40eb42f58c76821b58fc4995",
+  "field_sha256": "f2b5925ed49064446a18bd7e516a18704a80981bff1c149fcfe6b2f8d645fef7",
+  "safe05_sha256": "7205295bdcd43cdd3c93f9e768a372a965388ddbbee1212cd48c0b1a8c65d665",
+  "pwm_comparisons": 210,
+  "compared_samples": 245910,
+  "direct_safety_comparisons": 12,
+  "finish_checks": 117,
+  "panel_checkpoints": 54,
+  "adaptive_component_checks": true
+}

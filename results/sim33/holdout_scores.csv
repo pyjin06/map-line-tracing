@@ -1,0 +1,11 @@
+candidate,family,runs,safe,violations,timed_success,valid_lap,wrong_line,stressed_success,fastest_time_ms,median_time_ms,penalty_mean_ms,median_progress,lower_pass,upper_pass,upper_or_lower_intervention
+factor-AC,adaptive,10,1,0,8,8,1,8,5881.5,7838.5,12580.35,100.0,9,8,0
+factor-ABC,adaptive,10,1,0,8,8,1,8,6056.0,7948.5,12658.1,100.0,9,8,0
+BC399,field,10,1,0,8,8,2,8,7140.0,9389.0,15193.7,99.72,9,9,0
+MAP-U,field,10,1,0,7,7,3,7,7184.0,9768.0,17722.4,99.78999999999999,9,9,976.0
+BC300,field,10,1,0,6,7,0,6,7252.0,8307.0,18007.8,99.565,8,8,0
+SAFE05,field,10,1,0,6,6,1,6,7640.0,10372.0,19130.4,99.97,9,8,0
+factor-AB,adaptive,10,1,0,6,6,4,6,5643.5,7927.5,17284.85,99.75,10,6,0
+ADAPTIVE,field,10,1,0,5,5,2,5,6604.0,8150.0,20004.9,93.61,8,6,0
+factor-A,adaptive,10,1,0,3,3,3,3,6952.0,7091.0,24572.1,61.16,6,3,0
+TREND,field,10,1,0,3,3,4,3,6674.0,6848.0,24540.2,43.985,5,3,0

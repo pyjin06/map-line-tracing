@@ -1,0 +1,35 @@
+{
+  "training_label": "speed-350-300",
+  "parameters": {
+    "high": 350,
+    "low": 300,
+    "inner": 265,
+    "stable_ms": 55,
+    "ramp_step": 12,
+    "ramp_ms": 12,
+    "penalty": 25,
+    "hold_ms": 50,
+    "middle": 0,
+    "edge": -399,
+    "policy": 1
+  },
+  "training_score": {
+    "candidate": "speed-350-300",
+    "family": "adaptive",
+    "runs": 6,
+    "safe": 1,
+    "violations": 0,
+    "timed_success": 6,
+    "valid_lap": 6,
+    "wrong_line": 0,
+    "stressed_success": 5,
+    "fastest_time_ms": 6664.0,
+    "median_time_ms": 7086.0,
+    "penalty_mean_ms": 7124.33,
+    "median_progress": 100.0,
+    "lower_pass": 6,
+    "upper_pass": 6,
+    "upper_or_lower_intervention": 0
+  },
+  "frozen_before_holdout": true
+}

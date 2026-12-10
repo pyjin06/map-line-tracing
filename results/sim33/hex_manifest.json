@@ -1,0 +1,34 @@
+{
+  "source_commit": "6c58f08edb9ea9df40eb42f58c76821b58fc4995",
+  "mcu": "STM32F103ZE",
+  "hex_format": "Intel HEX",
+  "images": {
+    "field": {
+      "local_path_from_core": "tests/out/firmware33/LED_test.hex",
+      "sha256": "676dfb54334a7efc5bda173fd1c3b37300a4e8979d0e7fe73a8e0dd3201a79ac",
+      "main_source": "Src/main.c",
+      "main_source_sha256": "f2b5925ed49064446a18bd7e516a18704a80981bff1c149fcfe6b2f8d645fef7",
+      "byte_size": 51493,
+      "first_flash_address": "0x8000000",
+      "last_flash_address": "0x800475f",
+      "reset_handler": "0x8001e25",
+      "data_bytes": 18272,
+      "compiler_warnings": 0,
+      "build_log": "build-field.log"
+    },
+    "safe05": {
+      "local_path_from_core": "tests/out/firmware33-safe05/LED_test.hex",
+      "sha256": "2a7889be8487e05713e8e2fa6ffbdbb2e5dd28a7ec804f7d9aab6b632f94c011",
+      "main_source": "variants/safe05/main.c",
+      "main_source_sha256": "7205295bdcd43cdd3c93f9e768a372a965388ddbbee1212cd48c0b1a8c65d665",
+      "byte_size": 52295,
+      "first_flash_address": "0x8000000",
+      "last_flash_address": "0x800487b",
+      "reset_handler": "0x8002081",
+      "data_bytes": 18556,
+      "compiler_warnings": 0,
+      "build_log": "build-safe05.log"
+    }
+  },
+  "race_timer_archive_sha256": "665f941ea727e827c2023733169ef7ea1c8642fc5acf117f0a4692298a65c0f6"
+}

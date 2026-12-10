@@ -1,0 +1,83 @@
+Core source commit: 6c58f08edb9ea9df40eb42f58c76821b58fc4995
+SAFE05 main.c SHA256: 7205295bdcd43cdd3c93f9e768a372a965388ddbbee1212cd48c0b1a8c65d665
+GNU toolchain
+arm-none-eabi-gcc.EXE (GNU Tools for STM32 14.3.rel1.20251027-0700) 14.3.1 20250623
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Compile main.c
+
+
+Compile stm32f1xx_hal_msp.c
+
+
+Compile stm32f1xx_it.c
+
+
+Compile syscalls.c
+
+
+Compile sysmem.c
+
+
+Compile system_stm32f1xx.c
+
+
+Compile startup_stm32f103zetx.s
+
+
+Compile stm32f1xx_hal.c
+
+
+Compile stm32f1xx_hal_cortex.c
+
+
+Compile stm32f1xx_hal_dma.c
+
+
+Compile stm32f1xx_hal_exti.c
+
+
+Compile stm32f1xx_hal_flash.c
+
+
+Compile stm32f1xx_hal_flash_ex.c
+
+
+Compile stm32f1xx_hal_gpio.c
+
+
+Compile stm32f1xx_hal_i2c.c
+
+
+Compile stm32f1xx_hal_pwr.c
+
+
+Compile stm32f1xx_hal_rcc.c
+
+
+Compile stm32f1xx_hal_rcc_ex.c
+
+
+Compile stm32f1xx_hal_tim.c
+
+
+Compile stm32f1xx_hal_tim_ex.c
+
+
+Compile stm32f1xx_hal_uart.c
+
+
+Link
+
+
+Intel HEX
+
+
+Section sizes
+   text	   data	    bss	    dec	    hex	filename
+  18540	     16	   3192	  21748	   54f4	out\LED_test.elf
+
+TA RaceTimer archive SHA256: 665f941ea727e827c2023733169ef7ea1c8642fc5acf117f0a4692298a65c0f6
+Build completed: 21 translation units, 0 warning(s).
