@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>31번 폐쇄 루프 주행 비교</title>
+<style>
+:root{font:15px system-ui,sans-serif;color:#172c40;background:#f5f8fa}
+body{max-width:1180px;margin:2rem auto;padding:0 1rem}a{color:#1d5f9f}
+h1,h2{margin-bottom:.5rem}section{margin-block:1.5rem}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin-block:1rem}
+button,select{font:inherit;padding:.4rem .65rem}input[type=range]{width:100%}
+.replay{display:grid;grid-template-columns:minmax(235px,430px) minmax(345px,1fr);gap:1rem}
+.card{background:white;border:1px solid #d2dee6;border-radius:.5rem;padding:1rem;min-width:0}
+#map{display:block;height:590px;width:100%;background:#14212a}
+canvas{width:100%;height:auto;display:block}#state{font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;margin:.7rem 0;font-variant-numeric:tabular-nums;width:100%}
+th,td{padding:.35rem .5rem;border-bottom:1px solid #d8e3eb;text-align:left}th{background:#eaf2f7}
+.scroll{overflow:auto}summary{cursor:pointer}.chart{max-width:100%;height:auto}
+.blue{color:#1c67c0}.orange{color:#b05400}
+@media(max-width:750px){.replay{grid-template-columns:1fr}#map{height:490px}}
+</style>
+<h1>31번 폐쇄 루프 주행 비교</h1>
+<p>주어진 테이프 마스크에서 IR을 읽고 실제 C 제어기의 적용 PWM으로 가상 차량을 움직인다.
+시간과 완주율은 이 모델의 결과다. 현장 기록을 예측하기 위한 보정은 이뤄지지 않았다.</p>
+<nav><a href="#replay">리플레이</a> · <a href="#comparison">전체 비교</a> ·
+<a href="summary.csv">개별 결과 CSV</a> · <a href="aggregate.csv">집계 CSV</a> ·
+<a href="segment_speeds.csv">구간 속도 CSV</a> · <a href="failures.csv">실패 분포</a> ·
+<a href="manifest.json">실험 설정</a></nav>
+
+<section id="replay">
+<h2>주행 리플레이</h2>
+<div class="tools">
+<label>모드 <select id="mode"></select></label>
+<label>조건 <select id="case"></select></label>
+<button id="play">재생</button>
+<button id="zoom" aria-pressed="false">상단 U턴 확대</button>
+<label>재생 배율 <select id="rate"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+</div>
+<div class="replay">
+<div class="card">
+<svg id="map" viewBox="@@SIZE@@" aria-label="트랙과 주행 궤적">
+  <image id="mask" href="@@MASK@@" x="0" y="0" width="640" height="1600"/>
+  <polyline id="fullpath" fill="none" stroke="#64859a" stroke-width="3" stroke-opacity=".72"/>
+  <polyline id="path" fill="none" stroke="#1de0dc" stroke-width="4"/>
+  <circle id="failure" r="11" stroke="#fff" stroke-width="2" fill="#e74843"/>
+  <g id="car"><rect x="-52" y="-18" width="73" height="36" fill="#69bfff"
+      fill-opacity=".54" stroke="white" stroke-width="2" rx="5"/>
+      <path d="M-5,-9 L26,0 L-5,9 Z" fill="#f6e95c"/></g>
+  <g id="sensors"></g>
+</svg>
+<p>흰색 픽셀은 실제 검은 테이프. 청록은 주행 궤적, 빨간 원은 첫 실패 위치다. 노란 화살표는 방향, 네 점은 IR 검출 상태다.</p>
+</div>
+<div class="card">
+<label for="time">입력 시간</label> <output id="clock"></output>
+<input id="time" type="range" min="0" step=".5" value="0">
+<p id="state"></p><p id="outcome"></p>
+<h3>요청 PWM과 적용 PWM</h3>
+<p><span class="blue">왼쪽</span> · <span class="orange">오른쪽</span> · 점선 요청, 실선 적용</p>
+<canvas id="pwm" width="820" height="255" aria-label="요청과 적용 PWM 시간 그래프"></canvas>
+<h3>구간별 차량 속도</h3>
+<div class="scroll"><table><thead><tr><th>구간</th><th>평균 m/s</th><th>최대 m/s</th></tr></thead><tbody id="speeds"></tbody></table></div>
+<p><a id="traceLink" href="summary.csv">이 주행의 PWM·IR·위치 CSV</a></p>
+</div>
+</div>
+</section>
+
+<section id="comparison"><h2>시나리오 전체 비교</h2>
+<img class="chart" src="comparison.svg" alt="모드별 진행률과 유효 완주율">
+<div class="scroll">@@AGGREGATE@@</div>
+<details><summary>개별 시나리오 결과</summary><div class="scroll">@@OUTCOMES@@</div></details>
+<details><summary>저장한 주행 트레이스</summary><p>@@TRACES@@</p></details>
+</section>
+<script id="data" type="application/json">@@PAYLOAD@@</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const {episodes, size} = JSON.parse($("data").textContent);
+const sensors = Array.from({length:4}, (_,i) => {
+  const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  c.setAttribute("r","5");c.setAttribute("stroke","#eee");c.setAttribute("stroke-width","1.6");
+  const t=document.createElementNS("http://www.w3.org/2000/svg","title");
+  t.textContent=["X2","X1","X3","X4"][i];c.append(t);$("sensors").append(c);return c;
+});
+$("mask").setAttribute("width",size[0]);$("mask").setAttribute("height",size[1]);
+let episode, ms=0, playing=false, zoom=false, lastTime=0;
+let pwmBackground, frameList=[], requestSerial=0;
+globalThis.sim31Frames=Object.create(null);
+const downloads=new Map();
+function framesFor(record) {
+  if(!downloads.has(record.key)){
+    downloads.set(record.key,new Promise((resolve,reject)=>{
+      const script=document.createElement("script");script.src=record.script;
+      script.onload=()=>resolve(globalThis.sim31Frames[record.key]);
+      script.onerror=()=>{downloads.delete(record.key);reject(new Error(record.script));};
+      document.head.append(script);
+    }));
+  }
+  return downloads.get(record.key);
+}
+function selectValues(button, values, preferred) {
+  button.replaceChildren(...values.map(v => {
+    const o=document.createElement("option");o.textContent=o.value=v;return o;
+  }));
+  if(values.includes(preferred))button.value=preferred;
+}
+const ctx=$("pwm").getContext("2d");
+function background() {
+  const {width:w,height:h}=$("pwm");
+  const max=frameList.at(-1)[0]||1, x=t=>46+(w-62)*t/max, y=p=>113-p/399*86;
+  ctx.fillStyle="#f8fafc";ctx.fillRect(0,0,w,h);
+  ctx.font="14px sans-serif";ctx.fillStyle="#294058";ctx.strokeStyle="#d4e2ed";
+  for(const p of [-399,0,399]) {
+    ctx.beginPath();ctx.moveTo(46,y(p));ctx.lineTo(w-16,y(p));ctx.stroke();
+    ctx.fillText(String(p),3,y(p)+4);
+  }
+  for(let i=0;i<=5;i++) {
+    const t=i*max/5, at=x(t);ctx.beginPath();ctx.moveTo(at,25);ctx.lineTo(at,214);ctx.stroke();
+    ctx.fillText((t/1000).toFixed(1)+" s",at-12,240);
+  }
+  for(const [column,color,dash] of [[7,"#1c67c0",[7,5]],[8,"#b05400",[7,5]],[9,"#1c67c0",[]],[10,"#b05400",[]]]) {
+    ctx.beginPath();ctx.strokeStyle=color;ctx.setLineDash(dash);
+    frameList.forEach((row,i) => {
+      if(!i)ctx.moveTo(x(row[0]),y(row[column]));
+      else {
+        ctx.lineTo(x(row[0]),y(frameList[i-1][column]));
+        ctx.lineTo(x(row[0]),y(row[column]));
+      }
+    });
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);pwmBackground=ctx.getImageData(0,0,w,h);
+}
+function draw() {
+  const limit=frameList.at(-1)[0]||1;
+  let lo=0, hi=frameList.length-1;
+  while(lo<hi) {
+    const mid=Math.ceil((lo+hi)/2);
+    if(frameList[mid][0]<=ms)lo=mid;else hi=mid-1;
+  }
+  const f=frameList[lo];
+  $("car").setAttribute("transform",`translate(${f[1]},${f[2]}) rotate(${f[3]})`);
+  $("path").setAttribute("points",frameList.slice(0,lo+1).map(r=>r[1]+","+r[2]).join(" "));
+  sensors.forEach((c,i)=>{
+    c.setAttribute("cx",f[17+i*2]);c.setAttribute("cy",f[18+i*2]);
+    c.setAttribute("fill",f[6]&(8>>i)?"#9bea53":"#ef5e6a");
+  });
+  $("clock").value=f[0].toFixed(1)+" ms";
+  $("time").value=ms;
+  $("state").textContent=`IR ${f[6].toString(2).padStart(4,"0")} · ${f[16]} · 경로 ${f[15]} px · 오차 ${f[14]} px · C 단계 ${f[11]} / U ${f[12]} · 속도 ${((f[4]+f[5])/2).toFixed(2)} m/s`;
+  ctx.putImageData(pwmBackground,0,0);ctx.beginPath();ctx.strokeStyle="#182c42";
+  const at=46+($("pwm").width-62)*ms/limit;
+  ctx.moveTo(at,23);ctx.lineTo(at,212);ctx.stroke();
+}
+async function activate() {
+  const record=episodes.find(e=>e.summary.mode===$("mode").value && e.summary.case===$("case").value);
+  const token=++requestSerial;
+  ms=0;playing=false;$("play").textContent="재생";$("play").disabled=$("time").disabled=true;
+  $("outcome").textContent="주행 데이터 읽는 중…";
+  try {
+    const frames=await framesFor(record);
+    if(token!==requestSerial)return;
+    if(!frames?.length)throw new Error(record.script);
+    episode=record;frameList=frames;
+  } catch(error) {
+    if(token===requestSerial)$("outcome").textContent="주행 데이터를 열 수 없음 · "+error.message;
+    return;
+  }
+  $("play").disabled=$("time").disabled=false;
+  const s=episode.summary;
+  $("time").max=frameList.at(-1)[0];
+  $("fullpath").setAttribute("points",frameList.map(r=>r[1]+","+r[2]).join(" "));
+  const stop=frameList.find(row=>s.finish_ms!==null && row[0]>=s.finish_ms)??frameList.at(-1);
+  $("failure").setAttribute("visibility",s.timed_success?"hidden":"visible");
+  $("failure").setAttribute("cx",s.departure_x_px??s.wrong_x_px??stop[1]);
+  $("failure").setAttribute("cy",s.departure_y_px??s.wrong_y_px??stop[2]);
+  $("outcome").textContent=`유효 완주 ${s.valid_lap?"예":"아니요"} · 호출 ${s.finish_class} · 종료 ${s.end_reason} · 보호 위반 ${s.reversal_violations}`;
+  $("traceLink").href=episode.csv;
+  $("speeds").replaceChildren(...episode.speed_rows.map(r=>{
+    const tr=document.createElement("tr");
+    for(const v of [r.segment,r.mean_m_s,r.max_m_s]){const td=document.createElement("td");td.textContent=v;tr.append(td);}
+    return tr;
+  }));
+  background();draw();
+}
+function cases() {
+  selectValues($("case"),episodes.filter(e=>e.summary.mode===$("mode").value).map(e=>e.summary.case),$("case").value);
+  activate();
+}
+selectValues($("mode"),[...new Set(episodes.map(e=>e.summary.mode))],"29-B");
+cases();
+$("mode").addEventListener("change",cases);
+$("case").addEventListener("change",activate);
+$("time").addEventListener("input",()=>{ms=Number($("time").value);draw();});
+$("zoom").addEventListener("click",()=>{
+  zoom=!zoom;$("zoom").setAttribute("aria-pressed",String(zoom));
+  $("map").setAttribute("viewBox",zoom?"70 280 380 310":`0 0 ${size[0]} ${size[1]}`);
+});
+$("play").addEventListener("click",()=>{
+  if(playing){playing=false;$("play").textContent="재생";return;}
+  if(ms>=frameList.at(-1)[0])ms=0;
+  playing=true;lastTime=performance.now();$("play").textContent="일시 정지";requestAnimationFrame(animate);
+});
+function animate(t) {
+  if(!playing)return;
+  ms=Math.min(frameList.at(-1)[0],ms+(t-lastTime)*Number($("rate").value));lastTime=t;draw();
+  if(ms>=frameList.at(-1)[0]){playing=false;$("play").textContent="재생";}
+  else requestAnimationFrame(animate);
+}
+</script>
+</html>

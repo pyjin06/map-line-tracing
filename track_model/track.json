@@ -1,0 +1,75 @@
+{
+  "source": "source.webp",
+  "source_size_px": [
+    1536,
+    2048
+  ],
+  "rectified_size_px": [
+    640,
+    1600
+  ],
+  "coordinate_system": {
+    "origin": "top-left",
+    "x": "right",
+    "y": "down",
+    "heading_zero": "right",
+    "heading_positive": "clockwise in image coordinates",
+    "start_finish_crossing_xy_px": [
+      124,
+      795
+    ],
+    "travel_direction": "down at start, counterclockwise around course",
+    "start_heading_deg": 90
+  },
+  "rectification": {
+    "source_inner_corners_xy_px": [
+      [
+        480.0,
+        14.545
+      ],
+      [
+        1076.364,
+        -13.091
+      ],
+      [
+        1287.273,
+        1780.364
+      ],
+      [
+        429.091,
+        1812.364
+      ]
+    ],
+    "nominal_height_width_ratio": 2.5,
+    "metric_calibrated": false,
+    "notes": "Manual inner paper border corners; top-right extrapolated outside frame. Nominal aspect approximately equalizes tape thickness across horizontal/vertical stretches; not a physical measurement."
+  },
+  "mask": {
+    "white": 255,
+    "black": 0,
+    "sensor_mask": "race line + finish stripe, paper outer frame excluded",
+    "race_line_mask": "closed path only; straight reconstructed at stripe crossing",
+    "finish_mask": "stripe only; intersection inferred",
+    "threshold_gray": 140,
+    "morphological_close_px": 5,
+    "nominal_tape_width_px": 32,
+    "typical_horizontal_tape_width_px": 30,
+    "paper_border_included": false
+  },
+  "centerline": {
+    "file": "centerline.csv",
+    "columns": [
+      "s_px",
+      "x_px",
+      "y_px"
+    ],
+    "sample_spacing_px": 2,
+    "closed_length_px": 4387.05209076552,
+    "closed": true
+  },
+  "physical_scale": {
+    "meters_per_pixel": null,
+    "suggested_formula": "measured physical line tape width in meters / 32",
+    "warning": "Measure actual floor course and tape; vary x/y scale and tape width independently; no real lap time validation."
+  }
+}
