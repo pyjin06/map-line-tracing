@@ -61,8 +61,8 @@ def wrap_block(body, line_number):
     return f'#line {line_number} "Src/main.c"\n{body}\n'
 
 
-def extract(commit, folder, mode, *, control_transform=None):
-    main = source(commit, "Src/main.c")
+def extract(commit, folder, mode, *, control_transform=None, main_override=None):
+    main = source(commit, "Src/main.c") if main_override is None else main_override
     includes, line = section(main, "Includes")
     includes = re.sub(r'^#include "race_timer\.h"[^\n]*', "", includes, flags=re.M)
     for header in re.findall(r'^#include "([^"]+)"', includes, flags=re.M):
@@ -91,6 +91,10 @@ def extract(commit, folder, mode, *, control_transform=None):
     selector = "#define TRIAL_HOST 1\n" if mode is None else f"#define HOST_MODE {mode}\n"
     if mode is None and '#include "course_trial.h"' in includes:
         selector += "#define COURSE_TRIAL_HOST 1\n"
+    if '#include "field33.h"' in includes:
+        selector += "#define FIELD33_HOST 1\n"
+    if '#include "safe05_33.h"' in includes:
+        selector += "#define SAFE33_HOST 1\n"
     code.extend(("static void host_step(void) { do {\n", wrap_block(loop, line), "while (0); }\n", selector))
     (folder / "firmware.inc").write_text("".join(code), encoding="utf-8")
 

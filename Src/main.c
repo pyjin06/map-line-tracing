@@ -48,6 +48,7 @@
 #include "finish_approach.h"
 #include "course_trial.h"
 #include "course_control.h"
+#include "field33.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -92,11 +93,18 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 /* USER CODE BEGIN PV */
 
 enum { FINISH_ARM_AFTER_MS = 150U };
-static CourseSettings selected_settings = {.mode = COURSE_BASE, .profile = 1, .finish = FINISH_22};
-static CourseSettings run_settings;
-static const TrialSettings baseline = TRIAL_DEFAULT;
-static TrialPanel panel;
+static Settings33 selected_settings, run_settings; /* BC300 / FINISH_22 */
+static Panel33 panel;
+static RunDiag33 diag33;
 static FastSteering steering;
+static Steering32 steering32_state;
+static CourseEvidence32 evidence32;
+static AdaptiveState33 adaptive_state;
+#ifdef OPTIMIZE33
+static Adaptive33 adaptive_profile = ADAPTIVE33_PROFILE;
+#else
+static const Adaptive33 adaptive_profile = ADAPTIVE33_PROFILE;
+#endif
 static FinishApproach stripe;
 static Course course;
 static unsigned course_action;
@@ -166,6 +174,10 @@ static void drive(int left, int right) {
     motor_pair(&htim1, TIM_CHANNEL_3, TIM_CHANNEL_4, right);
     motor_observe(&left_motor, left, left_now);
     motor_observe(&right_motor, right, right_now);
+    if (timer_was_running) {
+        int cap = run_settings.mode==F33_ADAPTIVE ? adaptive_profile.high : base33[run_settings.mode].cap;
+        diag_pwm33(&diag33, right_now, left, right, cap);
+    }
 }
 
 static void motor_stop(void) { drive(0, 0); }
@@ -183,16 +195,24 @@ static void update_panel(uint32_t now) {
     uint8_t buttons = 0;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_4) == GPIO_PIN_RESET) buttons |= TRIAL_KEY2;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_5) == GPIO_PIN_RESET) buttons |= TRIAL_KEY3;
-    course_panel_update(&panel, &selected_settings, now, buttons);
-    turn_on_led(course_panel_display(&panel, &selected_settings, now));
+    unsigned action=keys33(&panel, buttons, now);
+    if (action==D33_NEXT_MODE)
+        selected_settings.mode=(Mode33)((selected_settings.mode+1)%F33_COUNT);
+    if (action==D33_NEXT_FINISH)
+        selected_settings.finish=(CourseFinish)((selected_settings.finish+1)%COURSE_FINISH_COUNT);
+    turn_on_led(led33(&panel, &diag33, now, mode_color33(selected_settings.mode), selected_settings.finish));
 }
 
 static void start_run(uint32_t now) {
     timer_was_running = true;
     run_started_at = now;
     run_settings = selected_settings;
-    trial_lock(&panel);
+    lock33(&panel, now);
+    diag_start33(&diag33, now);
     steering = (FastSteering){0};
+    steering32_state=(Steering32){0};
+    evidence32=(CourseEvidence32){0};
+    adaptive_state=(AdaptiveState33){0};
     stripe = (FinishApproach){0};
     finish_armed = false;
     course_begin(&course, now);
@@ -244,8 +264,7 @@ int main(void)
   /* RaceTimer_Init starts/manages the timing subsystem per TA API. */
   if (RaceTimer_Init(&htim6,&hi2c1)!=HAL_OK) Error_Handler();
   last_control=HAL_GetTick();
-  panel.display_since=last_control;
-  trial_lock(&panel);
+  lock33(&panel, last_control);
   /* USER CODE END 2 */
 
   /* USER CODE BEGIN WHILE */
@@ -259,7 +278,7 @@ int main(void)
     if (!timer_running) {
         course_action = 0;
         motor_stop();
-        if (timer_was_running) panel.display_since = now;
+        if (timer_was_running) lock33(&panel, now);
         timer_was_running = false;
         finish_latched = false;
         update_panel(now);
@@ -281,13 +300,15 @@ int main(void)
         finish_armed = true;
 
     bool new_sample = raw != last_sprint_mask || now != last_control;
-    if (new_sample) course_update(&course, raw, now);
+    const Tuning32 *tuning=&base33[run_settings.mode];
+    if (new_sample) observe32(&course, &evidence32, tuning, raw, now);
     if (run_settings.finish != FINISH_22 && !new_sample) continue;
     bool at_stripe = run_settings.finish == FINISH_22 ? raw == 15U : finish_approach(&stripe, raw, now);
     if (run_settings.finish == FINISH_COURSE && !course_finish_allowed(&course)) at_stripe = false;
     if (finish_armed && at_stripe) {
         course_action = 0;
         finish_latched = true;
+        diag33.finish_called=true;
         RaceTimer_Finish();
         motor_stop();
         continue;
@@ -296,8 +317,15 @@ int main(void)
     if (new_sample) {
         last_sprint_mask = raw;
         last_control = now;
-        DriveCommand command = fast_steering(&steering, &baseline, raw, now);
-        command = course_steering(&course, &run_settings, command, raw, now, &course_action);
+        DriveCommand command = run_settings.mode==F33_ADAPTIVE
+            ? adaptive33(&adaptive_state, &adaptive_profile, raw, now)
+            : steer32(&steering32_state, &steering, tuning, raw, now);
+        course_action=0;
+        if (run_settings.mode==F33_MAP_U) {
+            const CourseSettings settings={.mode=BOTH_U,.profile=1};
+            command=course_steering(&course, &settings, command, raw, now, &course_action);
+        }
+        diag_sensor33(&diag33,now,raw,course.phase,course.fault,course_action);
         drive(command.left, command.right);
         turn_on_led(!raw ? LED_RED : command.side ? LED_YELLOW : LED_GREEN);
     }

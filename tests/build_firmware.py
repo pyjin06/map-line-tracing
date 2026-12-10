@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 from zipfile import ZipFile
 
 from run import CORE, OUTPUT, git
@@ -30,7 +31,10 @@ def main():
                         help="CubeIDE project with Drivers, linker script and Lib/librace_timer.a")
     parser.add_argument("--commit", help="build Core sources from a Git commit without switching branches")
     parser.add_argument("--label", default="firmware", help="folder name under tests/out")
+    parser.add_argument("--safe05", action="store_true", help="build the independent branch 33 SAFE05 image")
     args = parser.parse_args()
+    if args.safe05 and not args.commit:
+        parser.error("--safe05 requires --commit HEAD or another explicit revision")
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", args.label):
         parser.error("--label must be a folder name using letters, digits, _ or -")
     gcc, objcopy, size = [tool(f"arm-none-eabi-{name}", args.toolchain)
@@ -52,6 +56,13 @@ def main():
                     raise ValueError("Source path leaves build folder")
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(archive.read(member))
+    main_hash = None
+    if args.safe05:
+        sys.path.insert(0, str(CORE / "simulator"))
+        from safe05_source import SAFE05_MAIN
+        main = core / "Src/main.c"
+        main.write_bytes(git("show", f"{commit}:{SAFE05_MAIN}"))
+        main_hash = hashlib.sha256(main.read_bytes()).hexdigest()
     hal = project / "Drivers/STM32F1xx_HAL_Driver"
     cmsis = project / "Drivers/CMSIS"
     includes = (core / "Inc", hal / "Inc", hal / "Inc/Legacy", cmsis / "Include",
@@ -65,6 +76,8 @@ def main():
             raise FileNotFoundError(path)
 
     log = [f"Core source commit: {commit}" if commit else "Core source: working tree"]
+    if main_hash:
+        log.append(f"SAFE05 main.c SHA256: {main_hash}")
 
     def invoke(command):
         return subprocess.run([str(arg) for arg in command], cwd=out, capture_output=True,

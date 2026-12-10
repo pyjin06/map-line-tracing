@@ -44,7 +44,7 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
     next_score = 0
     end_reason = "time_limit"
     channels = (0, 0, 0, 0)
-    measure_course = candidate is not None and candidate.selection[0] in ("30", "32")
+    measure_course = candidate is not None and candidate.selection[0] in ("30", "32", "33", "33-tune")
     entered, false_entries = set(), set()
     fallback_ms = fallback_s = None
     intervention_samples = u_intervention_samples = 0

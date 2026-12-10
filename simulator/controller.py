@@ -33,6 +33,8 @@ class Sample(ct.Structure):
     _fields_ = [(name, ct.c_int) for name in (
         "req_left", "req_right", "left12", "left34", "right12", "right34",
         "finish", "phase", "u_stage", "action", "fault", "invalid_pwm",
+        "selected", "finish_rule", "run_mode", "run_rule", "led", "page", "last_phase",
+        "upper_seen", "upper_used", "diag_fault", "max_ratio", "prolonged_loss", "diag_finish",
     )]
 
 
@@ -79,6 +81,9 @@ class Controller:
         self.step_c = self.library.sim_step
         self.step_c.argtypes = (ct.c_uint32, ct.c_uint, ct.POINTER(Sample))
         self.step_c.restype = None
+        self.panel_c = self.library.sim_panel_step
+        self.panel_c.argtypes = (ct.c_uint32, ct.c_uint, ct.c_uint, ct.c_int, ct.POINTER(Sample))
+        self.panel_c.restype = None
         self.sample = Sample()
         self.pointer = ct.byref(self.sample)
         return self
@@ -89,11 +94,17 @@ class Controller:
             raise RuntimeError(f"Invalid H-bridge output at HAL tick {tick}")
         return self.sample
 
+    def panel_step(self, tick, ir, keys, running):
+        self.panel_c(tick, ir, keys, running, self.pointer)
+        if self.sample.invalid_pwm:
+            raise RuntimeError(f"Invalid H-bridge output at HAL tick {tick}")
+        return self.sample
+
     def __exit__(self, *_):
         # Firmware state is static. Close the DLL before the next trial so
         # its state and the mock registers both start at their boot values.
         handle = self.library._handle
-        del self.step_c, self.library
+        del self.step_c, self.panel_c, self.library
         if os.name == "nt":
             _ctypes.FreeLibrary(handle)
         else:
