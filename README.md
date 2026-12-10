@@ -1,6 +1,14 @@
-# 29 · 월요일 고속 Line Tracing
+# 30 · 트랙 특화 고속 Line Tracing
 
-22번 보라를 기준으로 A, B, B+C, B+D2, B+D4, B+D6를 한 펌웨어에서 선택한다. 기본값은 **B / 전진 상한 399 / 급회전 감속 끔 / 22번 결승 판정**이다. 기준 05·22·28번은 각각 기존 브랜치에 있다.
+29번 B를 기본 조향으로 쓰고, 반시계 트랙의 두 안쪽 우회전 U턴에만 구간 조향을 시험한다. 부팅하면 **BASE / 프로필 2 / 22번 결승**이다. 코스 추정은 센서 근거가 이어지면 전진하고, 신뢰할 수 없으면 29번 B 요청으로 돌아간다.
+
+- [트랙 구조, 전이도와 기존 브랜치 비교](docs/course-30.md)
+- [월요일 실차 가이드와 버튼](docs/course-30-field-guide.md)
+- [30번 결과와 재현 방법](results/course/README.md) · [상태 및 PWM 비교 리포트](results/course/report.html)
+
+## 보존한 29번 비교 자료
+
+29번 펌웨어에서 A, B, B+C, B+D2, B+D4, B+D6를 선택한다. 기본은 **B / 전진 상한 399 / 급회전 감속 끔 / 22번 결승 판정**이다. 29번은 원래 브랜치에서 사용할 수 있다.
 
 - [월요일 실차 시험과 버튼 조작](docs/monday-field-guide.md)
 - [기준 브랜치 분석, 검증 결과와 한계](docs/monday-results.md)
@@ -13,13 +21,13 @@
 
 ```powershell
 python tests/high_speed.py --combined
-python tests/integrated.py
+python tests/integrated.py --commit 186c98724643eaa2ba54e6e96419d62c69db219c
 ```
 
 현재 CubeIDE 프로젝트의 `Drivers`, 링커 스크립트, 조교가 제공한 `Lib/librace_timer.a`를 사용해 빌드한다. CubeIDE의 GNU Arm 도구가 PATH에 없으면 `--toolchain`에 해당 `bin` 디렉터리를 지정한다.
 
 ```powershell
-python tests/build_firmware.py --toolchain "<CubeIDE ARM tools bin>"
+python tests/build_firmware.py --commit 186c98724643eaa2ba54e6e96419d62c69db219c --toolchain "<CubeIDE ARM tools bin>"
 ```
 
 재생 결과와 로컬 HEX는 `tests/out/`에 생성된다. 릴리스 분석에는 모의 센서 입력과 실제로 기록된 모의 PWM을 사용한다. 월요일 실차에서 확인할 목표는 반복 완주와 8초 이내 기록이다.

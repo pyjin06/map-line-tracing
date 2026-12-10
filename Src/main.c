@@ -46,6 +46,8 @@
 #include "field_trial.h"
 #include "fast_drive.h"
 #include "finish_approach.h"
+#include "course_trial.h"
+#include "course_control.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -90,11 +92,14 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 /* USER CODE BEGIN PV */
 
 enum { FINISH_ARM_AFTER_MS = 150U };
-static TrialSettings selected_settings = TRIAL_DEFAULT;
-static TrialSettings run_settings = TRIAL_DEFAULT;
+static CourseSettings selected_settings = {.mode = COURSE_BASE, .profile = 1, .finish = FINISH_22};
+static CourseSettings run_settings;
+static const TrialSettings baseline = TRIAL_DEFAULT;
 static TrialPanel panel;
 static FastSteering steering;
 static FinishApproach stripe;
+static Course course;
+static unsigned course_action;
 static MotorSide left_motor, right_motor;
 static bool timer_was_running, finish_latched, finish_armed;
 static uint32_t run_started_at;
@@ -151,11 +156,9 @@ static void motor_pair(TIM_HandleTypeDef *timer, uint32_t forward, uint32_t reve
 
 static void drive(int left, int right) {
     uint32_t left_now = HAL_GetTick();
-    left = run_settings.mode == TRIAL_A ? legacy_safe_side(&left_motor, left, left_now) :
-                                        protected_pwm(&left_motor, left, left_now);
+    left = protected_pwm(&left_motor, left, left_now);
     uint32_t right_now = HAL_GetTick();
-    right = run_settings.mode == TRIAL_A ? legacy_safe_side(&right_motor, right, right_now) :
-                                         protected_pwm(&right_motor, right, right_now);
+    right = protected_pwm(&right_motor, right, right_now);
 
     motor_pair(&htim8, TIM_CHANNEL_2, TIM_CHANNEL_1, left);
     motor_pair(&htim8, TIM_CHANNEL_4, TIM_CHANNEL_3, left);
@@ -180,8 +183,8 @@ static void update_panel(uint32_t now) {
     uint8_t buttons = 0;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_4) == GPIO_PIN_RESET) buttons |= TRIAL_KEY2;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_5) == GPIO_PIN_RESET) buttons |= TRIAL_KEY3;
-    trial_update(&panel, &selected_settings, now, buttons);
-    turn_on_led(trial_display(&panel, &selected_settings, now));
+    course_panel_update(&panel, &selected_settings, now, buttons);
+    turn_on_led(course_panel_display(&panel, &selected_settings, now));
 }
 
 static void start_run(uint32_t now) {
@@ -192,8 +195,7 @@ static void start_run(uint32_t now) {
     steering = (FastSteering){0};
     stripe = (FinishApproach){0};
     finish_armed = false;
-    left_motor.legacy_applied = right_motor.legacy_applied = 0;
-    left_motor.legacy_ready = right_motor.legacy_ready = now;
+    course_begin(&course, now);
 }
 /* USER CODE END 0 */
 
@@ -255,6 +257,7 @@ int main(void)
     bool timer_running = RaceTimer_IsRunning();
     uint32_t now = HAL_GetTick();
     if (!timer_running) {
+        course_action = 0;
         motor_stop();
         if (timer_was_running) panel.display_since = now;
         timer_was_running = false;
@@ -278,9 +281,12 @@ int main(void)
         finish_armed = true;
 
     bool new_sample = raw != last_sprint_mask || now != last_control;
-    if (run_settings.finish_guard && !new_sample) continue;
-    bool at_stripe = run_settings.finish_guard ? finish_approach(&stripe, raw, now) : raw == 15U;
+    if (new_sample) course_update(&course, raw, now);
+    if (run_settings.finish != FINISH_22 && !new_sample) continue;
+    bool at_stripe = run_settings.finish == FINISH_22 ? raw == 15U : finish_approach(&stripe, raw, now);
+    if (run_settings.finish == FINISH_COURSE && !course_finish_allowed(&course)) at_stripe = false;
     if (finish_armed && at_stripe) {
+        course_action = 0;
         finish_latched = true;
         RaceTimer_Finish();
         motor_stop();
@@ -290,7 +296,8 @@ int main(void)
     if (new_sample) {
         last_sprint_mask = raw;
         last_control = now;
-        DriveCommand command = fast_steering(&steering, &run_settings, raw, now);
+        DriveCommand command = fast_steering(&steering, &baseline, raw, now);
+        command = course_steering(&course, &run_settings, command, raw, now, &course_action);
         drive(command.left, command.right);
         turn_on_led(!raw ? LED_RED : command.side ? LED_YELLOW : LED_GREEN);
     }

@@ -26,10 +26,16 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--settings") && i + 1 < argc) {
             unsigned mode, speed, trim, guard;
             char extra;
-            if (sscanf(argv[++i], "%u,%u,%u,%u%c", &mode, &speed, &trim, &guard, &extra) != 4 ||
+            if (sscanf(argv[++i], "%u,%u,%u,%u%c", &mode, &speed, &trim, &guard, &extra) != 4) return 2;
+#ifdef COURSE_TRIAL_HOST
+            if (mode >= COURSE_MODE_COUNT || speed >= 3 || trim || guard >= COURSE_FINISH_COUNT) return 2;
+            selected_settings = (CourseSettings){(CourseMode)mode, (uint8_t)speed, (CourseFinish)guard};
+#else
+            if (
                 mode >= TRIAL_MODE_COUNT || speed >= TRIAL_SPEED_COUNT || trim > 1 || guard > 1)
                 return 2;
             selected_settings = (TrialSettings){(TrialMode)mode, (uint8_t)speed, trim != 0, guard != 0};
+#endif
         } else return 2;
     }
     if (direct && scripted_panel) return 2;
@@ -40,7 +46,10 @@ int main(int argc, char **argv) {
     mock_running = !direct;
 #endif
     fputs("ms,ir,enc2,enc3,enc4,enc5,req_l,req_r,left12,left34,right12,right34,drive_calls,finish_calls", stdout);
-#ifdef TRIAL_HOST
+#ifdef COURSE_TRIAL_HOST
+    fputs(",mode,profile,finish_rule,run_mode,run_profile,run_finish_rule,led,phase,u_stage,confidence,fault,action",
+          stdout);
+#elif defined(TRIAL_HOST)
     fputs(",mode,speed_pwm,trim,guard,run_mode,run_speed_pwm,run_trim,run_guard,led", stdout);
 #endif
     putchar('\n');
@@ -87,7 +96,13 @@ int main(int argc, char **argv) {
                signed_pwm(&htim8, TIM_CHANNEL_4, TIM_CHANNEL_3),
                signed_pwm(&htim1, TIM_CHANNEL_1, TIM_CHANNEL_2),
                signed_pwm(&htim1, TIM_CHANNEL_3, TIM_CHANNEL_4), drive_calls, finish_calls);
-#ifdef TRIAL_HOST
+#ifdef COURSE_TRIAL_HOST
+        printf(",%d,%u,%d,%d,%u,%d,%u,%d,%d,%u,%d,%u",
+               selected_settings.mode, selected_settings.profile, selected_settings.finish,
+               run_settings.mode, run_settings.profile, run_settings.finish,
+               (unsigned)(GPIOE->ODR & 0x1CU), course.phase, course.u, course_confidence(&course),
+               course.fault, course_action);
+#elif defined(TRIAL_HOST)
         printf(",%d,%d,%d,%d,%d,%d,%d,%d,%u",
                selected_settings.mode, trial_forward_pwm(selected_settings.speed_index),
                selected_settings.corner_trim, selected_settings.finish_guard, run_settings.mode,

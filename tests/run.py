@@ -89,6 +89,8 @@ def extract(commit, folder, mode, *, control_transform=None):
     if not loop.rstrip().endswith("}"):
         raise ValueError("Firmware loop closing brace not found")
     selector = "#define TRIAL_HOST 1\n" if mode is None else f"#define HOST_MODE {mode}\n"
+    if mode is None and '#include "course_trial.h"' in includes:
+        selector += "#define COURSE_TRIAL_HOST 1\n"
     code.extend(("static void host_step(void) { do {\n", wrap_block(loop, line), "while (0); }\n", selector))
     (folder / "firmware.inc").write_text("".join(code), encoding="utf-8")
 
