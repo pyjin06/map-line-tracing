@@ -32,23 +32,29 @@ def uses_encoder(candidate):
     return candidate.selection[0] in ("34", "34-tune") and candidate.selection[1] == MODES34.index("ENC")
 
 
-def build34(output, commit=None, *, tuner=False):
+def build34(output, commit=None, *, tuner=False, telemetry=False):
+    return build_controller(output,commit,"34",ENC34_HEADERS,tuner=tuner,
+                            adapter_name="controller35_host.c" if telemetry else "controller34_host.c")
+
+
+def build_controller(output, commit, generation, headers, *, tuner, adapter_name):
     tool, env = compiler()
-    adapter = Path(__file__).with_name("controller34_host.c")
+    adapter = Path(__file__).with_name(adapter_name)
     libs = {}
-    for label in (("34", "34-tune") if tuner else ("34",)):
+    tuned=f"{generation}-tune"
+    for label in ((generation,tuned) if tuner else (generation,)):
         folder = (output / label).resolve()
         folder.mkdir(parents=True, exist_ok=True)
         extract(commit, folder, None)
-        for header in ENC34_HEADERS:
+        for header in headers:
             (folder/header).write_bytes(source_bytes(commit, f"Inc/{header}"))
         target = folder / ("controller.dll" if os.name == "nt" else "controller.so")
         if Path(tool).stem.lower() == "cl":
-            define = ["/DOPTIMIZE34"] if label == "34-tune" else []
+            define = [f"/DOPTIMIZE{generation}"] if label==tuned else []
             command = [tool, "/nologo", "/LD", "/O2", "/std:c11", "/utf-8", *define,
                        f"/I{folder}", f"/I{TESTS}", str(adapter), f"/Fe:{target}"]
         else:
-            define = ["-DOPTIMIZE34"] if label == "34-tune" else []
+            define = [f"-DOPTIMIZE{generation}"] if label==tuned else []
             command = [tool, "-shared", "-fPIC", "-O2", "-std=gnu11", *define,
                        f"-I{folder}", f"-I{TESTS}", str(adapter), "-o", str(target)]
         subprocess.run(command, cwd=folder, env=env, check=True)

@@ -37,7 +37,7 @@ def cases(config):
     return {name: replace(config, **values) for name, values in variants.items()}
 
 
-def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=None, encoder=None):
+def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=None, encoder=None, optics_mask=None):
     config.validate()
     car = Vehicle(config, track.start)
     truth, audit = Evaluation(track), ReversalAudit()
@@ -47,11 +47,14 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
     next_score = 0
     end_reason = "time_limit"
     channels = (0, 0, 0, 0)
-    measure_course = candidate is not None and candidate.selection[0] in ("30", "32", "33", "33-tune", "34", "34-tune")
+    measure_course = candidate is not None and candidate.selection[0] in (
+        "30", "32", "33", "33-tune", "34", "34-tune", "35", "35-tune")
     entered, false_entries = set(), set()
     fallback_ms = fallback_s = None
     intervention_samples = u_intervention_samples = 0
     old_phase = -2
+    sensor=track.sensor if optics_mask is None else optics_mask
+    trace_context=getattr(encoder,"trace_context",None)
     settings = {} if candidate is None else dict(selection=candidate.selection, tuning=candidate.tuning)
     controller_class = encoder.controller_class if encoder else Controller
     with controller_class(libraries, mode, **settings) as controller:
@@ -60,7 +63,7 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
         for substep in range(config.max_ms * config.substeps):
             ms = substep / config.substeps
             tick = substep // config.substeps
-            raw, point, probes = car.infrared(track.sensor, tick)
+            raw, point, probes = car.infrared(sensor, tick)
             if tick != last_tick or raw != last_raw:
                 control = encoder.step(controller, tick, raw) if encoder else controller.step(tick, raw)
                 channels = control.left12, control.left34, control.right12, control.right34
@@ -118,6 +121,7 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
                     "race_contact": int(truth.on_race), "finish_call": control.finish,
                     "lap_crossed": int(truth.lap_at is not None),
                     **(encoder.trace(control) if encoder else {}),
+                    **(trace_context(car,truth,point,probes,sensor) if trace_context else {}),
                     **{f"s{i + 1}_{axis}_px": round(v, 3) for i, probe in enumerate(probes)
                        for axis, v in zip(("x", "y"), probe)},
                 })

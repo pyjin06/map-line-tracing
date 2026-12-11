@@ -17,7 +17,7 @@ static inline void lock33(Panel33 *p, uint32_t now) {
     *p = (Panel33){.raw=UINT8_MAX,.locked=true,.epoch=now};
 }
 
-static inline unsigned keys33(Panel33 *p, unsigned raw, uint32_t now) {
+static inline unsigned keys_pages33(Panel33 *p, unsigned raw, uint32_t now, unsigned pages) {
     if (raw != p->raw) {
         p->raw=(uint8_t)raw;
         p->changed=now;
@@ -43,11 +43,15 @@ static inline unsigned keys33(Panel33 *p, unsigned raw, uint32_t now) {
                     p->gesture==1 ? (held ? D34_CALIBRATE : D33_NEXT_MODE) : 0U;
     p->gesture=0;
     if (action && action!=D34_CALIBRATE) {
-        if (action==D33_NEXT_PAGE) p->page=(p->page+1U)%4U;
+        if (action==D33_NEXT_PAGE) p->page=(p->page+1U)%pages;
         else p->page=0;
         p->epoch=now;
     }
     return action;
+}
+
+static inline unsigned keys33(Panel33 *p, unsigned raw, uint32_t now) {
+    return keys_pages33(p,raw,now,4U);
 }
 
 typedef struct {

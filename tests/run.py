@@ -91,10 +91,12 @@ def extract(commit, folder, mode, *, control_transform=None, main_override=None)
     selector = "#define TRIAL_HOST 1\n" if mode is None else f"#define HOST_MODE {mode}\n"
     if mode is None and '#include "course_trial.h"' in includes:
         selector += "#define COURSE_TRIAL_HOST 1\n"
-    if '#include "field33.h"' in includes or '#include "field34.h"' in includes:
+    if any(f'#include "field{n}.h"' in includes for n in (33,34,35)):
         selector += "#define FIELD33_HOST 1\n"
     if '#include "field34.h"' in includes:
         selector += "#define FIELD34_HOST 1\n"
+    if '#include "field35.h"' in includes:
+        selector += "#define FIELD35_HOST 1\n"
     if '#include "safe05_33.h"' in includes:
         selector += "#define SAFE33_HOST 1\n"
     code.extend(("static void host_step(void) { do {\n", wrap_block(loop, line), "while (0); }\n", selector))

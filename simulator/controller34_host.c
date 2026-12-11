@@ -24,11 +24,17 @@ SIM_EXPORT void sim_encoder_step(uint32_t ms, unsigned ir, unsigned keys, int ru
     out->bench_rejected=encoder_service34.rejected;
     out->bench0=encoder_service34.delta[0]; out->bench1=encoder_service34.delta[1];
     out->bench2=encoder_service34.delta[2]; out->bench3=encoder_service34.delta[3];
+    if (run_settings.mode==F34_ENC) {
+        out->base.phase=estimator34.phase;
+        out->base.u_stage=estimator34.stage;
+        out->base.action=(int)encoder_action34;
+        out->base.fault=estimator34.lost;
+    }
+#ifdef FIELD35_HOST
+    if (!encoder_mode35(run_settings.mode)) return;
+#else
     if (run_settings.mode!=F34_ENC) return;
-    out->base.phase=estimator34.phase;
-    out->base.u_stage=estimator34.stage;
-    out->base.action=(int)encoder_action34;
-    out->base.fault=estimator34.lost;
+#endif
     out->healthy=trusted34(&wheel34);
     out->reason=wheel34.reason;
     out->last_fault=wheel34.last_fault;

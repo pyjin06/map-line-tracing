@@ -48,7 +48,7 @@
 #include "finish_approach.h"
 #include "course_trial.h"
 #include "course_control.h"
-#include "field34.h"
+#include "field35.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -116,6 +116,15 @@ static Calibration34 calibration34;
 static volatile Bench34 encoder_service34;
 static unsigned encoder_action34;
 static int applied_left34, applied_right34;
+static Local35 local35;
+static RunDiag35 race_diag35;
+static unsigned race_action35;
+static DriveCommand before_encoder35;
+#ifdef OPTIMIZE35
+static Hybrid35 hybrid_profile35=HYBRID35_PROFILE;
+#else
+static const Hybrid35 hybrid_profile35=HYBRID35_PROFILE;
+#endif
 static FinishApproach stripe;
 static Course course;
 static unsigned course_action;
@@ -174,6 +183,7 @@ static void motor_pair(TIM_HandleTypeDef *timer, uint32_t forward, uint32_t reve
 }
 
 static Mode33 base_mode34(void) {
+    if (hybrid_mode35(run_settings.mode)) return F34_ABC;
     return run_settings.mode==F34_ENC ? (Mode33)encoder_profile34.base : run_settings.mode;
 }
 
@@ -198,6 +208,11 @@ static void drive(int left, int right) {
     left = protected_pwm(&left_motor, left, left_now);
     uint32_t right_now = HAL_GetTick();
     right = protected_pwm(&right_motor, right, right_now);
+    unsigned diagnostic=race_action35;
+    if ((diagnostic&R35_ENCODER) &&
+        protected_pwm(&left_motor,before_encoder35.left,left_now)==left &&
+        protected_pwm(&right_motor,before_encoder35.right,right_now)==right)
+        diagnostic&=~(R35_ENCODER|R35_BRAKE);
 
     motor_pair(&htim8, TIM_CHANNEL_2, TIM_CHANNEL_1, left);
     motor_pair(&htim8, TIM_CHANNEL_4, TIM_CHANNEL_3, left);
@@ -208,8 +223,10 @@ static void drive(int left, int right) {
     if (timer_was_running) {
         Mode33 mode=base_mode34();
         const Adaptive33 *adaptive=adaptive_mode34(mode);
-        int cap=adaptive ? adaptive->high : base33[mode].cap;
+        int cap=hybrid_mode35(run_settings.mode)?hybrid_profile35.pace.high:
+                adaptive ? adaptive->high : base33[mode].cap;
         diag_pwm33(&diag33, right_now, left, right, cap);
+        diag_drive35(&race_diag35,right_now,diagnostic);
     }
     applied_left34=left;
     applied_right34=right;
@@ -230,8 +247,8 @@ static void update_panel(uint32_t now) {
     uint8_t buttons = 0;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_4) == GPIO_PIN_RESET) buttons |= TRIAL_KEY2;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_5) == GPIO_PIN_RESET) buttons |= TRIAL_KEY3;
-    unsigned action=keys33(&panel, buttons, now);
-    unsigned page_before=(panel.page+3U)%4U;
+    unsigned action=keys_pages33(&panel, buttons, now, 5U);
+    unsigned page_before=(panel.page+4U)%5U;
     if (encoder_service34.active) {
         uint16_t counts[4];
         counters34(counts);
@@ -239,19 +256,19 @@ static void update_panel(uint32_t now) {
         if (action==D34_CALIBRATE) bench_finish34(&encoder_service34,&calibration34,now);
         if (action==D33_NEXT_PAGE) { panel.page=(uint8_t)page_before; bench_reset34(&encoder_service34,counts,now); }
         if (action==D33_NEXT_FINISH) encoder_service34.active=false;
-    } else if (action==D34_CALIBRATE && selected_settings.mode==F34_ENC) {
+    } else if (action==D34_CALIBRATE && encoder_mode35(selected_settings.mode)) {
         uint16_t counts[4];
         counters34(counts);
         bench_reset34(&encoder_service34,counts,now);
     } else if (action==D33_NEXT_MODE) {
-        selected_settings.mode=(Mode33)((selected_settings.mode+1)%F33_COUNT);
+        selected_settings.mode=next_mode35(selected_settings.mode);
         encoder_service34.feedback=false;
     } else if (action==D33_NEXT_FINISH) {
         selected_settings.finish=(CourseFinish)((selected_settings.finish+1)%COURSE_FINISH_COUNT);
     }
     Bench34 display=encoder_service34;
-    turn_on_led(panel_led34(&panel,&diag33,&display,calibrated34(&calibration34),now,
-                            selected_settings.mode,selected_settings.finish));
+    turn_on_led(race_led35(&panel,&diag33,&race_diag35,&display,calibrated34(&calibration34),now,
+                           selected_settings.mode,selected_settings.finish));
 }
 
 static void start_run(uint32_t now) {
@@ -270,7 +287,10 @@ static void start_run(uint32_t now) {
     encoder_service34.active=false;
     encoder_service34.feedback=false;
     encoder_action34=0;
-    if (run_settings.mode==F34_ENC) {
+    local35=(Local35){0};
+    race_diag35=(RunDiag35){.sampled_at=now};
+    race_action35=0;
+    if (encoder_mode35(run_settings.mode)) {
         uint16_t counts[4];
         counters34(counts);
         encoder_reset34(&wheel34,counts,now);
@@ -338,6 +358,7 @@ int main(void)
     if (!timer_running) {
         course_action = 0;
         encoder_action34 = 0;
+        race_action35 = 0;
         motor_stop();
         if (timer_was_running) lock33(&panel, now);
         timer_was_running = false;
@@ -370,6 +391,7 @@ int main(void)
     if (run_settings.finish == FINISH_COURSE && !course_finish_allowed(&course)) at_stripe = false;
     if (finish_armed && at_stripe) {
         course_action = 0;
+        race_action35 = 0;
         finish_latched = true;
         diag33.finish_called=true;
         RaceTimer_Finish();
@@ -380,23 +402,40 @@ int main(void)
     if (new_sample) {
         last_sprint_mask = raw;
         last_control = now;
-        DriveCommand command = adaptive
-            ? adaptive33(&adaptive_state, adaptive, raw, now)
-            : steer32(&steering32_state, &steering, tuning, raw, now);
+        race_action35=0;
+        DriveCommand command;
+        if (hybrid_mode35(run_settings.mode))
+            command=hybrid35(&local35,&adaptive_state,&hybrid_profile35,raw,now,&race_action35);
+        else
+            command=adaptive ? adaptive33(&adaptive_state,adaptive,raw,now)
+                             : steer32(&steering32_state,&steering,tuning,raw,now);
         course_action=0;
         if (run_settings.mode==F33_MAP_U) {
             const CourseSettings settings={.mode=BOTH_U,.profile=1};
             command=course_steering(&course, &settings, command, raw, now, &course_action);
         }
-        if (run_settings.mode==F34_ENC) {
+        if (encoder_mode35(run_settings.mode)) {
             uint16_t counts[4];
             counters34(counts);
             encoder_read34(&wheel34,&calibration34,counts,now,applied_left34,applied_right34);
+        }
+        if (run_settings.mode==F34_ENC) {
             course_read34(&estimator34,&encoder_profile34,&wheel34,calibrated34(&calibration34),raw,now);
+            before_encoder35=command;
             command=course_drive34(&estimator34,&wheel34,&encoder_profile34,command,raw,now,&encoder_action34);
+            if (differs35(command,before_encoder35)) race_action35|=R35_BRAKE|R35_ENCODER;
+            if (encoder_action34&&(estimator34.phase==UPPER_ENTRY||estimator34.phase==UPPER_U)) race_action35|=R35_UPPER;
             unsigned fault=estimator34.lost==E34_KNOWN ? 0U : estimator34.lost==E34_IR_GAP ? 2U : 3U;
             diag_sensor33(&diag33,now,raw,estimator34.phase,fault,encoder_action34);
         } else {
+            if (run_settings.mode==F35_U_ENC) {
+                before_encoder35=command;
+                command=local_encoder35(&local35,&hybrid_profile35,&wheel34,calibrated34(&calibration34),
+                                        command,raw,now,&race_action35);
+            }
+            bool upper=(race_action35&(R35_LOCAL|R35_ENCODER)) && !course.fault &&
+                       (course.phase==UPPER_ENTRY || course.phase==UPPER_U);
+            if (upper) race_action35|=R35_UPPER;
             diag_sensor33(&diag33,now,raw,course.phase,course.fault,course_action);
         }
         drive(command.left, command.right);

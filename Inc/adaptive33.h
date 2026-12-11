@@ -19,7 +19,7 @@ typedef struct {
     bool initialized;
 } AdaptiveState33;
 
-static inline DriveCommand adaptive33(AdaptiveState33 *s, const Adaptive33 *p, uint8_t raw, uint32_t now) {
+static inline int adaptive_cap33(AdaptiveState33 *s, const Adaptive33 *p, uint8_t raw, uint32_t now) {
     Reading32 reading=reading32(raw);
     bool centered=raw==6U;
     bool hard=reading.kind==PAIR32 || reading.kind==EDGE32;
@@ -74,6 +74,11 @@ static inline DriveCommand adaptive33(AdaptiveState33 *s, const Adaptive33 *p, u
         cap=p->high;
     }
     s->previous=raw;
+    return cap;
+}
+
+static inline DriveCommand adaptive33(AdaptiveState33 *s, const Adaptive33 *p, uint8_t raw, uint32_t now) {
+    int cap=adaptive_cap33(s,p,raw,now);
     Tuning32 steering={.strategy=2,.cap=cap,.inner=p->inner,.middle=p->middle,.edge=p->edge,.confirm_ms=12};
     return steer32(&s->guide,&s->history,&steering,raw,now);
 }
