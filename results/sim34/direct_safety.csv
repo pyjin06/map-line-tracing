@@ -1,0 +1,17 @@
+mode,case,samples,reversals,minimum_off_ms,violations
+BC300,direct_pwm,53,4,10,0
+BC300,direct_safety,1600,344,10,0
+BC399,direct_pwm,53,4,10,0
+BC399,direct_safety,1600,344,10,0
+TREND,direct_pwm,53,4,10,0
+TREND,direct_safety,1600,344,10,0
+MAP-U,direct_pwm,53,4,10,0
+MAP-U,direct_safety,1600,344,10,0
+ADAPTIVE,direct_pwm,53,4,10,0
+ADAPTIVE,direct_safety,1600,344,10,0
+AC,direct_pwm,53,4,10,0
+AC,direct_safety,1600,344,10,0
+ABC,direct_pwm,53,4,10,0
+ABC,direct_safety,1600,344,10,0
+ENC,direct_pwm,53,4,10,0
+ENC,direct_safety,1600,344,10,0

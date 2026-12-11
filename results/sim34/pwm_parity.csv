@@ -1,0 +1,341 @@
+mode,reference,case,samples,different,reversals,minimum_off_ms,violations
+BC300,BC300,straight,320,0,0,,0
+BC300,BC300,deviation,252,0,0,,0
+BC300,BC300,corner,292,0,4,10,0
+BC300,BC300,sharp,315,0,4,10,0
+BC300,BC300,s_bend,317,0,8,10,0
+BC300,BC300,adjacent,330,0,8,10,0
+BC300,BC300,lost,413,0,8,10,0
+BC300,BC300,course_landmarks,1351,0,8,10,0
+BC300,BC300,relay_deadline,5257,0,4,10,0
+BC300,BC300,encoder_samples,315,0,4,10,0
+BC300,BC300,sweep_inner_left,2725,0,0,,0
+BC300,BC300,sweep_inner_right,2725,0,0,,0
+BC300,BC300,sweep_outer_left,2725,0,160,10,0
+BC300,BC300,sweep_outer_right,2725,0,160,10,0
+BC300,BC300,rapid_inner,353,0,0,,0
+BC300,BC300,center_then_opposite,348,0,16,10,0
+BC300,BC300,s_series,412,0,24,10,0
+BC300,BC300,false_finish,266,0,2,10,0
+BC300,BC300,wide_false_finish,303,0,2,10,0
+BC300,BC300,straight_lookalike,255,0,0,,0
+BC300,BC300,finish,250,0,0,,0
+BC300,BC300,course_normal,1174,0,40,10,0
+BC300,BC300,course_faster,795,0,36,10,0
+BC300,BC300,course_slower,1938,0,40,10,0
+BC300,BC300,course_quick_exit,1147,0,40,10,0
+BC300,BC300,course_long_gap,1270,0,40,10,0
+BC300,BC300,course_incidental_black,1199,0,30,10,0
+BC300,BC300,course_upper_lookalike,1289,0,32,10,0
+BC300,BC300,course_missed_lower,969,0,32,10,0
+BC300,BC300,course_missed_upper_entry,1134,0,36,10,0
+BC300,BC300,course_wrong_first_turn,424,0,8,10,0
+BC300,BC300,course_stalled_phase,4825,0,0,,0
+BC300,BC300,course_unrecognized_finish,224,0,0,,0
+BC300,BC300,course_encoder_bad,1174,0,40,10,0
+BC399,BC399,straight,320,0,0,,0
+BC399,BC399,deviation,252,0,0,,0
+BC399,BC399,corner,292,0,4,10,0
+BC399,BC399,sharp,315,0,4,10,0
+BC399,BC399,s_bend,317,0,8,10,0
+BC399,BC399,adjacent,330,0,8,10,0
+BC399,BC399,lost,413,0,8,10,0
+BC399,BC399,course_landmarks,1351,0,8,10,0
+BC399,BC399,relay_deadline,5257,0,4,10,0
+BC399,BC399,encoder_samples,315,0,4,10,0
+BC399,BC399,sweep_inner_left,2725,0,0,,0
+BC399,BC399,sweep_inner_right,2725,0,0,,0
+BC399,BC399,sweep_outer_left,2725,0,160,10,0
+BC399,BC399,sweep_outer_right,2725,0,160,10,0
+BC399,BC399,rapid_inner,353,0,0,,0
+BC399,BC399,center_then_opposite,348,0,16,10,0
+BC399,BC399,s_series,412,0,24,10,0
+BC399,BC399,false_finish,266,0,2,10,0
+BC399,BC399,wide_false_finish,303,0,2,10,0
+BC399,BC399,straight_lookalike,255,0,0,,0
+BC399,BC399,finish,250,0,0,,0
+BC399,BC399,course_normal,1174,0,40,10,0
+BC399,BC399,course_faster,795,0,36,10,0
+BC399,BC399,course_slower,1938,0,40,10,0
+BC399,BC399,course_quick_exit,1147,0,40,10,0
+BC399,BC399,course_long_gap,1270,0,40,10,0
+BC399,BC399,course_incidental_black,1199,0,30,10,0
+BC399,BC399,course_upper_lookalike,1289,0,32,10,0
+BC399,BC399,course_missed_lower,969,0,32,10,0
+BC399,BC399,course_missed_upper_entry,1134,0,36,10,0
+BC399,BC399,course_wrong_first_turn,424,0,8,10,0
+BC399,BC399,course_stalled_phase,4825,0,0,,0
+BC399,BC399,course_unrecognized_finish,224,0,0,,0
+BC399,BC399,course_encoder_bad,1174,0,40,10,0
+TREND,TREND,straight,320,0,0,,0
+TREND,TREND,deviation,252,0,0,,0
+TREND,TREND,corner,292,0,4,10,0
+TREND,TREND,sharp,315,0,4,10,0
+TREND,TREND,s_bend,317,0,8,10,0
+TREND,TREND,adjacent,330,0,8,10,0
+TREND,TREND,lost,413,0,4,10,0
+TREND,TREND,course_landmarks,1351,0,8,10,0
+TREND,TREND,relay_deadline,5257,0,0,,0
+TREND,TREND,encoder_samples,315,0,4,10,0
+TREND,TREND,sweep_inner_left,2725,0,0,,0
+TREND,TREND,sweep_inner_right,2725,0,0,,0
+TREND,TREND,sweep_outer_left,2725,0,152,10,0
+TREND,TREND,sweep_outer_right,2725,0,152,10,0
+TREND,TREND,rapid_inner,353,0,0,,0
+TREND,TREND,center_then_opposite,348,0,16,10,0
+TREND,TREND,s_series,412,0,24,10,0
+TREND,TREND,false_finish,266,0,2,12,0
+TREND,TREND,wide_false_finish,303,0,2,12,0
+TREND,TREND,straight_lookalike,255,0,0,,0
+TREND,TREND,finish,250,0,0,,0
+TREND,TREND,course_normal,1174,0,36,10,0
+TREND,TREND,course_faster,795,0,32,10,0
+TREND,TREND,course_slower,1938,0,40,10,0
+TREND,TREND,course_quick_exit,1147,0,36,10,0
+TREND,TREND,course_long_gap,1270,0,40,10,0
+TREND,TREND,course_incidental_black,1199,0,26,10,0
+TREND,TREND,course_upper_lookalike,1289,0,28,10,0
+TREND,TREND,course_missed_lower,969,0,32,10,0
+TREND,TREND,course_missed_upper_entry,1134,0,32,10,0
+TREND,TREND,course_wrong_first_turn,424,0,8,10,0
+TREND,TREND,course_stalled_phase,4825,0,0,,0
+TREND,TREND,course_unrecognized_finish,224,0,0,,0
+TREND,TREND,course_encoder_bad,1174,0,36,10,0
+MAP-U,MAP-U,straight,320,0,0,,0
+MAP-U,MAP-U,deviation,252,0,0,,0
+MAP-U,MAP-U,corner,292,0,4,10,0
+MAP-U,MAP-U,sharp,315,0,4,10,0
+MAP-U,MAP-U,s_bend,317,0,8,10,0
+MAP-U,MAP-U,adjacent,330,0,8,10,0
+MAP-U,MAP-U,lost,413,0,8,10,0
+MAP-U,MAP-U,course_landmarks,1351,0,8,10,0
+MAP-U,MAP-U,relay_deadline,5257,0,4,10,0
+MAP-U,MAP-U,encoder_samples,315,0,4,10,0
+MAP-U,MAP-U,sweep_inner_left,2725,0,0,,0
+MAP-U,MAP-U,sweep_inner_right,2725,0,0,,0
+MAP-U,MAP-U,sweep_outer_left,2725,0,160,10,0
+MAP-U,MAP-U,sweep_outer_right,2725,0,160,10,0
+MAP-U,MAP-U,rapid_inner,353,0,0,,0
+MAP-U,MAP-U,center_then_opposite,348,0,16,10,0
+MAP-U,MAP-U,s_series,412,0,24,10,0
+MAP-U,MAP-U,false_finish,266,0,2,10,0
+MAP-U,MAP-U,wide_false_finish,303,0,2,10,0
+MAP-U,MAP-U,straight_lookalike,255,0,0,,0
+MAP-U,MAP-U,finish,250,0,0,,0
+MAP-U,MAP-U,course_normal,1174,0,40,10,0
+MAP-U,MAP-U,course_faster,795,0,36,10,0
+MAP-U,MAP-U,course_slower,1938,0,40,10,0
+MAP-U,MAP-U,course_quick_exit,1147,0,40,10,0
+MAP-U,MAP-U,course_long_gap,1270,0,40,10,0
+MAP-U,MAP-U,course_incidental_black,1199,0,30,10,0
+MAP-U,MAP-U,course_upper_lookalike,1289,0,32,10,0
+MAP-U,MAP-U,course_missed_lower,969,0,32,10,0
+MAP-U,MAP-U,course_missed_upper_entry,1134,0,36,10,0
+MAP-U,MAP-U,course_wrong_first_turn,424,0,8,10,0
+MAP-U,MAP-U,course_stalled_phase,4825,0,0,,0
+MAP-U,MAP-U,course_unrecognized_finish,224,0,0,,0
+MAP-U,MAP-U,course_encoder_bad,1174,0,40,10,0
+ADAPTIVE,ADAPTIVE,straight,320,0,0,,0
+ADAPTIVE,ADAPTIVE,deviation,252,0,0,,0
+ADAPTIVE,ADAPTIVE,corner,292,0,0,,0
+ADAPTIVE,ADAPTIVE,sharp,315,0,4,12,0
+ADAPTIVE,ADAPTIVE,s_bend,317,0,8,10,0
+ADAPTIVE,ADAPTIVE,adjacent,330,0,0,,0
+ADAPTIVE,ADAPTIVE,lost,413,0,4,10,0
+ADAPTIVE,ADAPTIVE,course_landmarks,1351,0,0,,0
+ADAPTIVE,ADAPTIVE,relay_deadline,5257,0,0,,0
+ADAPTIVE,ADAPTIVE,encoder_samples,315,0,4,12,0
+ADAPTIVE,ADAPTIVE,sweep_inner_left,2725,0,0,,0
+ADAPTIVE,ADAPTIVE,sweep_inner_right,2725,0,0,,0
+ADAPTIVE,ADAPTIVE,sweep_outer_left,2725,0,152,10,0
+ADAPTIVE,ADAPTIVE,sweep_outer_right,2725,0,152,10,0
+ADAPTIVE,ADAPTIVE,rapid_inner,353,0,0,,0
+ADAPTIVE,ADAPTIVE,center_then_opposite,348,0,8,10,0
+ADAPTIVE,ADAPTIVE,s_series,412,0,24,10,0
+ADAPTIVE,ADAPTIVE,false_finish,266,0,0,,0
+ADAPTIVE,ADAPTIVE,wide_false_finish,303,0,0,,0
+ADAPTIVE,ADAPTIVE,straight_lookalike,255,0,0,,0
+ADAPTIVE,ADAPTIVE,finish,250,0,0,,0
+ADAPTIVE,ADAPTIVE,course_normal,1174,0,16,10,0
+ADAPTIVE,ADAPTIVE,course_faster,795,0,16,10,0
+ADAPTIVE,ADAPTIVE,course_slower,1938,0,16,10,0
+ADAPTIVE,ADAPTIVE,course_quick_exit,1147,0,16,10,0
+ADAPTIVE,ADAPTIVE,course_long_gap,1270,0,20,10,0
+ADAPTIVE,ADAPTIVE,course_incidental_black,1199,0,10,10,0
+ADAPTIVE,ADAPTIVE,course_upper_lookalike,1289,0,12,10,0
+ADAPTIVE,ADAPTIVE,course_missed_lower,969,0,16,10,0
+ADAPTIVE,ADAPTIVE,course_missed_upper_entry,1134,0,16,10,0
+ADAPTIVE,ADAPTIVE,course_wrong_first_turn,424,0,0,,0
+ADAPTIVE,ADAPTIVE,course_stalled_phase,4825,0,0,,0
+ADAPTIVE,ADAPTIVE,course_unrecognized_finish,224,0,0,,0
+ADAPTIVE,ADAPTIVE,course_encoder_bad,1174,0,16,10,0
+AC,factor-AC,straight,320,0,0,,0
+AC,factor-AC,deviation,252,0,0,,0
+AC,factor-AC,corner,292,0,0,,0
+AC,factor-AC,sharp,315,0,4,12,0
+AC,factor-AC,s_bend,317,0,8,10,0
+AC,factor-AC,adjacent,330,0,0,,0
+AC,factor-AC,lost,413,0,4,10,0
+AC,factor-AC,course_landmarks,1351,0,0,,0
+AC,factor-AC,relay_deadline,5257,0,0,,0
+AC,factor-AC,encoder_samples,315,0,4,12,0
+AC,factor-AC,sweep_inner_left,2725,0,0,,0
+AC,factor-AC,sweep_inner_right,2725,0,0,,0
+AC,factor-AC,sweep_outer_left,2725,0,152,10,0
+AC,factor-AC,sweep_outer_right,2725,0,152,10,0
+AC,factor-AC,rapid_inner,353,0,0,,0
+AC,factor-AC,center_then_opposite,348,0,8,10,0
+AC,factor-AC,s_series,412,0,24,10,0
+AC,factor-AC,false_finish,266,0,0,,0
+AC,factor-AC,wide_false_finish,303,0,0,,0
+AC,factor-AC,straight_lookalike,255,0,0,,0
+AC,factor-AC,finish,250,0,0,,0
+AC,factor-AC,course_normal,1174,0,16,10,0
+AC,factor-AC,course_faster,795,0,16,10,0
+AC,factor-AC,course_slower,1938,0,16,10,0
+AC,factor-AC,course_quick_exit,1147,0,16,10,0
+AC,factor-AC,course_long_gap,1270,0,20,10,0
+AC,factor-AC,course_incidental_black,1199,0,10,10,0
+AC,factor-AC,course_upper_lookalike,1289,0,12,10,0
+AC,factor-AC,course_missed_lower,969,0,16,10,0
+AC,factor-AC,course_missed_upper_entry,1134,0,16,10,0
+AC,factor-AC,course_wrong_first_turn,424,0,0,,0
+AC,factor-AC,course_stalled_phase,4825,0,0,,0
+AC,factor-AC,course_unrecognized_finish,224,0,0,,0
+AC,factor-AC,course_encoder_bad,1174,0,16,10,0
+ABC,factor-ABC,straight,320,0,0,,0
+ABC,factor-ABC,deviation,252,0,0,,0
+ABC,factor-ABC,corner,292,0,0,,0
+ABC,factor-ABC,sharp,315,0,4,12,0
+ABC,factor-ABC,s_bend,317,0,8,10,0
+ABC,factor-ABC,adjacent,330,0,0,,0
+ABC,factor-ABC,lost,413,0,4,10,0
+ABC,factor-ABC,course_landmarks,1351,0,0,,0
+ABC,factor-ABC,relay_deadline,5257,0,0,,0
+ABC,factor-ABC,encoder_samples,315,0,4,12,0
+ABC,factor-ABC,sweep_inner_left,2725,0,0,,0
+ABC,factor-ABC,sweep_inner_right,2725,0,0,,0
+ABC,factor-ABC,sweep_outer_left,2725,0,152,10,0
+ABC,factor-ABC,sweep_outer_right,2725,0,152,10,0
+ABC,factor-ABC,rapid_inner,353,0,0,,0
+ABC,factor-ABC,center_then_opposite,348,0,8,10,0
+ABC,factor-ABC,s_series,412,0,24,10,0
+ABC,factor-ABC,false_finish,266,0,0,,0
+ABC,factor-ABC,wide_false_finish,303,0,0,,0
+ABC,factor-ABC,straight_lookalike,255,0,0,,0
+ABC,factor-ABC,finish,250,0,0,,0
+ABC,factor-ABC,course_normal,1174,0,16,10,0
+ABC,factor-ABC,course_faster,795,0,16,10,0
+ABC,factor-ABC,course_slower,1938,0,16,10,0
+ABC,factor-ABC,course_quick_exit,1147,0,16,10,0
+ABC,factor-ABC,course_long_gap,1270,0,20,10,0
+ABC,factor-ABC,course_incidental_black,1199,0,10,10,0
+ABC,factor-ABC,course_upper_lookalike,1289,0,12,10,0
+ABC,factor-ABC,course_missed_lower,969,0,16,10,0
+ABC,factor-ABC,course_missed_upper_entry,1134,0,16,10,0
+ABC,factor-ABC,course_wrong_first_turn,424,0,0,,0
+ABC,factor-ABC,course_stalled_phase,4825,0,0,,0
+ABC,factor-ABC,course_unrecognized_finish,224,0,0,,0
+ABC,factor-ABC,course_encoder_bad,1174,0,16,10,0
+ENC,factor-ABC,straight,320,0,0,,0
+ENC,factor-ABC,deviation,252,0,0,,0
+ENC,factor-ABC,corner,292,0,0,,0
+ENC,factor-ABC,sharp,315,0,4,12,0
+ENC,factor-ABC,s_bend,317,0,8,10,0
+ENC,factor-ABC,adjacent,330,0,0,,0
+ENC,factor-ABC,lost,413,0,4,10,0
+ENC,factor-ABC,course_landmarks,1351,0,0,,0
+ENC,factor-ABC,relay_deadline,5257,0,0,,0
+ENC,factor-ABC,encoder_samples,315,0,4,12,0
+ENC,factor-ABC,sweep_inner_left,2725,0,0,,0
+ENC,factor-ABC,sweep_inner_right,2725,0,0,,0
+ENC,factor-ABC,sweep_outer_left,2725,0,152,10,0
+ENC,factor-ABC,sweep_outer_right,2725,0,152,10,0
+ENC,factor-ABC,rapid_inner,353,0,0,,0
+ENC,factor-ABC,center_then_opposite,348,0,8,10,0
+ENC,factor-ABC,s_series,412,0,24,10,0
+ENC,factor-ABC,false_finish,266,0,0,,0
+ENC,factor-ABC,wide_false_finish,303,0,0,,0
+ENC,factor-ABC,straight_lookalike,255,0,0,,0
+ENC,factor-ABC,finish,250,0,0,,0
+ENC,factor-ABC,course_normal,1174,0,16,10,0
+ENC,factor-ABC,course_faster,795,0,16,10,0
+ENC,factor-ABC,course_slower,1938,0,16,10,0
+ENC,factor-ABC,course_quick_exit,1147,0,16,10,0
+ENC,factor-ABC,course_long_gap,1270,0,20,10,0
+ENC,factor-ABC,course_incidental_black,1199,0,10,10,0
+ENC,factor-ABC,course_upper_lookalike,1289,0,12,10,0
+ENC,factor-ABC,course_missed_lower,969,0,16,10,0
+ENC,factor-ABC,course_missed_upper_entry,1134,0,16,10,0
+ENC,factor-ABC,course_wrong_first_turn,424,0,0,,0
+ENC,factor-ABC,course_stalled_phase,4825,0,0,,0
+ENC,factor-ABC,course_unrecognized_finish,224,0,0,,0
+ENC,factor-ABC,course_encoder_bad,1174,0,16,10,0
+ENC observer only,factor-ABC,straight,320,0,0,,0
+ENC observer only,factor-ABC,deviation,252,0,0,,0
+ENC observer only,factor-ABC,corner,292,0,0,,0
+ENC observer only,factor-ABC,sharp,315,0,4,12,0
+ENC observer only,factor-ABC,s_bend,317,0,8,10,0
+ENC observer only,factor-ABC,adjacent,330,0,0,,0
+ENC observer only,factor-ABC,lost,413,0,4,10,0
+ENC observer only,factor-ABC,course_landmarks,1351,0,0,,0
+ENC observer only,factor-ABC,relay_deadline,5257,0,0,,0
+ENC observer only,factor-ABC,encoder_samples,315,0,4,12,0
+ENC observer only,factor-ABC,sweep_inner_left,2725,0,0,,0
+ENC observer only,factor-ABC,sweep_inner_right,2725,0,0,,0
+ENC observer only,factor-ABC,sweep_outer_left,2725,0,152,10,0
+ENC observer only,factor-ABC,sweep_outer_right,2725,0,152,10,0
+ENC observer only,factor-ABC,rapid_inner,353,0,0,,0
+ENC observer only,factor-ABC,center_then_opposite,348,0,8,10,0
+ENC observer only,factor-ABC,s_series,412,0,24,10,0
+ENC observer only,factor-ABC,false_finish,266,0,0,,0
+ENC observer only,factor-ABC,wide_false_finish,303,0,0,,0
+ENC observer only,factor-ABC,straight_lookalike,255,0,0,,0
+ENC observer only,factor-ABC,finish,250,0,0,,0
+ENC observer only,factor-ABC,course_normal,1174,0,16,10,0
+ENC observer only,factor-ABC,course_faster,795,0,16,10,0
+ENC observer only,factor-ABC,course_slower,1938,0,16,10,0
+ENC observer only,factor-ABC,course_quick_exit,1147,0,16,10,0
+ENC observer only,factor-ABC,course_long_gap,1270,0,20,10,0
+ENC observer only,factor-ABC,course_incidental_black,1199,0,10,10,0
+ENC observer only,factor-ABC,course_upper_lookalike,1289,0,12,10,0
+ENC observer only,factor-ABC,course_missed_lower,969,0,16,10,0
+ENC observer only,factor-ABC,course_missed_upper_entry,1134,0,16,10,0
+ENC observer only,factor-ABC,course_wrong_first_turn,424,0,0,,0
+ENC observer only,factor-ABC,course_stalled_phase,4825,0,0,,0
+ENC observer only,factor-ABC,course_unrecognized_finish,224,0,0,,0
+ENC observer only,factor-ABC,course_encoder_bad,1174,0,16,10,0
+BC399 observer only,BC399,straight,320,0,0,,0
+BC399 observer only,BC399,deviation,252,0,0,,0
+BC399 observer only,BC399,corner,292,0,4,10,0
+BC399 observer only,BC399,sharp,315,0,4,10,0
+BC399 observer only,BC399,s_bend,317,0,8,10,0
+BC399 observer only,BC399,adjacent,330,0,8,10,0
+BC399 observer only,BC399,lost,413,0,8,10,0
+BC399 observer only,BC399,course_landmarks,1351,0,8,10,0
+BC399 observer only,BC399,relay_deadline,5257,0,4,10,0
+BC399 observer only,BC399,encoder_samples,315,0,4,10,0
+BC399 observer only,BC399,sweep_inner_left,2725,0,0,,0
+BC399 observer only,BC399,sweep_inner_right,2725,0,0,,0
+BC399 observer only,BC399,sweep_outer_left,2725,0,160,10,0
+BC399 observer only,BC399,sweep_outer_right,2725,0,160,10,0
+BC399 observer only,BC399,rapid_inner,353,0,0,,0
+BC399 observer only,BC399,center_then_opposite,348,0,16,10,0
+BC399 observer only,BC399,s_series,412,0,24,10,0
+BC399 observer only,BC399,false_finish,266,0,2,10,0
+BC399 observer only,BC399,wide_false_finish,303,0,2,10,0
+BC399 observer only,BC399,straight_lookalike,255,0,0,,0
+BC399 observer only,BC399,finish,250,0,0,,0
+BC399 observer only,BC399,course_normal,1174,0,40,10,0
+BC399 observer only,BC399,course_faster,795,0,36,10,0
+BC399 observer only,BC399,course_slower,1938,0,40,10,0
+BC399 observer only,BC399,course_quick_exit,1147,0,40,10,0
+BC399 observer only,BC399,course_long_gap,1270,0,40,10,0
+BC399 observer only,BC399,course_incidental_black,1199,0,30,10,0
+BC399 observer only,BC399,course_upper_lookalike,1289,0,32,10,0
+BC399 observer only,BC399,course_missed_lower,969,0,32,10,0
+BC399 observer only,BC399,course_missed_upper_entry,1134,0,36,10,0
+BC399 observer only,BC399,course_wrong_first_turn,424,0,8,10,0
+BC399 observer only,BC399,course_stalled_phase,4825,0,0,,0
+BC399 observer only,BC399,course_unrecognized_finish,224,0,0,,0
+BC399 observer only,BC399,course_encoder_bad,1174,0,40,10,0

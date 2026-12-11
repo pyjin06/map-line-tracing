@@ -3,9 +3,8 @@
 from controller import Controller
 from controller34 import Controller34, simulate_meter, uses_encoder
 from encoder_model34 import WheelModel34
+from experiment import COURSE_WINDOWS
 from track import zone
-
-WINDOWS = {1: (600, 1440), 2: (1380, 1940), 5: (2340, 2760), 6: (2700, 3100), 7: (3040, 3800)}
 
 
 class EncoderTrial34:
@@ -16,11 +15,12 @@ class EncoderTrial34:
         self.offset = self.healthy = self.eligible = self.inside_band = self.estimate_samples = 0
         self.fault_ticks = self.untrusted_assist = 0
         self.known_fault_ms = self.first_injected_ms = None
-        self.sum_raw_error = self.sum_est_error = 0.
+        self.sum_raw_error = self.sum_est_error = self.sum_matched_raw_error = 0.
         self.last_error = self.last_raw_error = None
         self.last = self.last_key = None
         self.events = []
         self.counted_assists = [0, 0, 0]
+        self.lower_brake_steps = self.upper_brake_steps = 0
 
     def prepare(self, controller):
         if self.wheel and self.wheel.cfg.calibrate:
@@ -42,6 +42,9 @@ class EncoderTrial34:
         self.untrusted_assist += bool(control.action and (not control.healthy or control.lost))
         for i, flag in enumerate((1, 2, 4)):
             self.counted_assists[i] += bool(control.action & flag)
+        if control.action & 1:
+            self.lower_brake_steps += control.phase == 1
+            self.upper_brake_steps += control.phase == 5
         return control
 
     def advance(self, car, tick):
@@ -62,6 +65,7 @@ class EncoderTrial34:
             self.sum_raw_error += abs(self.last_raw_error)
             if not s.lost:
                 self.estimate_samples += 1
+                self.sum_matched_raw_error += abs(self.last_raw_error)
                 self.last_error = s.estimate_mm - true_mm
                 self.sum_est_error += abs(self.last_error)
                 self.inside_band += abs(self.last_error) <= s.uncertainty_mm
@@ -70,10 +74,10 @@ class EncoderTrial34:
             return
         previous = self.last_key
         self.last_key = key
-        phase_change = previous is not None and previous[0] != s.phase and s.phase in WINDOWS
+        phase_change = previous is not None and previous[0] != s.phase and s.phase in COURSE_WINDOWS
         verdict = ""
         if phase_change:
-            lo, hi = WINDOWS[s.phase]
+            lo, hi = COURSE_WINDOWS[s.phase]
             verdict = "inside" if lo <= truth.progress <= hi else "outside"
         self.events.append(dict(mode=self.label, case=self.case, ms=ms, ir=raw, phase=s.phase, stage=s.u_stage,
                                 reason=s.reason, last_fault=s.last_fault, lost=s.lost, recoveries=s.recoveries,
@@ -100,10 +104,13 @@ class EncoderTrial34:
                     enc_first_injected_ms=self.first_injected_ms, enc_first_detected_ms=self.known_fault_ms,
                     enc_untrusted_assist_ticks=self.untrusted_assist if s else None,
                     enc_brake_steps=self.counted_assists[0] if s else None,
+                    enc_lower_brake_steps=self.lower_brake_steps if s else None,
+                    enc_upper_brake_steps=self.upper_brake_steps if s else None,
                     enc_exit_steps=self.counted_assists[1] if s else None,
                     enc_recover_steps=self.counted_assists[2] if s else None,
                     enc_raw_error_samples=self.eligible if s else None, enc_est_error_samples=estimated if s else None,
                     enc_raw_mae_mm=round(self.sum_raw_error/self.eligible, 2) if self.eligible else None,
+                    enc_raw_matched_mae_mm=round(self.sum_matched_raw_error/estimated, 2) if estimated else None,
                     enc_est_mae_mm=round(self.sum_est_error/estimated, 2) if estimated else None,
                     enc_est_within_band=round(self.inside_band/estimated, 4) if estimated else None,
                     enc_last_raw_error_mm=round(self.last_raw_error, 2) if self.last_raw_error is not None else None,

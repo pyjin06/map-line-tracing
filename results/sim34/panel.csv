@@ -1,0 +1,13 @@
+check,mode,led,calibrated
+short KEY2 selects BC399,1,20,0
+short KEY2 selects TREND,2,12,0
+short KEY2 selects MAP-U,3,16,0
+short KEY2 selects ADAPTIVE,4,24,0
+short KEY2 selects AC,5,28,0
+short KEY2 selects ABC,6,4,0
+short KEY2 selects ENC,7,16,0
+long KEY2 opens idle bench,7,28,0
+zero-distance calibration rejected,7,4,0
+run cancels bench and locks settings,7,16,0
+normalized 1m capture accepted,7,8,1
+incorrect wheel sign prevents calibration,7,4,0

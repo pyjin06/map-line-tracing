@@ -1,0 +1,1812 @@
+{
+  "base_commit": "bf7346ef65538b499980b0e4562d0c0b97b1d5c1",
+  "firmware_commit": "d9a5d3c507ee1ce89b2b47ac7f6624d0c2de5382",
+  "track_sha256": {
+    "track.json": "066d323903136c25456f33ad9bd9e41a1690b51f04e71fc207019d832230af2a",
+    "sensor_mask.png": "5f67dd9393c531334b9d8e38d1f3c7ae13566ad6f51666582b843d3e6c671d79",
+    "race_line_mask.png": "c1b05185eaf4e69df69a7fc37340144b4dfaa60f4a4bdd97230d54eae9b1e6e3",
+    "finish_mask.png": "09d6d9e7293d54f3b2993e771824c531ebbae20f86e3277edd9ac1a6b95a7994",
+    "centerline.csv": "d2320a187bd41c277458312971679d34f3cff86bf50f2ab0b227e4d822295917"
+  },
+  "train": {
+    "train_center": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1,
+        "top_speed_m_s": 1.02,
+        "wheel_track_m": 0.105,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.2,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 15,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 360,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3402,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": true
+      }
+    },
+    "train_slow": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1,
+        "top_speed_m_s": 0.79,
+        "wheel_track_m": 0.105,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.72,
+        "skid_loss": 0.2,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 13.8,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 256,
+        "wheel_diameter_mm": 64,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3400,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": true
+      }
+    },
+    "train_eager": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1,
+        "top_speed_m_s": 1.14,
+        "wheel_track_m": 0.115,
+        "motor_rise_ms": 37,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.2,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 15,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": -2.6,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 560,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.19,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3400,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": true
+      }
+    },
+    "train_scale": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 0.89,
+        "top_speed_m_s": 0.95,
+        "wheel_track_m": 0.105,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 29,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.2,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 15,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.74,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 360,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.03,
+          1.01,
+          0.97,
+          0.96
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.04,
+          0.015,
+          -0.015,
+          -0.025
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3400,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": true
+      }
+    },
+    "train_one_stops": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1,
+        "top_speed_m_s": 0.95,
+        "wheel_track_m": 0.105,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.2,
+        "motor_bias": 0.035,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 16.3,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 360,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3423,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "stall_front",
+        "fault_from_ms": 1650,
+        "fault_to_ms": 1900,
+        "calibrate": true
+      }
+    },
+    "train_dropped": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1.11,
+        "top_speed_m_s": 0.95,
+        "wheel_track_m": 0.105,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.64,
+        "skid_loss": 0.28,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 15,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 360,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.016,
+        "missed_probability": 0.045,
+        "seed": 3437,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": true
+      }
+    }
+  },
+  "holdout": {
+    "fresh_01": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1,
+        "top_speed_m_s": 1.06,
+        "wheel_track_m": 0.098,
+        "motor_rise_ms": 46,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.2,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 15,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 2.2,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 410,
+        "wheel_diameter_mm": 63,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3451,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": true
+      }
+    },
+    "fresh_02": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 0.91,
+        "top_speed_m_s": 1.18,
+        "wheel_track_m": 0.105,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.26,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 16.1,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 280,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.25,
+        "meter_error": [
+          0.06,
+          0.035,
+          0.02,
+          0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3400,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": true
+      }
+    },
+    "fresh_03": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1.08,
+        "top_speed_m_s": 0.76,
+        "wheel_track_m": 0.105,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 67,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.2,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 54,
+        "sensor_pitch_mm": 15,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 520,
+        "wheel_diameter_mm": 66,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.021,
+        "missed_probability": 0.009,
+        "seed": 3400,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": true
+      }
+    },
+    "fresh_04": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1,
+        "top_speed_m_s": 0.95,
+        "wheel_track_m": 0.12,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.61,
+        "skid_loss": 0.2,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 15,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0.004,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 3444,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 360,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          0.935,
+          1.06,
+          1.025,
+          0.99
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.06,
+        "seed": 3473,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": true
+      }
+    },
+    "fresh_05": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1,
+        "top_speed_m_s": 0.95,
+        "wheel_track_m": 0.106,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.2,
+        "motor_bias": -0.068,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 12.8,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": -4.1,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 360,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3455,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "stall_all",
+        "fault_from_ms": 460,
+        "fault_to_ms": 1520,
+        "calibrate": true
+      }
+    },
+    "fresh_06": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1,
+        "top_speed_m_s": 0.89,
+        "wheel_track_m": 0.105,
+        "motor_rise_ms": 33,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 32,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.2,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 15,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 3.9,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 360,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3456,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "reverse_right",
+        "fault_from_ms": 520,
+        "fault_to_ms": 10500,
+        "calibrate": true
+      }
+    },
+    "fresh_07": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1,
+        "top_speed_m_s": 0.95,
+        "wheel_track_m": 0.105,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 51,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.2,
+        "motor_bias": 0.021,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 15,
+        "sensor_radius_mm": 2.75,
+        "sensor_coverage": 0.67,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 360,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3457,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "burst",
+        "fault_from_ms": 3820,
+        "fault_to_ms": 4260,
+        "calibrate": true
+      }
+    },
+    "fresh_08": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1.13,
+        "top_speed_m_s": 1.07,
+        "wheel_track_m": 0.112,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.2,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 15,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 2,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 360,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3458,
+        "starts": [
+          65535,
+          0,
+          65526,
+          8
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": false
+      }
+    },
+    "fresh_09": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 0.95,
+        "top_speed_m_s": 0.95,
+        "wheel_track_m": 0.116,
+        "motor_rise_ms": 65,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.83,
+        "skid_loss": 0.2,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 15,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": -2.4,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 166,
+        "wheel_diameter_mm": 58,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          -0.065,
+          -0.058,
+          -0.05,
+          -0.067
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3400,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": true
+      }
+    },
+    "fresh_10": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1,
+        "top_speed_m_s": 1.03,
+        "wheel_track_m": 0.092,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.17,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 18.1,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 360,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.18,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3460,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "stall_front",
+        "fault_from_ms": 2980,
+        "fault_to_ms": 3190,
+        "calibrate": true
+      }
+    },
+    "fresh_11": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1.045,
+        "top_speed_m_s": 0.98,
+        "wheel_track_m": 0.105,
+        "motor_rise_ms": 47,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.78,
+        "skid_loss": 0.2,
+        "motor_bias": 0,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 15.45,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 360,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.12,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3461,
+        "starts": [
+          65523,
+          12,
+          65531,
+          5
+        ],
+        "fault": "reverse_all",
+        "fault_from_ms": 2100,
+        "fault_to_ms": 7500,
+        "calibrate": true
+      }
+    },
+    "fresh_12": {
+      "vehicle": {
+        "tape_width_mm": 24,
+        "size_factor": 1,
+        "top_speed_m_s": 1.12,
+        "wheel_track_m": 0.105,
+        "motor_rise_ms": 55,
+        "motor_fall_ms": 40,
+        "coast_ms": 72,
+        "yaw_tau_ms": 25,
+        "turn_efficiency": 0.9,
+        "skid_loss": 0.2,
+        "motor_bias": 0.016,
+        "pwm_deadband": 65,
+        "sensor_fore_mm": 48,
+        "sensor_pitch_mm": 14.55,
+        "sensor_radius_mm": 2.2,
+        "sensor_coverage": 0.6,
+        "flip_probability": 0,
+        "start_offset_mm": 0,
+        "start_heading_error_deg": 0,
+        "seed": 31,
+        "substeps": 1,
+        "max_ms": 32000,
+        "map_m_per_px": 0.00075
+      },
+      "encoder": {
+        "counts_per_revolution": 700,
+        "wheel_diameter_mm": 61,
+        "diameter_factors": [
+          1.0,
+          1.01,
+          0.99,
+          1.02
+        ],
+        "wheel_slip": 0.205,
+        "meter_error": [
+          0.01,
+          -0.01,
+          0.015,
+          -0.015
+        ],
+        "noise_probability": 0.006,
+        "missed_probability": 0.009,
+        "seed": 3462,
+        "starts": [
+          6,
+          65529,
+          8,
+          65530
+        ],
+        "fault": "none",
+        "fault_from_ms": 0,
+        "fault_to_ms": 0,
+        "calibrate": true
+      }
+    }
+  },
+  "coarse_cases": [
+    "train_center",
+    "train_slow",
+    "train_eager"
+  ],
+  "training_candidates": {
+    "BC300-features-0": {
+      "base": 0,
+      "features": 0,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "BC300-features-1": {
+      "base": 0,
+      "features": 1,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "BC300-features-2": {
+      "base": 0,
+      "features": 2,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "BC300-features-4": {
+      "base": 0,
+      "features": 4,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "BC300-features-3": {
+      "base": 0,
+      "features": 3,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "BC300-features-7": {
+      "base": 0,
+      "features": 7,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "BC399-features-0": {
+      "base": 1,
+      "features": 0,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "BC399-features-1": {
+      "base": 1,
+      "features": 1,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "BC399-features-2": {
+      "base": 1,
+      "features": 2,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "BC399-features-4": {
+      "base": 1,
+      "features": 4,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "BC399-features-3": {
+      "base": 1,
+      "features": 3,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "BC399-features-7": {
+      "base": 1,
+      "features": 7,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "AC-features-0": {
+      "base": 5,
+      "features": 0,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "AC-features-1": {
+      "base": 5,
+      "features": 1,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "AC-features-2": {
+      "base": 5,
+      "features": 2,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "AC-features-4": {
+      "base": 5,
+      "features": 4,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "AC-features-3": {
+      "base": 5,
+      "features": 3,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "AC-features-7": {
+      "base": 5,
+      "features": 7,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "ABC-features-0": {
+      "base": 6,
+      "features": 0,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "ABC-features-1": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "ABC-features-2": {
+      "base": 6,
+      "features": 2,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "ABC-features-4": {
+      "base": 6,
+      "features": 4,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "ABC-features-3": {
+      "base": 6,
+      "features": 3,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "ABC-features-7": {
+      "base": 6,
+      "features": 7,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "grid-24": {
+      "base": 1,
+      "features": 2,
+      "brake_cap": 303,
+      "lead_ms": 265,
+      "entry_mm": 25,
+      "exit_mm": 220,
+      "window_percent": 104
+    },
+    "grid-25": {
+      "base": 5,
+      "features": 5,
+      "brake_cap": 349,
+      "lead_ms": 265,
+      "entry_mm": 10,
+      "exit_mm": 220,
+      "window_percent": 104
+    },
+    "grid-26": {
+      "base": 6,
+      "features": 2,
+      "brake_cap": 319,
+      "lead_ms": 150,
+      "entry_mm": 10,
+      "exit_mm": 145,
+      "window_percent": 95
+    },
+    "grid-27": {
+      "base": 1,
+      "features": 1,
+      "brake_cap": 319,
+      "lead_ms": 95,
+      "entry_mm": 25,
+      "exit_mm": 145,
+      "window_percent": 112
+    },
+    "grid-28": {
+      "base": 5,
+      "features": 4,
+      "brake_cap": 319,
+      "lead_ms": 95,
+      "entry_mm": 25,
+      "exit_mm": 220,
+      "window_percent": 88
+    },
+    "grid-29": {
+      "base": 1,
+      "features": 6,
+      "brake_cap": 303,
+      "lead_ms": 210,
+      "entry_mm": 25,
+      "exit_mm": 185,
+      "window_percent": 95
+    },
+    "grid-30": {
+      "base": 0,
+      "features": 3,
+      "brake_cap": 319,
+      "lead_ms": 265,
+      "entry_mm": 17,
+      "exit_mm": 260,
+      "window_percent": 112
+    },
+    "grid-31": {
+      "base": 1,
+      "features": 7,
+      "brake_cap": 335,
+      "lead_ms": 95,
+      "entry_mm": 17,
+      "exit_mm": 220,
+      "window_percent": 112
+    },
+    "grid-32": {
+      "base": 1,
+      "features": 6,
+      "brake_cap": 349,
+      "lead_ms": 210,
+      "entry_mm": 10,
+      "exit_mm": 220,
+      "window_percent": 95
+    },
+    "grid-33": {
+      "base": 5,
+      "features": 2,
+      "brake_cap": 319,
+      "lead_ms": 95,
+      "entry_mm": 17,
+      "exit_mm": 220,
+      "window_percent": 112
+    },
+    "grid-34": {
+      "base": 1,
+      "features": 5,
+      "brake_cap": 335,
+      "lead_ms": 265,
+      "entry_mm": 32,
+      "exit_mm": 260,
+      "window_percent": 95
+    },
+    "grid-35": {
+      "base": 0,
+      "features": 6,
+      "brake_cap": 319,
+      "lead_ms": 210,
+      "entry_mm": 10,
+      "exit_mm": 260,
+      "window_percent": 104
+    },
+    "grid-36": {
+      "base": 1,
+      "features": 7,
+      "brake_cap": 335,
+      "lead_ms": 95,
+      "entry_mm": 10,
+      "exit_mm": 185,
+      "window_percent": 112
+    },
+    "grid-37": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 303,
+      "lead_ms": 265,
+      "entry_mm": 32,
+      "exit_mm": 220,
+      "window_percent": 88
+    },
+    "grid-38": {
+      "base": 6,
+      "features": 5,
+      "brake_cap": 335,
+      "lead_ms": 210,
+      "entry_mm": 25,
+      "exit_mm": 185,
+      "window_percent": 95
+    },
+    "grid-39": {
+      "base": 1,
+      "features": 3,
+      "brake_cap": 349,
+      "lead_ms": 95,
+      "entry_mm": 10,
+      "exit_mm": 260,
+      "window_percent": 95
+    },
+    "grid-40": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 349,
+      "lead_ms": 265,
+      "entry_mm": 32,
+      "exit_mm": 185,
+      "window_percent": 95
+    },
+    "grid-41": {
+      "base": 5,
+      "features": 2,
+      "brake_cap": 335,
+      "lead_ms": 210,
+      "entry_mm": 17,
+      "exit_mm": 145,
+      "window_percent": 95
+    },
+    "grid-40-brake_cap--13": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 336,
+      "lead_ms": 265,
+      "entry_mm": 32,
+      "exit_mm": 185,
+      "window_percent": 95
+    },
+    "grid-40-brake_cap-15": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 364,
+      "lead_ms": 265,
+      "entry_mm": 32,
+      "exit_mm": 185,
+      "window_percent": 95
+    },
+    "grid-40-window_percent--5": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 349,
+      "lead_ms": 265,
+      "entry_mm": 32,
+      "exit_mm": 185,
+      "window_percent": 90
+    },
+    "grid-40-entry_mm-5": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 349,
+      "lead_ms": 265,
+      "entry_mm": 37,
+      "exit_mm": 185,
+      "window_percent": 95
+    },
+    "grid-40-exit_mm-24": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 349,
+      "lead_ms": 265,
+      "entry_mm": 32,
+      "exit_mm": 209,
+      "window_percent": 95
+    },
+    "grid-40-lead_ms-35": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 349,
+      "lead_ms": 300,
+      "entry_mm": 32,
+      "exit_mm": 185,
+      "window_percent": 95
+    },
+    "grid-37-brake_cap--13": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 290,
+      "lead_ms": 265,
+      "entry_mm": 32,
+      "exit_mm": 220,
+      "window_percent": 88
+    },
+    "grid-37-brake_cap-15": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 318,
+      "lead_ms": 265,
+      "entry_mm": 32,
+      "exit_mm": 220,
+      "window_percent": 88
+    },
+    "grid-37-entry_mm-5": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 303,
+      "lead_ms": 265,
+      "entry_mm": 37,
+      "exit_mm": 220,
+      "window_percent": 88
+    },
+    "grid-37-exit_mm-24": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 303,
+      "lead_ms": 265,
+      "entry_mm": 32,
+      "exit_mm": 244,
+      "window_percent": 88
+    },
+    "grid-37-lead_ms-35": {
+      "base": 6,
+      "features": 1,
+      "brake_cap": 303,
+      "lead_ms": 300,
+      "entry_mm": 32,
+      "exit_mm": 220,
+      "window_percent": 88
+    },
+    "AC-features-3-brake_cap--13": {
+      "base": 5,
+      "features": 3,
+      "brake_cap": 297,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "AC-features-3-brake_cap-15": {
+      "base": 5,
+      "features": 3,
+      "brake_cap": 325,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "AC-features-3-window_percent--5": {
+      "base": 5,
+      "features": 3,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 95
+    },
+    "AC-features-3-entry_mm-5": {
+      "base": 5,
+      "features": 3,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 18,
+      "exit_mm": 185,
+      "window_percent": 100
+    },
+    "AC-features-3-exit_mm-24": {
+      "base": 5,
+      "features": 3,
+      "brake_cap": 310,
+      "lead_ms": 185,
+      "entry_mm": 13,
+      "exit_mm": 209,
+      "window_percent": 100
+    },
+    "AC-features-3-lead_ms-35": {
+      "base": 5,
+      "features": 3,
+      "brake_cap": 310,
+      "lead_ms": 220,
+      "entry_mm": 13,
+      "exit_mm": 185,
+      "window_percent": 100
+    }
+  },
+  "holdout_modes": {
+    "BC300": {
+      "label": "BC300",
+      "family": "field",
+      "selection": [
+        "34",
+        0,
+        0,
+        0
+      ],
+      "tuning": null
+    },
+    "BC399": {
+      "label": "BC399",
+      "family": "field",
+      "selection": [
+        "34",
+        1,
+        0,
+        0
+      ],
+      "tuning": null
+    },
+    "SAFE05": {
+      "label": "SAFE05",
+      "family": "field",
+      "selection": [
+        "33-safe",
+        0,
+        0,
+        0
+      ],
+      "tuning": null
+    },
+    "ADAPTIVE": {
+      "label": "ADAPTIVE",
+      "family": "field",
+      "selection": [
+        "34",
+        4,
+        0,
+        0
+      ],
+      "tuning": null
+    },
+    "AC": {
+      "label": "AC",
+      "family": "field",
+      "selection": [
+        "34",
+        5,
+        0,
+        0
+      ],
+      "tuning": null
+    },
+    "ABC": {
+      "label": "ABC",
+      "family": "field",
+      "selection": [
+        "34",
+        6,
+        0,
+        0
+      ],
+      "tuning": null
+    },
+    "MAP-U": {
+      "label": "MAP-U",
+      "family": "field",
+      "selection": [
+        "34",
+        3,
+        0,
+        0
+      ],
+      "tuning": null
+    },
+    "ENC": {
+      "label": "ENC",
+      "family": "field",
+      "selection": [
+        "34",
+        7,
+        0,
+        0
+      ],
+      "tuning": null
+    },
+    "BC399-entry": {
+      "label": "BC399-entry",
+      "family": "encoder",
+      "selection": [
+        "34-tune",
+        7,
+        0,
+        0
+      ],
+      "tuning": [
+        1,
+        0,
+        310,
+        185,
+        13,
+        185,
+        100
+      ]
+    },
+    "BC399-brake": {
+      "label": "BC399-brake",
+      "family": "encoder",
+      "selection": [
+        "34-tune",
+        7,
+        0,
+        0
+      ],
+      "tuning": [
+        1,
+        1,
+        310,
+        185,
+        13,
+        185,
+        100
+      ]
+    },
+    "BC399-exit": {
+      "label": "BC399-exit",
+      "family": "encoder",
+      "selection": [
+        "34-tune",
+        7,
+        0,
+        0
+      ],
+      "tuning": [
+        1,
+        2,
+        310,
+        185,
+        13,
+        185,
+        100
+      ]
+    },
+    "BC399-recover": {
+      "label": "BC399-recover",
+      "family": "encoder",
+      "selection": [
+        "34-tune",
+        7,
+        0,
+        0
+      ],
+      "tuning": [
+        1,
+        4,
+        310,
+        185,
+        13,
+        185,
+        100
+      ]
+    },
+    "BC399-all": {
+      "label": "BC399-all",
+      "family": "encoder",
+      "selection": [
+        "34-tune",
+        7,
+        0,
+        0
+      ],
+      "tuning": [
+        1,
+        7,
+        310,
+        185,
+        13,
+        185,
+        100
+      ]
+    },
+    "AC-ENC": {
+      "label": "AC-ENC",
+      "family": "encoder",
+      "selection": [
+        "34-tune",
+        7,
+        0,
+        0
+      ],
+      "tuning": [
+        5,
+        1,
+        349,
+        265,
+        37,
+        185,
+        95
+      ]
+    },
+    "ABC-ENC": {
+      "label": "ABC-ENC",
+      "family": "encoder",
+      "selection": [
+        "34-tune",
+        7,
+        0,
+        0
+      ],
+      "tuning": [
+        6,
+        1,
+        349,
+        265,
+        37,
+        185,
+        95
+      ]
+    }
+  },
+  "tuning_fields": [
+    "base",
+    "features",
+    "brake_cap",
+    "lead_ms",
+    "entry_mm",
+    "exit_mm",
+    "window_percent"
+  ],
+  "calibration": "C meter-capture panel via synthetic counters"
+}

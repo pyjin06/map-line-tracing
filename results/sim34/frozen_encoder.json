@@ -1,0 +1,37 @@
+{
+  "before_holdout": true,
+  "mode": "ENC",
+  "reference": "ABC",
+  "parameters": {
+    "base": 6,
+    "features": 1,
+    "brake_cap": 349,
+    "lead_ms": 265,
+    "entry_mm": 37,
+    "exit_mm": 185,
+    "window_percent": 95
+  },
+  "training": {
+    "candidate": "grid-40-entry_mm-5",
+    "family": "encoder",
+    "runs": 6,
+    "safe": 1,
+    "violations": 0,
+    "timed_success": 6,
+    "valid_lap": 6,
+    "wrong_line": 0,
+    "stressed_success": 5,
+    "fastest_time_ms": 6536.0,
+    "median_time_ms": 7242.5,
+    "penalty_mean_ms": 7605.33,
+    "median_progress": 100.0,
+    "lower_pass": 6,
+    "upper_pass": 6,
+    "upper_or_lower_intervention": 0,
+    "false_corners": 0,
+    "missed_corners": 4,
+    "fault_assists": 0,
+    "relocks": 0,
+    "assist_steps": 96
+  }
+}

@@ -1,0 +1,72 @@
+case,ms,ir,cnt2,cnt3,cnt4,cnt5,left_pwm,right_pwm,healthy,reason,last_fault,phase,stage,lost,action,meters_mm,turn_mm,position_mm,relocks,check
+wrap_reverse,299,8,74,65378,72,65380,-399,399,1,0,0,0,0,0,0,119,-79,119,0,both wrap directions and negative displacement
+front_mismatch,274,6,133,65402,114,65404,399,399,0,4,4,9,0,2,0,120,0,120,0,front/rear disagree
+front_mismatch,328,6,160,65375,140,65377,399,399,1,0,4,9,0,2,0,147,-1,147,0,velocity recovers without inventing a course anchor
+stationary,399,6,116,65419,114,65421,399,399,0,5,5,9,0,2,0,120,0,120,0,driven wheels stop reporting
+stationary,453,6,142,65393,140,65395,399,399,1,0,5,9,0,2,0,144,0,144,0,velocity recovers without inventing a course anchor
+wrong_sign,267,6,102,65433,100,65435,399,399,0,6,6,9,0,2,0,120,0,120,0,both axle signs reversed while driving forwards
+wrong_sign,321,6,128,65407,126,65409,399,399,1,0,6,9,0,2,0,144,0,144,0,velocity recovers without inventing a course anchor
+jump,247,6,119,65416,4117,65418,399,399,0,3,3,9,0,2,0,116,0,116,0,unrealistic increment rejected
+jump,301,6,146,65389,4144,65391,399,399,1,0,3,9,0,2,0,144,0,144,0,velocity recovers without inventing a course anchor
+gap,268,6,116,65419,114,65421,399,399,0,2,2,9,0,2,0,116,0,116,0,missing sample interval rejected
+gap,322,6,143,65392,141,65394,399,399,1,0,2,9,0,2,0,140,0,140,0,velocity recovers without inventing a course anchor
+not_calibrated,239,6,115,65420,113,65422,399,399,1,0,0,9,0,1,0,0,0,0,0,no absolute actions without a successful meter capture
+landmarks_features_0,804,3,478,65057,476,65059,399,-399,1,0,0,0,0,0,0,480,0,480,0,false right on first straight ignored
+landmarks_features_0,919,12,464,64977,462,64979,-399,399,1,0,0,1,0,0,0,513,-88,518,0,first left with wheel evidence
+landmarks_features_0,2099,3,1116,64399,1114,64401,399,-399,1,0,0,2,2,0,0,1129,-22,1170,0,lower U recognized
+landmarks_features_0,2107,6,1123,64399,1121,64401,399,0,1,0,0,2,3,0,0,1132,-16,1173,0,short center does not finish the U
+landmarks_features_0,2439,6,1384,64346,1382,64348,399,399,1,0,0,3,0,0,0,1286,194,1377,0,true center and accumulated turn release lower U
+landmarks_features_0,2899,6,1683,64047,1681,64049,399,399,1,0,0,4,0,0,0,1587,195,1743,0,middle straight
+landmarks_features_0,2999,12,1672,63974,1670,63976,-399,399,1,0,0,5,0,0,0,1618,116,1793,0,upper left entry
+landmarks_features_0,3694,3,2217,63827,2215,63829,399,-399,1,0,0,6,2,0,0,1964,502,2163,0,upper U recognized
+landmarks_features_0,3704,9,2226,63828,2224,63830,0,0,1,0,0,6,2,0,0,1970,519,2169,0,ambiguous recovery depends on the separate flag
+landmarks_features_0,3872,6,2373,63843,2371,63845,399,0,1,0,0,6,3,0,0,2036,681,2235,0,upper center reacquired without premature release
+landmarks_features_0,3982,6,2444,63772,2442,63774,399,399,1,0,0,7,0,0,0,2103,681,2338,0,upper U exit after sustained center and turn
+landmarks_features_1,804,3,478,65057,476,65059,399,-399,1,0,0,0,0,0,0,480,0,480,0,false right on first straight ignored
+landmarks_features_1,919,12,464,64977,462,64979,-399,399,1,0,0,1,0,0,0,513,-88,518,0,first left with wheel evidence
+landmarks_features_1,2099,3,1116,64399,1114,64401,399,-399,1,0,0,2,2,0,0,1129,-22,1170,0,lower U recognized
+landmarks_features_1,2107,6,1123,64399,1121,64401,399,0,1,0,0,2,3,0,0,1132,-16,1173,0,short center does not finish the U
+landmarks_features_1,2439,6,1384,64346,1382,64348,399,399,1,0,0,3,0,0,0,1286,194,1377,0,true center and accumulated turn release lower U
+landmarks_features_1,2899,6,1683,64047,1681,64049,399,399,1,0,0,4,0,0,0,1587,195,1743,0,middle straight
+landmarks_features_1,2999,12,1672,63974,1670,63976,-399,399,1,0,0,5,0,0,0,1618,116,1793,0,upper left entry
+landmarks_features_1,3694,3,2217,63827,2215,63829,399,-399,1,0,0,6,2,0,0,1964,502,2163,0,upper U recognized
+landmarks_features_1,3704,9,2226,63828,2224,63830,0,0,1,0,0,6,2,0,0,1970,519,2169,0,ambiguous recovery depends on the separate flag
+landmarks_features_1,3872,6,2373,63843,2371,63845,399,0,1,0,0,6,3,0,0,2036,681,2235,0,upper center reacquired without premature release
+landmarks_features_1,3982,6,2444,63772,2442,63774,399,399,1,0,0,7,0,0,0,2103,681,2338,0,upper U exit after sustained center and turn
+landmarks_features_2,804,3,478,65057,476,65059,399,-399,1,0,0,0,0,0,0,480,0,480,0,false right on first straight ignored
+landmarks_features_2,919,12,464,64977,462,64979,-399,399,1,0,0,1,0,0,0,513,-88,518,0,first left with wheel evidence
+landmarks_features_2,2099,3,1116,64399,1114,64401,399,-399,1,0,0,2,2,0,0,1129,-22,1170,0,lower U recognized
+landmarks_features_2,2107,6,1123,64399,1121,64401,310,0,1,0,0,2,3,0,2,1132,-16,1173,0,short center does not finish the U
+landmarks_features_2,2439,6,1384,64346,1382,64348,399,399,1,0,0,3,0,0,0,1286,194,1377,0,true center and accumulated turn release lower U
+landmarks_features_2,2899,6,1683,64047,1681,64049,399,399,1,0,0,4,0,0,0,1587,195,1743,0,middle straight
+landmarks_features_2,2999,12,1672,63974,1670,63976,-399,399,1,0,0,5,0,0,0,1618,116,1793,0,upper left entry
+landmarks_features_2,3694,3,2217,63827,2215,63829,399,-399,1,0,0,6,2,0,0,1964,502,2163,0,upper U recognized
+landmarks_features_2,3704,9,2226,63828,2224,63830,0,0,1,0,0,6,2,0,0,1970,519,2169,0,ambiguous recovery depends on the separate flag
+landmarks_features_2,3872,6,2373,63843,2371,63845,310,0,1,0,0,6,3,0,2,2036,681,2235,0,upper center reacquired without premature release
+landmarks_features_2,3982,6,2444,63772,2442,63774,399,399,1,0,0,7,0,0,0,2103,681,2338,0,upper U exit after sustained center and turn
+landmarks_features_4,804,3,478,65057,476,65059,399,-399,1,0,0,0,0,0,0,480,0,480,0,false right on first straight ignored
+landmarks_features_4,919,12,464,64977,462,64979,-399,399,1,0,0,1,0,0,0,513,-88,518,0,first left with wheel evidence
+landmarks_features_4,2099,3,1116,64399,1114,64401,399,-399,1,0,0,2,2,0,0,1129,-22,1170,0,lower U recognized
+landmarks_features_4,2107,6,1123,64399,1121,64401,399,0,1,0,0,2,3,0,0,1132,-16,1173,0,short center does not finish the U
+landmarks_features_4,2439,6,1384,64346,1382,64348,399,399,1,0,0,3,0,0,0,1286,194,1377,0,true center and accumulated turn release lower U
+landmarks_features_4,2899,6,1683,64047,1681,64049,399,399,1,0,0,4,0,0,0,1587,195,1743,0,middle straight
+landmarks_features_4,2999,12,1672,63974,1670,63976,-399,399,1,0,0,5,0,0,0,1618,116,1793,0,upper left entry
+landmarks_features_4,3694,3,2217,63827,2215,63829,399,-399,1,0,0,6,2,0,0,1964,502,2163,0,upper U recognized
+landmarks_features_4,3704,9,2226,63828,2224,63830,310,-180,1,0,0,6,2,0,4,1970,519,2169,0,ambiguous recovery depends on the separate flag
+landmarks_features_4,3872,6,2373,63843,2371,63845,399,0,1,0,0,6,3,0,0,2036,681,2235,0,upper center reacquired without premature release
+landmarks_features_4,3982,6,2444,63772,2442,63774,399,399,1,0,0,7,0,0,0,2103,681,2338,0,upper U exit after sustained center and turn
+landmarks_features_7,804,3,478,65057,476,65059,399,-399,1,0,0,0,0,0,0,480,0,480,0,false right on first straight ignored
+landmarks_features_7,919,12,464,64977,462,64979,-399,399,1,0,0,1,0,0,0,513,-88,518,0,first left with wheel evidence
+landmarks_features_7,2099,3,1116,64399,1114,64401,399,-399,1,0,0,2,2,0,0,1129,-22,1170,0,lower U recognized
+landmarks_features_7,2107,6,1123,64399,1121,64401,310,0,1,0,0,2,3,0,2,1132,-16,1173,0,short center does not finish the U
+landmarks_features_7,2439,6,1384,64346,1382,64348,399,399,1,0,0,3,0,0,0,1286,194,1377,0,true center and accumulated turn release lower U
+landmarks_features_7,2899,6,1683,64047,1681,64049,399,399,1,0,0,4,0,0,0,1587,195,1743,0,middle straight
+landmarks_features_7,2999,12,1672,63974,1670,63976,-399,399,1,0,0,5,0,0,0,1618,116,1793,0,upper left entry
+landmarks_features_7,3694,3,2217,63827,2215,63829,399,-399,1,0,0,6,2,0,0,1964,502,2163,0,upper U recognized
+landmarks_features_7,3704,9,2226,63828,2224,63830,310,-180,1,0,0,6,2,0,4,1970,519,2169,0,ambiguous recovery depends on the separate flag
+landmarks_features_7,3872,6,2373,63843,2371,63845,310,0,1,0,0,6,3,0,2,2036,681,2235,0,upper center reacquired without premature release
+landmarks_features_7,3982,6,2444,63772,2442,63774,399,399,1,0,0,7,0,0,0,2103,681,2338,0,upper U exit after sustained center and turn
+midcourse_relock,344,6,115,65420,113,65422,399,399,0,5,5,9,0,2,0,119,0,119,0,fault drops the course
+midcourse_relock,2639,12,1732,63730,1730,63732,-399,399,1,0,5,9,0,2,0,1770,-67,1770,0,one new landmark is insufficient
+midcourse_relock,2937,3,1942,63605,1940,63607,399,-399,1,0,5,6,2,0,0,1939,11,1988,1,ordered left and right witnesses relock upper U
+midcourse_relock,3082,3,1943,63605,1941,63607,399,-399,0,5,5,9,0,2,0,1940,13,1989,1,new fault suppresses assistance again

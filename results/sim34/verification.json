@@ -1,0 +1,12 @@
+{
+  "source_commit": "d9a5d3c507ee1ce89b2b47ac7f6624d0c2de5382",
+  "pwm_parity": 340,
+  "direct_safety": 16,
+  "finish": 96,
+  "panel": 12,
+  "encoder_checkpoints": 71,
+  "onboard_script": 25240,
+  "compared_pwm_samples": 398110,
+  "frozen_vs_tuner_samples": 3983,
+  "fallback_requested_pwm_match": true
+}

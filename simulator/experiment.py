@@ -9,6 +9,9 @@ from track import zone
 from vehicle import Config, Vehicle
 
 NOMINAL = Config()
+# Windows on the ordered centerline, used for scoring only.
+COURSE_WINDOWS = {1: (600, 1440), 2: (1380, 1940), 5: (2340, 2760),
+                  6: (2700, 3100), 7: (3040, 3800)}
 
 
 def cases(config):
@@ -48,10 +51,6 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
     entered, false_entries = set(), set()
     fallback_ms = fallback_s = None
     intervention_samples = u_intervention_samples = 0
-    # Broad windows over the supplied ordered centerline are evaluation labels.
-    # They are never used by the controller or by the plant.
-    course_windows = {1: (600, 1440), 2: (1380, 1940), 5: (2340, 2760),
-                      6: (2700, 3100), 7: (3040, 3800)}
     old_phase = -2
     settings = {} if candidate is None else dict(selection=candidate.selection, tuning=candidate.tuning)
     controller_class = encoder.controller_class if encoder else Controller
@@ -78,8 +77,8 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
                     encoder.observe(ms, raw, control, truth, car.mpp)
             if measure_course:
                 if phase_event:
-                    if control.phase in course_windows:
-                        low, high = course_windows[control.phase]
+                    if control.phase in COURSE_WINDOWS:
+                        low, high = COURSE_WINDOWS[control.phase]
                         (entered if low <= truth.progress <= high else false_entries).add(control.phase)
                     if control.fault and fallback_ms is None:
                         fallback_ms, fallback_s = ms, round(truth.progress, 2)
@@ -154,7 +153,7 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
                    mean_m_s=round(total / n, 4), max_m_s=round(peak, 4))
               for segment, (n, total, peak) in truth.speeds.items()]
     if candidate is not None:
-        expected = {p for p, (_, high) in course_windows.items() if truth.farthest >= high}
+        expected = {p for p, (_, high) in COURSE_WINDOWS.items() if truth.farthest >= high}
         result.update(course_seen=len(entered) if measure_course else None,
                       course_false=len(false_entries) if measure_course else None,
                       course_missed=len(expected - entered) if measure_course else None,
