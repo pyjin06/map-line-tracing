@@ -1,0 +1,13 @@
+{
+  "source_commit": "ca20796cf6abae6cf958711afc3e20845f63cc9e",
+  "cases": [
+    "fresh_02",
+    "fresh_04"
+  ],
+  "modes": [
+    "ABC",
+    "ENC",
+    "BC300"
+  ],
+  "interval_ms": 1
+}

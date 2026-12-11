@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="507" viewBox="0 0 920 507">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" fill="#213649" font-size="14">
+<text x="20" y="30" font-size="21">Closed-loop controller comparison</text>
+<text x="20" y="55">Blue: median ordered progress · Green: valid simulation laps / scenarios</text>
+<text x="20" y="88">BC300</text>
+<rect x="198" y="75" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="75" width="617.83" height="9" fill="#2b6cb0"/>
+<rect x="198" y="86" width="575.73" height="9" fill="#2b835c"/>
+<text x="830" y="89">99.7%</text>
+<text x="20" y="119">ABC</text>
+<rect x="198" y="106" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="106" width="620.00" height="9" fill="#2b6cb0"/>
+<rect x="198" y="117" width="442.87" height="9" fill="#2b835c"/>
+<text x="830" y="120">100.0%</text>
+<text x="20" y="150">AC</text>
+<rect x="198" y="137" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="137" width="620.00" height="9" fill="#2b6cb0"/>
+<rect x="198" y="148" width="398.60" height="9" fill="#2b835c"/>
+<text x="830" y="151">100.0%</text>
+<text x="20" y="181">BC399</text>
+<rect x="198" y="168" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="168" width="617.99" height="9" fill="#2b6cb0"/>
+<rect x="198" y="179" width="442.87" height="9" fill="#2b835c"/>
+<text x="830" y="182">99.7%</text>
+<text x="20" y="212">ADAPTIVE</text>
+<rect x="198" y="199" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="199" width="620.00" height="9" fill="#2b6cb0"/>
+<rect x="198" y="210" width="531.40" height="9" fill="#2b835c"/>
+<text x="830" y="213">100.0%</text>
+<text x="20" y="243">MAP-U</text>
+<rect x="198" y="230" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="230" width="617.24" height="9" fill="#2b6cb0"/>
+<rect x="198" y="241" width="442.87" height="9" fill="#2b835c"/>
+<text x="830" y="244">99.6%</text>
+<text x="20" y="274">ENC</text>
+<rect x="198" y="261" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="261" width="619.97" height="9" fill="#2b6cb0"/>
+<rect x="198" y="272" width="398.60" height="9" fill="#2b835c"/>
+<text x="830" y="275">100.0%</text>
+<text x="20" y="305">SAFE05</text>
+<rect x="198" y="292" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="292" width="618.76" height="9" fill="#2b6cb0"/>
+<rect x="198" y="303" width="487.13" height="9" fill="#2b835c"/>
+<text x="830" y="306">99.8%</text>
+<text x="20" y="336">U-TURN</text>
+<rect x="198" y="323" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="323" width="620.00" height="9" fill="#2b6cb0"/>
+<rect x="198" y="334" width="575.73" height="9" fill="#2b835c"/>
+<text x="830" y="337">100.0%</text>
+<text x="20" y="367">ENC-L</text>
+<rect x="198" y="354" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="354" width="620.00" height="9" fill="#2b6cb0"/>
+<rect x="198" y="365" width="620.00" height="9" fill="#2b835c"/>
+<text x="830" y="368">100.0%</text>
+<text x="20" y="398">H1</text>
+<rect x="198" y="385" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="385" width="620.00" height="9" fill="#2b6cb0"/>
+<rect x="198" y="396" width="575.73" height="9" fill="#2b835c"/>
+<text x="830" y="399">100.0%</text>
+<text x="20" y="429">H2</text>
+<rect x="198" y="416" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="416" width="620.00" height="9" fill="#2b6cb0"/>
+<rect x="198" y="427" width="531.40" height="9" fill="#2b835c"/>
+<text x="830" y="430">100.0%</text>
+<text x="198" y="483">0%</text>
+<text x="817" y="483" text-anchor="end">100%</text>
+</g></svg>

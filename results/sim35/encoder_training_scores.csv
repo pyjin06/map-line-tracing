@@ -1,0 +1,7 @@
+candidate,family,runs,safe,violations,timed_success,valid_lap,wrong_line,stressed_success,fastest_time_ms,median_time_ms,penalty_mean_ms,median_progress,lower_pass,upper_pass,upper_or_lower_intervention,sub8_success,timed_variance_s2,untrusted_assist,local_controls,upper_local_controls,actual_encoder_ms,recovered_development
+local-encoder-560-180,hybrid,8,1,0,8,8,0,8,5139.0,7708.5,7455.88,100.0,8,8,0,4,1.3435,0,1348,188,335,2
+local-encoder-350-130,hybrid,8,1,0,8,8,0,8,5848.0,7676.0,7501.75,100.0,8,8,0,4,0.8671,0,1492,237,4211,2
+local-encoder-470-200,hybrid,8,1,0,8,8,0,8,5570.0,7708.5,7515.5,100.0,8,8,0,4,1.1158,0,1402,210,1073,2
+local-encoder-440-145,hybrid,8,1,0,7,7,0,7,5824.0,8045.0,10628.0,100.0,8,8,0,3,1.1645,0,1453,206,1515,2
+local-encoder-380-175,hybrid,8,1,0,7,7,1,7,6502.0,8108.0,10814.5,100.0,8,8,0,3,0.5736,0,1616,158,2964,1
+local-encoder-515-145,hybrid,8,1,0,7,7,1,7,6412.0,8045.0,10813.0,100.0,8,7,0,3,0.6621,0,1463,298,844,1

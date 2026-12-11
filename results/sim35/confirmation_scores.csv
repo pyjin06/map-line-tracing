@@ -1,0 +1,7 @@
+candidate,family,runs,safe,violations,timed_success,valid_lap,wrong_line,stressed_success,fastest_time_ms,median_time_ms,penalty_mean_ms,median_progress,lower_pass,upper_pass,upper_or_lower_intervention,sub8_success,timed_variance_s2,untrusted_assist,local_controls,upper_local_controls,actual_encoder_ms,recovered_development
+U-TURN,field,6,1,0,6,6,0,6,6734.0,8014.0,8091.0,100.0,6,6,0,3,1.1557,0,1015,130,0,0
+ENC-L,field,6,1,0,6,6,0,6,6817.0,8014.0,8096.17,100.0,6,6,0,3,1.1394,0,983,96,130,0
+BC300,field,6,1,0,5,6,0,5,6850.0,9905.0,14757.83,99.72,6,6,0,1,13.2831,0,0,0,0,0
+ABC,field,6,1,0,5,5,1,5,6804.0,7979.0,12220.83,100.0,6,5,0,3,1.7869,0,0,0,0,0
+ENC,field,6,1,0,5,5,1,5,6872.0,7979.0,12236.5,100.0,6,5,0,3,1.7666,0,0,0,76,0
+AC,field,6,1,0,4,4,2,4,6825.0,8513.0,16300.33,99.95,6,4,0,2,1.8184,0,0,0,0,0

@@ -1,0 +1,42 @@
+{
+  "source_commit": "e00c79b080f9e2d42f12b17c50d5a5374dfea3be",
+  "mcu": "STM32F103ZE",
+  "race_timer_archive_sha256": "665f941ea727e827c2023733169ef7ea1c8642fc5acf117f0a4692298a65c0f6",
+  "image": {
+    "local_path_from_core": "tests/out/firmware35/LED_test.hex",
+    "sha256": "7d69370b15db2c0bd44b2bf164536231c23342709f68848beb6897e6a6e4690d",
+    "first_flash_address": "0x08000000",
+    "last_flash_address": "0x08005F17",
+    "reset_handler": "0x080034AD",
+    "build_log": "build.log",
+    "translation_units": 21,
+    "build_warnings": 0,
+    "bytes": 68564
+  },
+  "preserved_34": {
+    "local_path_from_core": "tests/out/firmware34/LED_test.hex",
+    "sha256": "32039974dda1d6c636fabc174c77bb461b32d1b343b524fe30aed46ec4c3b56a",
+    "first_flash_address": "0x08000000",
+    "last_flash_address": "0x080057AF",
+    "reset_handler": "0x08002DB5",
+    "compilation_units": 21,
+    "build_warnings": 0,
+    "bytes": 63238,
+    "build_log": "../sim34/build.log",
+    "source_commit": "d9a5d3c507ee1ce89b2b47ac7f6624d0c2de5382"
+  },
+  "preserved_safe05": {
+    "local_path_from_core": "tests/out/firmware33-safe05/LED_test.hex",
+    "sha256": "2a7889be8487e05713e8e2fa6ffbdbb2e5dd28a7ec804f7d9aab6b632f94c011",
+    "main_source": "variants/safe05/main.c",
+    "main_source_sha256": "7205295bdcd43cdd3c93f9e768a372a965388ddbbee1212cd48c0b1a8c65d665",
+    "byte_size": 52295,
+    "first_flash_address": "0x8000000",
+    "last_flash_address": "0x800487b",
+    "reset_handler": "0x8002081",
+    "data_bytes": 18556,
+    "compiler_warnings": 0,
+    "build_log": "../sim33/build-safe05.log",
+    "source_commit": "6c58f08edb9ea9df40eb42f58c76821b58fc4995"
+  }
+}
