@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 enum { D33_R=4, D33_G=8, D33_B=16, D33_W=28 };
-enum { D33_NEXT_MODE=1, D33_NEXT_PAGE, D33_NEXT_FINISH };
+enum { D33_NEXT_MODE=1, D33_NEXT_PAGE, D33_NEXT_FINISH, D34_CALIBRATE };
 
 typedef struct {
     uint32_t changed, pressed, epoch;
@@ -40,9 +40,9 @@ static inline unsigned keys33(Panel33 *p, unsigned raw, uint32_t now) {
     }
     bool held=p->changed-p->pressed>=800U;
     unsigned action=p->gesture==2 ? (held ? D33_NEXT_FINISH : D33_NEXT_PAGE) :
-                    p->gesture==1 && !held ? D33_NEXT_MODE : 0U;
+                    p->gesture==1 ? (held ? D34_CALIBRATE : D33_NEXT_MODE) : 0U;
     p->gesture=0;
-    if (action) {
+    if (action && action!=D34_CALIBRATE) {
         if (action==D33_NEXT_PAGE) p->page=(p->page+1U)%4U;
         else p->page=0;
         p->epoch=now;

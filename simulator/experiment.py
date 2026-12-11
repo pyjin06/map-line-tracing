@@ -34,7 +34,7 @@ def cases(config):
     return {name: replace(config, **values) for name, values in variants.items()}
 
 
-def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=None):
+def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=None, encoder=None):
     config.validate()
     car = Vehicle(config, track.start)
     truth, audit = Evaluation(track), ReversalAudit()
@@ -44,7 +44,7 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
     next_score = 0
     end_reason = "time_limit"
     channels = (0, 0, 0, 0)
-    measure_course = candidate is not None and candidate.selection[0] in ("30", "32", "33", "33-tune")
+    measure_course = candidate is not None and candidate.selection[0] in ("30", "32", "33", "33-tune", "34", "34-tune")
     entered, false_entries = set(), set()
     fallback_ms = fallback_s = None
     intervention_samples = u_intervention_samples = 0
@@ -54,13 +54,16 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
                       6: (2700, 3100), 7: (3040, 3800)}
     old_phase = -2
     settings = {} if candidate is None else dict(selection=candidate.selection, tuning=candidate.tuning)
-    with Controller(libraries, mode, **settings) as controller:
+    controller_class = encoder.controller_class if encoder else Controller
+    with controller_class(libraries, mode, **settings) as controller:
+        if encoder:
+            encoder.prepare(controller)
         for substep in range(config.max_ms * config.substeps):
             ms = substep / config.substeps
             tick = substep // config.substeps
             raw, point, probes = car.infrared(track.sensor, tick)
             if tick != last_tick or raw != last_raw:
-                control = controller.step(tick, raw)
+                control = encoder.step(controller, tick, raw) if encoder else controller.step(tick, raw)
                 channels = control.left12, control.left34, control.right12, control.right34
                 audit.remember(tick, channels)
                 last_tick, last_raw = tick, raw
@@ -71,6 +74,8 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
             if score_now:
                 truth.observe(ms, point, probes, car.h, (car.vl + car.vr) / 2, finish_edge)
                 next_score = ms + 4
+                if encoder:
+                    encoder.observe(ms, raw, control, truth, car.mpp)
             if measure_course:
                 if phase_event:
                     if control.phase in course_windows:
@@ -82,7 +87,7 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
                 intervention_samples += bool(control.action)
                 u_intervention_samples += bool(control.action) and control.phase in (2, 6)
             event = (control.phase, control.u_stage, control.action, truth.lap_at, truth.call_at,
-                     truth.first_departure, truth.first_wrong)
+                     truth.first_departure, truth.first_wrong, encoder.event_key(control) if encoder else None)
             ended = False
             if truth.call_at is not None and ms - truth.call_at >= 330:
                 end_reason, ended = "controller_stop", True
@@ -113,6 +118,7 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
                     "progress_px": round(truth.progress, 2), "segment": zone(max(0, truth.progress), truth.length),
                     "race_contact": int(truth.on_race), "finish_call": control.finish,
                     "lap_crossed": int(truth.lap_at is not None),
+                    **(encoder.trace(control) if encoder else {}),
                     **{f"s{i + 1}_{axis}_px": round(v, 3) for i, probe in enumerate(probes)
                        for axis, v in zip(("x", "y"), probe)},
                 })
@@ -120,6 +126,8 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
             if ended:
                 break
             car.step(left, right)
+            if encoder:
+                encoder.advance(car, tick)
     depart = truth.first_departure or (None,) * 4
     wrong = truth.first_wrong or (None,) * 4
     error_event = min((item for item in (truth.first_departure, truth.first_wrong) if item), default=None)
@@ -155,6 +163,8 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
                       u_intervention_ms=u_intervention_samples / config.substeps if measure_course else None,
                       wrong_line=int(truth.first_wrong is not None),
                       depart_mean_m_s=next((s["mean_m_s"] for s in speeds if s["segment"] == "depart"), None))
+    if encoder:
+        result.update(encoder.summary())
     return result, trace, speeds
 
 
