@@ -10,14 +10,14 @@ from statistics import pvariance
 
 from controller import ROOT
 from controller33 import FIELDS, build33
-from controller35 import BASE35, SAFE35, FIELDS35, board35, build35, tuned35
+from controller35 import BASE35, SAFE35, FIELD_MENU35, FIELDS35, board35, build35, tuned35
 from experiment import run_trial
 from experiment35 import Trial35, optics35
 from optimize32 import pareto_plot, save_json, scores
 from report_sim import build_report
 from run import git, source
 from simulate import aggregate, write_csv
-from study35 import coarse35, refine35, study35
+from study35 import coarse35, confirmation35, refine35, study35
 from track import Track
 
 BASELINES=("BC300","ABC","AC","BC399","ADAPTIVE","MAP-U","ENC","SAFE05")
@@ -67,13 +67,12 @@ def order(r):
             r["timed_variance_s2"] if r["timed_variance_s2"] is not None else float("inf"),r["candidate"])
 
 
-def frozen_header(p,show_encoder):
+def frozen_header(p):
     pace=",".join(str(p[k]) for k in FIELDS)
     other=", ".join(f'.{"hold_ms" if k=="hold_ms_h" else k}={p[k]}' for k in FIELDS35[len(FIELDS):])
     return ("#ifndef TUNING35_H\n#define TUNING35_H\n\n"
             "/* Parameters selected on development cases before independent validation. */\n"
-            f"#define HYBRID35_PROFILE {{ .pace={{{pace}}}, {other} }}\n"
-            f"#define HYBRID35_ENCODER_MENU {int(show_encoder)}\n\n#endif\n")
+            f"#define HYBRID35_PROFILE {{ .pace={{{pace}}}, {other} }}\n\n#endif\n")
 
 
 def generate_report(out,complete,modes):
@@ -178,7 +177,7 @@ def main():
         enc["sub8_success"]>selected["sub8_success"] or enc["penalty_mean_ms"]<=selected["penalty_mean_ms"]*.98)
     show_encoder=(encoder_gain and enc["actual_encoder_ms"]>25 and enc["timed_success"]>=selected["timed_success"] and
                   enc["upper_pass"]>=selected["upper_pass"] and enc["wrong_line"]<=selected["wrong_line"])
-    header=frozen_header(parameters,show_encoder)
+    header=frozen_header(parameters)
     if args.freeze:
         (ROOT/"Inc/tuning35.h").write_text(header,encoding="utf-8",newline="\n")
     elif source(commit,"Inc/tuning35.h")!=header:
@@ -191,20 +190,30 @@ def main():
         reports.append(tuned35("H3-local-only",c2[leaders[2]]))
     candidates={m.label:m for m in (*[board35(n) for n in (*BASELINES,"U-TURN","ENC-L")],*reports)}
     save_json(out/"frozen_selection.json",{"before_independent":True,"firmware_parameters":parameters,
-                "ir_training":selected,"encoder_training":enc,"encoder_menu":show_encoder,"training_reference":refs_scored,
+                "ir_training":selected,"encoder_training":enc,"training_encoder_gain":show_encoder,
+                "field_menu":FIELD_MENU35,"training_reference":refs_scored,
                 "parameters_by_mode":{c.label:dict(zip(FIELDS35,c.tuning or ())) for c in reports}})
-    print("Frozen before independent runs",selected["candidate"],enc["candidate"],"encoder menu",show_encoder,parameters,flush=True)
+    print("Frozen before independent runs",selected["candidate"],enc["candidate"],parameters,flush=True)
     libs.update(build35(work/"validation",commit))
     libs.update(build33(work/"safe05",SAFE35))
+    confirmation=confirmation35()
+    assert all(v!=h for v,_,_ in confirmation.values() for h,_,_ in hold.values())
+    check_splits(train,confirmation)
+    confirms=[candidates[n] for n in ("BC300","ABC","AC","U-TURN","ENC-L","ENC")]
     with ProcessPoolExecutor(max_workers=args.jobs,initializer=init35,initargs=(libs,)) as pool:
         complete=batch(pool,[(c,n,cfg,12 if n in TRACE_CASES else None,"independent35")
                              for c in candidates.values() for n,cfg in hold.items()],"independent35")
+        rerun=batch(pool,[(c,n,cfg,None,"confirmation35") for c in confirms for n,cfg in confirmation.items()],"confirmation35")
     hashes=generate_report(out,complete,candidates)
+    confirmation_runs=[r for r,_,_,_ in rerun]
+    confirmation_scores=sorted([score35(c,[r for r in confirmation_runs if r["mode"]==c.label]) for c in confirms],key=order)
+    write_csv(out/"confirmation.csv",confirmation_runs)
+    write_csv(out/"confirmation_scores.csv",confirmation_scores)
     for name,rows in (("search_runs",runs),("coarse_scores",coarse),("training_scores",refined),
                       ("encoder_training_scores",encoder_scores)):
         write_csv(out/f"{name}.csv",rows)
     save_json(out/"manifest.json",{"base_commit":BASE35,"firmware_commit":commit,"track_sha256":hashes,
-                "develop":configuration(train),"independent":configuration(hold),"coarse_cases":stage1,
+                "develop":configuration(train),"independent":configuration(hold),"confirmation":configuration(confirmation),"coarse_cases":stage1,
                 "profiles":{**c1,**c2,**wheel_search},"mode_candidates":{k:asdict(v) for k,v in candidates.items()},
                 "trace_cases":TRACE_CASES,"timeout_ms":32000,"time_penalty_for_failure_ms":32000})
     print(f"{len(runs)} development trials, {len(complete)} independent trials",flush=True)

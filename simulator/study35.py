@@ -60,6 +60,24 @@ def study35():
     return train,hold
 
 
+def confirmation35():
+    vehicle=replace(NOMINAL,max_ms=32000,map_m_per_px=.00075)
+    wheel=EncoderConfig34(seed=3581)
+    return {
+        "confirm_01":(replace(vehicle,top_speed_m_s=1.11,tape_width_mm=26.6,wheel_track_m=.111,start_offset_mm=-1.9),wheel,True),
+        "confirm_02":(replace(vehicle,top_speed_m_s=.77,motor_rise_ms=99,turn_efficiency=.71,motor_bias=.069),
+                      replace(wheel,counts_per_revolution=218,noise_probability=.0125),True),
+        "confirm_03":(replace(vehicle,sensor_pitch_mm=18.3,sensor_fore_mm=51.9,tape_width_mm=29.2,top_speed_m_s=1.04),
+                      replace(wheel,fault="stall_front",fault_from_ms=3150,fault_to_ms=3950,seed=3583),True),
+        "confirm_04":(replace(vehicle,size_factor=1.092,sensor_pitch_mm=12.35,sensor_radius_mm=2.3,tape_width_mm=23.35),
+                      replace(wheel,calibrate=False,seed=3584),True),
+        "confirm_05":(replace(vehicle,turn_efficiency=.585,skid_loss=.327,wheel_track_m=.118,top_speed_m_s=.84),
+                      replace(wheel,wheel_slip=.245,counts_per_revolution=298,seed=3585),True),
+        "confirm_06":(replace(vehicle,top_speed_m_s=1.19,coast_ms=83,start_heading_error_deg=-4.8,size_factor=1.035),
+                      replace(wheel,fault="reverse_all",fault_from_ms=4700,fault_to_ms=8000,seed=3586),True),
+    }
+
+
 def acceptable35(p):
     return 180<=p["inner"]<=300 and p["inner"]<p["low"]-p["penalty"] and p["low"]<=p["high"] and (
         p["middle"] < p["low"]-p["penalty"] and p["edge"] <=0)

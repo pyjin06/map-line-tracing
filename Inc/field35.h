@@ -25,11 +25,7 @@ static inline bool hybrid_mode35(Mode33 mode) { return mode==F35_U || mode==F35_
 static inline bool encoder_mode35(Mode33 mode) { return mode==F34_ENC || mode==F35_U_ENC; }
 
 static inline Mode33 next_mode35(Mode33 active) {
-    static const Mode33 modes[]={F33_BC300,F34_ABC,F34_AC,F35_U,
-#if HYBRID35_ENCODER_MENU
-         F35_U_ENC,
-#endif
-         F34_ENC,F33_ADAPTIVE,F33_BC399};
+    static const Mode33 modes[]={F33_BC300,F34_ABC,F34_AC,F35_U,F35_U_ENC,F34_ENC,F33_ADAPTIVE,F33_BC399};
     for (unsigned i=0; i<sizeof(modes)/sizeof(modes[0]); ++i)
         if (modes[i]==active) return modes[(i+1U)%(sizeof(modes)/sizeof(modes[0]))];
     return modes[0];

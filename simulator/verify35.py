@@ -7,7 +7,7 @@ from pathlib import Path
 
 from controller import ROOT
 from controller34 import MODES34, board, build34, simulate_meter
-from controller35 import BASE35, MODES35, Controller35, board35, build35, tuned35
+from controller35 import BASE35, FIELD_MENU35, MODES35, Controller35, board35, build35, tuned35
 from course_cases import course_fixtures
 from evaluate import ReversalAudit
 from field_checks import FINISH_TIMES
@@ -99,6 +99,8 @@ def new_modes(libs,frozen):
                     assert not x.local_action&8 and fields(x,OUTPUT[:2])==fields(y,OUTPUT[:2]),(name,ms,x.reason)
                 if block=="opposite" and not x.finish:
                     assert x.req_left<=x.req_right,(name,ms,x.req_left,x.req_right)
+                if block=="short_center" and name=="fault_overlay":
+                    assert x.local_action&1,(name,ms,x.local_action)
                 phase_by_block[block]=x.local_state
                 yield dict(test=name,ms=ms,block=block,ir=raw,state=x.local_state,action=x.local_action,
                            req_l=x.req_left,req_r=x.req_right,pwm_l=x.left12,pwm_r=x.right12,finish=x.finish,
@@ -145,7 +147,7 @@ def finish_grid(libs,inputs):
                 yield dict(mode=mode,scenario=label,finish_rule=rule,first_ms=first,expected_ms=expected)
 
 
-def panel(libs,show_encoder):
+def panel(libs):
     with connect(libs,board35("BC300")) as ctrl:
         tick=0
         def hold(ms,buttons=0,running=False,raw=6):
@@ -157,7 +159,7 @@ def panel(libs,show_encoder):
         def tap(keys,length=65):
             hold(length,keys)
             return hold(45)
-        m=(6,5,8,*((9,) if show_encoder else ()),7,4,1,0)
+        m=[MODES35.index(n) for n in (*FIELD_MENU35[1:],FIELD_MENU35[0])]
         s=hold(72)
         assert (s.selected,s.finish_rule)==(0,0)
         for selected in m:
@@ -183,6 +185,11 @@ def panel(libs,show_encoder):
         s=hold(1,running=True)
         assert s.local_entries==s.hold_ms==s.assist_ms==0 and s.diag_finish==0
         yield dict(check="new run initializes control and diagnostics",mode=s.selected,page=s.race_page,led=s.led)
+    with connect(libs,board35("ENC-L")) as ctrl:
+        t=simulate_meter(ctrl,START,(1000,)*4)
+        s=ctrl.input(t,6,START,running=False)
+        assert s.calibrated and s.led==8
+        yield dict(check="local encoder can capture calibration from panel",mode=s.selected,page=s.race_page,led=s.led)
 
 
 def main():
@@ -203,7 +210,7 @@ def main():
     cases={**steering,**finishes,**{f"course_{k}":v.rows for k,v in course_fixtures().items()}}
     records={"legacy_parity":list(legacy(libs,cases)),"onboard_ir":list(new_modes(libs,selected["firmware_parameters"])),
              "direct_safety":list(safety(libs,direct["direct_safety"],expected)),"finish":list(finish_grid(libs,finishes)),
-             "panel":list(panel(libs,selected["encoder_menu"]))}
+             "panel":list(panel(libs))}
     for name,rows in records.items(): write_csv(out/f"{name}.csv",rows)
     evidence={"source_commit":commit,"legacy_compared_samples":sum(r["samples"] for r in records["legacy_parity"]),
               **{name:len(rows) for name,rows in records.items()}}

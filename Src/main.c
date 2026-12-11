@@ -211,8 +211,10 @@ static void drive(int left, int right) {
     unsigned diagnostic=race_action35;
     if ((diagnostic&R35_ENCODER) &&
         protected_pwm(&left_motor,before_encoder35.left,left_now)==left &&
-        protected_pwm(&right_motor,before_encoder35.right,right_now)==right)
-        diagnostic&=~(R35_ENCODER|R35_BRAKE);
+        protected_pwm(&right_motor,before_encoder35.right,right_now)==right) {
+        diagnostic&=~R35_ENCODER;
+        if (!(diagnostic&R35_LOCAL)) diagnostic&=~(R35_BRAKE|R35_UPPER);
+    }
 
     motor_pair(&htim8, TIM_CHANNEL_2, TIM_CHANNEL_1, left);
     motor_pair(&htim8, TIM_CHANNEL_4, TIM_CHANNEL_3, left);

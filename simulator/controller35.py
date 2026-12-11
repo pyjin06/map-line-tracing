@@ -9,6 +9,7 @@ from controller34 import Controller34, EncoderSample, MODES34, ENC34_HEADERS, bu
 BASE35 = "ca20796cf6abae6cf958711afc3e20845f63cc9e"
 SAFE35 = "bf7346ef65538b499980b0e4562d0c0b97b1d5c1"
 MODES35 = (*MODES34,"U-TURN","ENC-L")
+FIELD_MENU35 = ("BC300","ABC","AC","U-TURN","ENC-L","ENC","ADAPTIVE","BC399")
 FIELDS35 = (*FIELDS,"features","confirm_ms","hold_ms_h","entry_ms","turn_ms","exit_ms","recovery_ms",
             "speed_mm_s","release_mm")
 

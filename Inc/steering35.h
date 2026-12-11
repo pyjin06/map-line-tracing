@@ -88,7 +88,7 @@ static inline DriveCommand hybrid35(Local35 *s, AdaptiveState33 *pace, const Hyb
     bool holds=(p->features&H35_HOLD) && s->corner_seen && now-s->corner_at<(uint32_t)p->hold_ms;
     int low=p->pace.low;
     *action=0;
-    if (holds && raw==6) *action|=R35_HOLD;
+    if ((holds || s->stage!=U_NONE) && raw==6) *action|=R35_HOLD;
     if (holds && raw==6 && cap>low) {
         *action|=R35_BRAKE;
         cap=low;
