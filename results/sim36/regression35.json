@@ -1,0 +1,12 @@
+{
+  "source_commit": "097f997efa541b652909cc2ab33efa3c86f76005",
+  "legacy_compared_samples": 638280,
+  "legacy_parity": 560,
+  "onboard_ir": 4180,
+  "direct_safety": 10,
+  "finish": 24,
+  "panel": 16,
+  "direct_reversals": 3440,
+  "minimum_direct_off_ms": 10.0,
+  "direct_violations": 0
+}

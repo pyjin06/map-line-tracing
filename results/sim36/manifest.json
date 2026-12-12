@@ -1,0 +1,234 @@
+{
+  "base_commit": "097f997efa541b652909cc2ab33efa3c86f76005",
+  "base_tree": "b980115d57c65783c274d8eb10e15be7dbe8bc92",
+  "protected_git_trees": {
+    "Inc": "c7923c06aecb8dbf42e44b4a2b338175911ef3b2",
+    "Src": "d5f06280b3cbf6cdbe1930934be7db74906943db",
+    "Startup": "0cc125b4d1361e98236d9f8adaecab169548f638",
+    "variants": "be2337097683d56558288b995964ed7ab009b60f",
+    "track_model": "f059ba38b9cc2cb1a9a3a3e3c92e61a255bfb646",
+    "tests": "c798aeb3ab2561e8590b00e4c7f19ae69b12a2b2",
+    "results/sim35": "50b570a1c1afb55208dd6ff25ccbc9dacdb9da27"
+  },
+  "track_sha256": {
+    "track.json": "066d323903136c25456f33ad9bd9e41a1690b51f04e71fc207019d832230af2a",
+    "sensor_mask.png": "5f67dd9393c531334b9d8e38d1f3c7ae13566ad6f51666582b843d3e6c671d79",
+    "race_line_mask.png": "c1b05185eaf4e69df69a7fc37340144b4dfaa60f4a4bdd97230d54eae9b1e6e3",
+    "finish_mask.png": "09d6d9e7293d54f3b2993e771824c531ebbae20f86e3277edd9ac1a6b95a7994",
+    "centerline.csv": "d2320a187bd41c277458312971679d34f3cff86bf50f2ab0b227e4d822295917"
+  },
+  "protected_source_sha256": {
+    "Src/main.c": "79fdbae2a538aff28c2acfad15d8805b2760abfafef2417a8351bd74b4899e71",
+    "Inc/steering35.h": "79dd981f84679a4d658a9554e9e12ffcb1bb756ac2631f30b07f71cb6b890d6e",
+    "Inc/tuning35.h": "4279e102a2ee0220a93c1337a506f4d01c6893f536c8148162558c984394ff55",
+    "Inc/field35.h": "d31f6e0e633350abc11ad0a163013b9850ff36a56c0389ef59d64a5a62209cac",
+    "Inc/race_timer.h": "0a51d336377bb3a2e1c5ec96729e4d076277c5d84867372db151486e5b7c0b89",
+    "tests/mock_hal.h": "d89ddc45edba09472ec9da7d6acc353692d61bf94666fae427edc40714a10487",
+    "simulator/controller_host.c": "fae1c2b103a0d1c9f4ebe9252354a0e40accdee7b8b14327446c29ee7de987f3",
+    "simulator/controller35_host.c": "c14cf396eed3631fc40d2d9bd6b8ecaca1d5b6a7c13606831cf44cebe6fc9742",
+    "variants/safe05/main.c": "7205295bdcd43cdd3c93f9e768a372a965388ddbbee1212cd48c0b1a8c65d665"
+  },
+  "existing_hex": {
+    "image": {
+      "path_from_core": "tests/out/firmware35/LED_test.hex",
+      "expected_sha256": "7d69370b15db2c0bd44b2bf164536231c23342709f68848beb6897e6a6e4690d",
+      "local_verified": true
+    },
+    "preserved_safe05": {
+      "path_from_core": "tests/out/firmware33-safe05/LED_test.hex",
+      "expected_sha256": "2a7889be8487e05713e8e2fa6ffbdbb2e5dd28a7ec804f7d9aab6b632f94c011",
+      "local_verified": true
+    },
+    "preserved_34": {
+      "path_from_core": "tests/out/firmware34/LED_test.hex",
+      "expected_sha256": "32039974dda1d6c636fabc174c77bb461b32d1b343b524fe30aed46ec4c3b56a",
+      "local_verified": true
+    }
+  },
+  "packaged_branch35_results": {
+    "confirmation_scores": {
+      "raw_match": true,
+      "csv_match": true,
+      "base_sha256": "81ac18fe5e2e8fbd62cde0e9ac898c407b537e8b4ca81b1d4fb6db8a109ff076",
+      "package_sha256": "81ac18fe5e2e8fbd62cde0e9ac898c407b537e8b4ca81b1d4fb6db8a109ff076"
+    },
+    "holdout_scores": {
+      "raw_match": true,
+      "csv_match": true,
+      "base_sha256": "3d9fd460a06c5ee0c6c88b3b50db6f942d22c84c18c7d9e21b2ad565763528c5",
+      "package_sha256": "3d9fd460a06c5ee0c6c88b3b50db6f942d22c84c18c7d9e21b2ad565763528c5"
+    },
+    "segment_speeds": {
+      "raw_match": true,
+      "csv_match": true,
+      "base_sha256": "9faf529111efb855e785c09e7481adf4ec46a9f97a31687cdc5347969c05f155",
+      "package_sha256": "9faf529111efb855e785c09e7481adf4ec46a9f97a31687cdc5347969c05f155"
+    },
+    "summary": {
+      "raw_match": true,
+      "csv_match": true,
+      "base_sha256": "22345b5149bfb700c329e7f59d10bfef32069a1dd89015c7b9f2a4c8eed30a6d",
+      "package_sha256": "22345b5149bfb700c329e7f59d10bfef32069a1dd89015c7b9f2a4c8eed30a6d"
+    }
+  },
+  "dataset_archive_sha256": "019ae04c3146247c1f2a08f8f68421aefb716ece28dac4399e8f3638a09adb82",
+  "dataset_files_sha256": {
+    "frames_all.csv": "d60e15fbdf6f2b1fb841b82c500c484fd98fdcac0d9af72201db9ef8a10abaaf",
+    "camera_transforms.csv": "70f0a0b071d3417b362e0eeb5e51b66a7a48d49c835fe449897998eac03e70c6",
+    "camera_landmarks.csv": "c496067257dca93685335d1c9a90238f832de1d8908e62a888f6b840b8f17ada",
+    "video_summary.csv": "24f4d464bc379c3acfa2c938f953cbd1777684d18c2e3c7325a01ef6dcd58dc8",
+    "visual_events.csv": "ce2dd4ae75333d643058d0cde512168a1e71c374fb3f11df7e294024d6dc4a54",
+    "segment_metrics.csv": "48782fedd69b9950441405c10183bb01d4b473bd2a33fa68899b559400d24924",
+    "calibration_candidates.csv": "2a6cf439bf61c6ce65446465a2b47aa70ce59bf5ff0710e68252734b67a092b7",
+    "validation_samples.csv": "7d8fb730f640b822707946e08867b437b8dcede6c6ceb6e284bfdb8a63091f5f",
+    "validation_pose_samples.csv": "79d73c626621673d9b92971ee19e376e8bf475d395504f419a7b3894e24daddd",
+    "real_vs_sim_segments.csv": "bd424bbbe68e992e7d4fba15f51f61cc3485385106becead195db43376e319bc",
+    "real_vs_sim_outcomes.csv": "3bac029c737fbdd2ac5194779eae6e71ff90ff23be43d7b8c459629e5e93e11a",
+    "legacy_nominal_summary.csv": "8c72709aca14a1fdc3d82c0908fb3548c438ab75abca1ff6c3f3f575e612593b",
+    "legacy_replay_manifest.csv": "7891a9e9d60f70531d00f98eec72d2a5497ca7e073afbe5b6aa7097f28b8a2d4",
+    "legacy_regression_parity.csv": "725ecb8addd1c3f573e2b5b826422695d1c036e51afd0e9dd161e7a33b0dac08",
+    "repository_provenance.json": "347c0f876a3a7e86ebcf2f54430d09e80b3cde1c24b26bf16baf3b5806bf09a9"
+  },
+  "intake": {
+    "videos": 19,
+    "frames": 9106,
+    "drive": 6457,
+    "accepted": 6444,
+    "camera_valid": 8874,
+    "eligible_after_camera": 6444,
+    "supplied_initial_segments": 56,
+    "upper_adjacent_stop_videos": 10,
+    "logged_official": 0,
+    "flags": {
+      "auto_tracked_in_reviewed_window": 6091,
+      "candidate_not_calibration_eligible": 4,
+      "setup_handling_truncated_or_unverified": 2605,
+      "large_car_near_frame_boundary_center_bias_caution": 180,
+      "observed_wrong_target_handling": 44,
+      "camera_homography_failed": 9,
+      "alternate_layout_do_not_fit_common_track": 173
+    }
+  },
+  "train": {
+    "V17": "lap_04_05",
+    "V18": "lap_04_05",
+    "V03": "carry_22",
+    "V09": "progressive_14",
+    "V12": "fast_response_19",
+    "V13": "ramp_02"
+  },
+  "holdout": [
+    "V06",
+    "V14",
+    "V19",
+    "V11"
+  ],
+  "legacy_commit": {
+    "02": "581903d331f4820df00b1160cde1aeda8793c8f2",
+    "03": "c7d167d9823d014e26c86ab94d01613c6da675d4",
+    "04": "fa19cc5e4b029b1c4ec8d23333984fbc3bfa5623",
+    "05": "8f7618ec5cc85b5eb7de6b7bba9a8c96677b579d",
+    "06": "971eed4610d1240d7925876daa314490d32ad133",
+    "12": "431749b08da58a1e949edc17fe7bf4389c28d59b",
+    "14": "64b937f0cddfe6ec9fb255424829a3d8263532df",
+    "16": "4bc56aa36be6443fbc1fd060ded1ce24a792353a",
+    "17": "e93c27b7dc161d2d2462e21b7e508cf629834d9c",
+    "19": "318890bbd63a515648942e2e5cf4ab39ff31369d",
+    "22": "7dd9d85a533ad26548dd66abe4e808ff6eca6a6b",
+    "23": "4b9d546125bafad69dbad2c6b6880a8caa3f3d26",
+    "28": "d44c0ad38e3494b61d8668681d1941015e223b94",
+    "35": "097f997efa541b652909cc2ab33efa3c86f76005"
+  },
+  "nominal_parity": 20,
+  "geometry_fit_pool": [
+    "nominal",
+    "train_consensus"
+  ],
+  "decision_order": "fixed development selection then held-video rejection",
+  "accepted_models": [],
+  "qualified_model_scope": "camera-plane observables only",
+  "official_racetimer_video_results": 0,
+  "branch35_video_results": 0,
+  "branch35_host_regression": {
+    "source_commit": "097f997efa541b652909cc2ab33efa3c86f76005",
+    "legacy_compared_samples": 638280,
+    "legacy_parity": 560,
+    "onboard_ir": 4180,
+    "direct_safety": 10,
+    "finish": 24,
+    "panel": 16,
+    "direct_reversals": 3440,
+    "minimum_direct_off_ms": 10.0,
+    "direct_violations": 0
+  },
+  "sg": {
+    "fps": 30,
+    "position_window": 13,
+    "axis_window": 11,
+    "polynomial": 2
+  },
+  "recording": "source unmodified; 1ms controller / 30Hz camera interpolation",
+  "scoring": {
+    "ordered_reference": "unmodified centerline, aperture and sequence",
+    "mask": "geometry changes only mock IR optics",
+    "supplied_consensus": "descriptive, excluded from fit and held-out adoption",
+    "width_sensitivity": "same physical scale and finish, original optical tape edges moved by a 5x5 morphology",
+    "v15": "alternate angular geometry audit only",
+    "legacy_12_and_14_exit": "zero-counter fallback"
+  },
+  "development_candidate_count": 54,
+  "fresh_video_fit_results": [
+    {
+      "model": "range_29",
+      "geometry": "nominal",
+      "train_loss": 2.708105746390517,
+      "holdout_loss": 4.134733791973983,
+      "train_improvement_percent": 12.773988292322814,
+      "holdout_improvement_percent": -31.238623541799416,
+      "worst_holdout_group": 4.907410084351215,
+      "worst_holdout_video": 4.907410084351215,
+      "holdout_coverage": 0.5263157894736842,
+      "accepted": 0,
+      "reason": "holdout_gain_coverage_or_worst_group_failed"
+    },
+    {
+      "model": "range_23_r3",
+      "geometry": "nominal",
+      "train_loss": 2.6832698378203137,
+      "holdout_loss": 3.333964278787793,
+      "train_improvement_percent": 13.573933883296416,
+      "holdout_improvement_percent": -5.821778353654911,
+      "worst_holdout_group": 3.9587610178575305,
+      "worst_holdout_video": 3.9587610178575305,
+      "holdout_coverage": 0.8947368421052632,
+      "accepted": 0,
+      "reason": "holdout_gain_coverage_or_worst_group_failed"
+    },
+    {
+      "model": "range_04",
+      "geometry": "train_consensus",
+      "train_loss": 2.7974859665312235,
+      "holdout_loss": 3.6292686315056732,
+      "train_improvement_percent": 9.89511986599964,
+      "holdout_improvement_percent": -15.194893704351841,
+      "worst_holdout_group": 4.493150045734699,
+      "worst_holdout_video": 4.493150045734699,
+      "holdout_coverage": 0.631578947368421,
+      "accepted": 0,
+      "reason": "holdout_gain_coverage_or_worst_group_failed"
+    },
+    {
+      "model": "range_23_r1",
+      "geometry": "nominal",
+      "train_loss": 2.770287228039533,
+      "holdout_loss": 3.31982931092911,
+      "train_improvement_percent": 10.771170398838807,
+      "holdout_improvement_percent": -5.373127045272738,
+      "worst_holdout_group": 4.0803041934634905,
+      "worst_holdout_video": 4.0803041934634905,
+      "holdout_coverage": 0.8947368421052632,
+      "accepted": 0,
+      "reason": "holdout_gain_coverage_or_worst_group_failed"
+    }
+  ]
+}

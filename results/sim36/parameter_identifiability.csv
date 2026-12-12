@@ -1,0 +1,19 @@
+quantity,unit,identifiability,tested_min,tested_max,retained_min,retained_max,train_video_groups,holdout_videos,reason,needed_measurement
+map_top_px_s,px/s,conditional_composite,852.1500000000001,1479.75,,,4,4,top_speed_m_s / map_m_per_px,동기화한 PWM 300·399 직진 계측
+yaw_per_map_px,rad/map_px,conditional_composite,0.003872,0.008028,,,4,4,turn_efficiency * map_m_per_px / wheel_track_m,회전 중 실제 휠 속도와 각도
+curved_drag,fraction,conditional_assumption,0.0,0.67,,,4,4,선회 중 속도 저하와 미끄러짐·스티어링 상태를 혼동,직선·곡선 PWM과 엔코더 동시 계측
+xy_ratio,ratio,conditional_geometry,0.86,1.16,,,4,4,종이 사진 호모그래피와 실제 바닥 x/y 비율,바닥에서 독립적인 두 축 길이
+rise_ms,ms,not_separately_identified,43.233333,114.766667,,,4,4,모터 응답과 실제 PWM 시작을 30 Hz 영상에서 분리하기 어려움,고정 PWM 시작·정지와 동기화한 로그
+fall_ms,ms,not_separately_identified,31.85,81.15,,,4,4,저속 PWM·정지 반응과 카메라 스무딩을 분리하기 어려움,PWM 적용·정지와 시간 동기화
+coast_ms,ms,not_separately_identified,56.283333,130.716667,,,4,4,무출력과 자연 감속의 실제 시각 미계측,모터 적용 PWM 0과 바퀴 속도
+yaw_ms,ms,not_separately_identified,20.7,61.3,,,4,4,축 모호성·모터 응답과 결합,동기화 각도 및 실제 휠 속도
+skid,fraction,not_separately_identified,0.124333,0.375667,,,4,4,유효 윤거와 선회 효율에 결합,곡선의 치수와 좌우 속도/몸체 회전
+deadband,PWM,not_separately_identified,48,84,,,4,4,배터리·부하·노면·가속 시정수와 결합,정지에서 PWM 단계별 시작점
+pitch_px,map_px,conditional_optics,15.15,23.85,,,4,4,센서 pitch와 가상 스케일의 비율,각 센터 간 거리
+fore_px,map_px,conditional_optics,46.55,78.45,,,4,4,차축에서 센서 바까지의 거리를 가상 스케일로 나눈 값,차축·센서 바 위치
+map_m_per_px,m/px,not_identifiable,,,,,4,4,스케일 게이지. 영상의 종이 좌표에는 실제 거리 정보 없음,바닥 1m 눈금과 테이프 폭
+top_speed_m_s,m/s,not_identifiable,,,,,4,4,map_top_px_s와 실제 스케일의 곱,고정 PWM 399 정속의 실거리/시간
+wheel_track_m,m,not_identifiable,,,,,4,4,turn_efficiency와 동시에 변하면 동일 yaw 식,좌우 휠 중심 간 거리와 턴 전후 계측
+turn_efficiency,fraction,not_identifiable,,,,,4,4,유효 윤거·skid와 결합,보정된 휠 속도·차체 각속도
+wheel_diameter_and_cpr,mm/counts_per_rev,not_identifiable,,,,,4,4,실제 카운터/플래시 로그 없음,1m 카운트와 회전당 카운트
+camera_and_chassis_offset,map_px,not_identifiable,,,,,4,4,렌즈·높이·차체 중심 투영의 오차 구분 불가,바닥 기준점 4개 이상과 바닥 접촉선

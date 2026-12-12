@@ -1,0 +1,33 @@
+{
+  "before_holdout": true,
+  "training_groups": {
+    "V17": "lap_04_05",
+    "V18": "lap_04_05",
+    "V03": "carry_22",
+    "V09": "progressive_14",
+    "V12": "fast_response_19",
+    "V13": "ramp_02"
+  },
+  "holdout_videos": [
+    "V06",
+    "V14",
+    "V19",
+    "V11"
+  ],
+  "finalist_names": [
+    "range_29",
+    "range_23_r3",
+    "range_04",
+    "range_23_r1"
+  ],
+  "train_mean_gain_min": 0.025,
+  "holdout_mean_gain_min": 0.02,
+  "worst_group_relative_limit": 1.05,
+  "baseline_coverage_fraction_min": 0.85,
+  "training_scope": [
+    "V17",
+    "V18",
+    "V03",
+    "V09"
+  ]
+}

@@ -37,9 +37,10 @@ def cases(config):
     return {name: replace(config, **values) for name, values in variants.items()}
 
 
-def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=None, encoder=None, optics_mask=None):
+def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=None, encoder=None,
+              optics_mask=None, vehicle_factory=Vehicle, observe_pose=None):
     config.validate()
-    car = Vehicle(config, track.start)
+    car = vehicle_factory(config, track.start)
     truth, audit = Evaluation(track), ReversalAudit()
     trace = []
     last_raw = last_tick = -1
@@ -78,6 +79,8 @@ def run_trial(libraries, mode, name, config, track, *, trace_ms=None, candidate=
                 next_score = ms + 4
                 if encoder:
                     encoder.observe(ms, raw, control, truth, car.mpp)
+            if observe_pose is not None:
+                observe_pose(ms, car, raw, control, channels)
             if measure_course:
                 if phase_event:
                     if control.phase in COURSE_WINDOWS:

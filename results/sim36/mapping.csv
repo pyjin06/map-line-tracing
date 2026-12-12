@@ -1,0 +1,23 @@
+video,split,group,track,controller,mapping,actual_hex_verified,official_timer_verified,visual_route,visual_end,event_label,chassis_cross_s,nominal_sensor_lap_s,nominal_sensor_finish,allocated_to_development
+V01,diagnostic,V01,rounded,,branch_unknown,0,0,0,bottom_lefts,bottom-left departure; returns on departure straight,,,,0
+V02,diagnostic,V02,rounded,,branch_unknown,0,0,0,upper_u,stops beside adjacent return line at upper U,,,,0
+V03,train,carry_22,rounded,22-FIELD_CARRY_20,filename_inferred,0,0,1,home_straight,top loop traversed; approaches finish; filename failed; sensor timer unknown,,5.80800,on_finish,1
+V04,diagnostic,V04,rounded,16-default,partial_observation,0,0,0,lower_exit,departs outward near right straight; initial bottom cropped,,,none,0
+V05,diagnostic,V05,rounded,17-default,filename_inferred,0,0,0,top_lefts,overshoots top bend; picked up,,,none,0
+V06,holdout,V06,rounded,22-FIELD_MAX_21,filename_inferred,0,0,0,upper_u,stops beside adjacent return line at upper U,,,none,0
+V07,diagnostic,V07,rounded,23-FIELD_MAX_21,mode_unknown,0,0,0,lower_u,"stops in lower U, clip ends",,,none,0
+V07,diagnostic,V07,rounded,23-FIELD_PURPLE_RELAY,mode_unknown,0,0,0,lower_u,"stops in lower U, clip ends",,9.03600,on_finish,0
+V08,diagnostic,V08,rounded,12-default,conditional_zero_counter,0,0,0,upper_u,stops beside adjacent return line at upper U,,,none,0
+V09,train,progressive_14,rounded,14-FIELD_PROGRESSIVE,filename_inferred,0,0,1,home_straight,full geometric route; finishes near stripe,,9.24000,on_finish,1
+V10,diagnostic,V10,rounded,14-FIELD_EXIT,conditional_zero_counter,0,0,0,upper_u,stops beside adjacent return line at upper U,,,none,0
+V11,holdout,V11,rounded,14-FIELD_SENSOR,partial_observation,0,0,0,upper_u,stops beside adjacent return line at upper U; clip starts midrun,,,none,0
+V12,train,fast_response_19,rounded,19-default,filename_inferred,0,0,0,upper_u,stops beside adjacent return line at upper U,,9.61600,on_finish,1
+V13,train,ramp_02,rounded,02-default,filename_inferred,0,0,0,upper_u,stops beside adjacent return line at upper U,,8.74000,on_finish,1
+V14,holdout,V14,rounded,22-FIELD_MAP_05,filename_inferred,0,0,0,upper_u,stops beside adjacent return line at upper U; filename says success; criterion unknown,,8.80800,on_finish,0
+V15,diagnostic,V15,alternate_angular,28-FIELD_STRIPE_390,alternate_layout,0,0,0,bottom_lefts,stops near lower-right bend; distinct angular layout,,,none,0
+V15,diagnostic,V15,alternate_angular,28-FIELD_MAX_21,alternate_layout,0,0,0,bottom_lefts,stops near lower-right bend; distinct angular layout,,,none,0
+V15,diagnostic,V15,alternate_angular,28-FIELD_STRIPE_GUARD,alternate_layout,0,0,0,bottom_lefts,stops near lower-right bend; distinct angular layout,,,none,0
+V16,diagnostic,V16,rounded,03-default,partial_observation,0,0,0,upper_u,stops beside adjacent return line at upper U; clip starts midrun,,8.74000,on_finish,0
+V17,train,lap_04_05,rounded,04-default,filename_inferred,0,0,1,home_straight,full geometric lap; crosses finish stripe,16.58921,8.74000,on_finish,1
+V18,train,lap_04_05,rounded,05-default,filename_inferred,0,0,1,home_straight,full geometric lap; crosses finish stripe,16.75808,8.80800,on_finish,1
+V19,holdout,V19,rounded,06-default,filename_inferred,0,0,0,upper_u,stops beside adjacent return line at upper U,,,none,0
