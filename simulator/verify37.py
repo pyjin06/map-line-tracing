@@ -87,6 +87,8 @@ def bench(libs):
     fixture = {}
     for profile, pair in enumerate(((200,200),(300,300),(399,399),(200,300),(300,200))):
         with controller(libs,"37") as ctrl:
+            wire = Wire(ctrl)
+            wire.lib.sim_trace_boot(1,0)
             t = 0
             def push(ms, keys=0):
                 nonlocal t
@@ -105,7 +107,6 @@ def bench(libs):
             powered = [p for p in run if p != (0,0)]
             assert len(powered)==(1250 if profile<3 else 650) and set(powered)=={pair}
             assert run[-1]==(0,0) and ctrl.sample.finish==0
-            wire=Wire(ctrl)
             state,frame=wire.request("STATUS",5000)
             assert state[44:48]==bytes((128+profile,3,0,10))
             assert len(state)==68

@@ -145,7 +145,9 @@ function Save-T37($Info, [IO.MemoryStream]$Bytes, [string]$Directory) {
             [BitConverter]::ToUInt16($payload, $i+12), [BitConverter]::ToUInt16($payload, $i+14),
             [BitConverter]::ToUInt16($payload, $i+16), [BitConverter]::ToUInt16($payload, $i+18),
             $payload[$i+21], $payload[$i+22], [int][bool]($flags -band 8), [int][bool]($flags -band 2),
-            $flags, $stop, $Info.Boot, $Info.Run, $Info.Uptime, $Info.Reset,
+            # uptime_ms is retained in the schema. It was sampled at download,
+            # so putting it in a row would change the CSV for the same run.
+            $flags, $stop, $Info.Boot, $Info.Run, '', $Info.Reset,
             $Info.SampleDrops, $Info.EventDrops, $Info.PeakCycles
         ) -join ','))
     }

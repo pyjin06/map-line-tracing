@@ -1,4 +1,4 @@
-param([string]$Fixture)
+param([string]$Fixture, [string]$STLinkCapture)
 . (Join-Path $PSScriptRoot '../tools/Receive-FieldTelemetry.ps1') -AsLibrary
 
 $packets = Get-Content -Raw -LiteralPath $Fixture | ConvertFrom-Json
@@ -30,6 +30,16 @@ function Mock-Link($Frames) {
     return $fake
 }
 
+function File-Digest([string]$Path) {
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try {
+        $absolute = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+        return ([BitConverter]::ToString($hash.ComputeHash([IO.File]::ReadAllBytes($absolute)))).Replace('-', '')
+    } finally {
+        $hash.Dispose()
+    }
+}
+
 $link = Mock-Link $frames
 $ping = Read-Identity (Invoke-T37 $link 'PING' 'P').Data
 $status = Read-Status (Invoke-T37 $link 'STATUS' 'S').Data
@@ -53,6 +63,27 @@ try {
         @($rows | Where-Object stop_reason -EQ 'METER_DONE').Count -lt 1 -or
         @($rows | Where-Object applied_left -EQ '200').Count -lt 1) { throw 'CSV data or duplicate check failed.' }
     Write-Host 'PC receiver passed CRC recovery, changed handle, cursor resume and CSV deduplication.'
+    if ($STLinkCapture) {
+        $snapshot = Get-Content -Raw -LiteralPath $STLinkCapture | ConvertFrom-Json
+        $ram = [IO.MemoryStream]::new([Convert]::FromBase64String($snapshot.payload))
+        $distinct = Join-Path $folder 'independent-swd'
+        $null = [IO.Directory]::CreateDirectory($distinct)
+        try {
+            $swd = Save-T37 $snapshot.info $ram $distinct
+            $swdHash = File-Digest $swd
+            if ($swdHash -ne (File-Digest $one) -or
+                (Split-Path -Leaf $swd) -cne (Split-Path -Leaf $one)) {
+                throw 'UART and SWD did not produce identical CSV bytes and run filename.'
+            }
+            $existing = Save-T37 $snapshot.info $ram $folder
+            if ($existing -cne $one -or @(Get-ChildItem -LiteralPath $folder -Filter '*.csv').Count -ne 1) {
+                throw 'Cross-transport duplicate CSV.'
+            }
+            Write-Host "UART and SWD CSV byte parity and duplicate prevention passed. CSV SHA-256 $swdHash"
+        } finally {
+            $ram.Dispose()
+        }
+    }
 } finally {
     $bytes.Dispose()
 }

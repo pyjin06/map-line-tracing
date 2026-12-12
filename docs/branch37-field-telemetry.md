@@ -1,5 +1,7 @@
 # 37번 주행 로그와 물리 계측
 
+ST-LINK로 RAM의 같은 로그를 읽는 방법도 있다. UART 케이블과 COM 포트가 필요 없으며, 처음 빌드한 37번 HEX·ELF·MAP을 그대로 사용한다. [ST-LINK 직접 추출 가이드](branch37-stlink.md)
+
 ## 현장에서 하는 순서
 
 1. `Core\tests\out\firmware37\LED_test.hex`를 올린다. 프로그래밍을 끝내고 **STM32CubeProgrammer와 시리얼 모니터를 닫는다.** 둘이 같은 COM 포트를 동시에 열 수 없다. 펌웨어가 실행되는 일반 부트 상태를 사용한다. [경로와 해시](../results/telemetry37/hex_manifest.json)
