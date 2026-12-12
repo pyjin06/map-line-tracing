@@ -42,6 +42,7 @@
 
 /* USER CODE BEGIN Includes */
 
+#include <string.h>
 #include "race_timer.h"
 #include "field_trial.h"
 #include "fast_drive.h"
@@ -49,6 +50,7 @@
 #include "course_trial.h"
 #include "course_control.h"
 #include "field35.h"
+#include "telemetry37.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -131,6 +133,12 @@ static unsigned course_action;
 static MotorSide left_motor, right_motor;
 static bool timer_was_running, finish_latched, finish_armed;
 static uint32_t run_started_at;
+static uint8_t applied_action37;
+static struct {
+    uint32_t chord_at, button_at, started, tick;
+    uint8_t profile, state, buttons, stable;
+    bool chord, released;
+} meter37;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -232,6 +240,7 @@ static void drive(int left, int right) {
     }
     applied_left34=left;
     applied_right34=right;
+    applied_action37=(uint8_t)diagnostic;
 }
 
 static void motor_stop(void) { drive(0, 0); }
@@ -243,6 +252,145 @@ static uint8_t raw_sensors(void) {
            ((f & GPIO_PIN_13) ? 0U : 4U) |
            ((f & GPIO_PIN_15) ? 0U : 2U) |
            ((g & GPIO_PIN_0) ? 0U : 1U);
+}
+
+#if defined(STM32F103xE)
+// Startup zeroes .bss only. The pair detects uninitialized SRAM.
+static volatile uint32_t reboot37[2] __attribute__((section(".noinit"), used));
+
+static void telemetry_boot37(void) {
+    uint32_t id[3]={HAL_GetUIDw0(), HAL_GetUIDw1(), HAL_GetUIDw2()};
+    uint32_t reset=RCC->CSR & 0xFE000000U;
+    uint32_t boot=reboot37[0];
+    if ((boot ^ reboot37[1]) != 0x8AB76C35U || ++boot == 0) boot=1;
+    reboot37[0]=boot;
+    reboot37[1]=boot ^ 0x8AB76C35U;
+    __HAL_RCC_CLEAR_RESET_FLAGS();
+    tl37_init(id,boot,reset);
+}
+
+static void telemetry_uart37(uint32_t now) {
+    // USART error flags clear by reading SR, then DR. No HAL receive state,
+    // interrupts, DMA, waits or pin changes are needed for USB reconnection.
+    uint32_t status=USART1->SR;
+    if (status & (USART_SR_RXNE|USART_SR_PE|USART_SR_FE|USART_SR_NE|USART_SR_ORE)) {
+        uint8_t byte=(uint8_t)USART1->DR;
+        if (status & 15U) tl37_fault(status & 15U);
+        else tl37_rx((char)byte,now);
+    }
+    if ((status & USART_SR_TXE) && tl37_tx_ready()) USART1->DR=(uint8_t)tl37_tx();
+}
+#else
+static void telemetry_boot37(void) {
+    const uint32_t id[3]={0};
+    tl37_init(id,1,0);
+}
+static void telemetry_uart37(uint32_t now) { (void)now; }
+#endif
+
+static void telemetry_row37(uint32_t now, uint8_t raw, int left, int right, uint8_t stage,
+                            uint8_t flags, uint8_t stop) {
+#if defined(STM32F103xE)
+    uint32_t began=DWT->CYCCNT;
+#endif
+    if (applied_action37 & R35_ENCODER) flags |= TL37_ENCODER;
+    if (stop || tl37_due(now,stage,applied_action37,flags)) {
+        Trace37 row={
+            .req_left=(int16_t)left, .req_right=(int16_t)right,
+            .applied_left=(int16_t)applied_left34, .applied_right=(int16_t)applied_right34,
+            .ir=raw, .stage=stage, .action=applied_action37, .flags=flags
+        };
+        counters34(row.counts);
+        tl37_record(now,row,stop);
+    }
+#if defined(STM32F103xE)
+    tl37_cost(DWT->CYCCNT - began);
+#endif
+}
+
+// Bench starts only after a local chord and a separate KEY3 press/release.
+// Local controls and the existing RaceTimer start always outrank telemetry.
+enum { M37_MENU = 1, M37_TEST, M37_PRE = 250, M37_COAST = 750 };
+
+static bool meter_service37(uint32_t now) {
+    static const struct { int16_t left, right; uint16_t duration; } plans[]={
+        {200,200,1250}, {300,300,1250}, {399,399,1250}, {200,300,650}, {300,200,650}
+    };
+    unsigned keys=0;
+    if (HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_4)==GPIO_PIN_RESET) keys|=1U;
+    if (HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_5)==GPIO_PIN_RESET) keys|=2U;
+#if defined(STM32F103xE)
+    if (HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_3)==GPIO_PIN_RESET) keys|=4U;
+#endif
+    if (!meter37.state) {
+        if (keys!=3U || encoder_service34.active) {
+            meter37.chord=false;
+            return false;
+        }
+        if (!meter37.chord) {
+            meter37.chord=true;
+            meter37.chord_at=now;
+        }
+        if (now-meter37.chord_at>=1500U) {
+            meter37.state=M37_MENU;
+            meter37.stable=meter37.buttons=3;
+            meter37.button_at=now;
+            meter37.released=false;
+            meter37.profile=0;
+        }
+        return meter37.state!=0;
+    }
+    unsigned idx=meter37.profile;
+    if (meter37.state==M37_TEST) {
+        uint32_t elapsed=now-meter37.started;
+        unsigned end=M37_PRE+plans[idx].duration;
+        if (keys || elapsed>=end+M37_COAST) {
+            motor_stop();
+            telemetry_row37(now,raw_sensors(),0,0,0,0,keys ? TL37_METER_ABORT : TL37_METER_DONE);
+            meter37.state=M37_MENU;
+            meter37.released=false;
+            meter37.buttons=meter37.stable=(uint8_t)keys;
+            meter37.button_at=now;
+        } else if (meter37.tick!=now) {
+            meter37.tick=now;
+            bool powered=elapsed>=M37_PRE && elapsed<end;
+            int left=powered ? plans[idx].left : 0;
+            int right=powered ? plans[idx].right : 0;
+            drive(left,right);
+            turn_on_led(powered ? LED_WHITE : elapsed<M37_PRE ? LED_YELLOW : LED_CYAN);
+            telemetry_row37(now,raw_sensors(),left,right,powered ? 2 : elapsed<M37_PRE ? 1 : 3,
+                            powered ? TL37_DRIVING : 0,0);
+        }
+        return true;
+    }
+
+    if (keys!=meter37.buttons) {
+        meter37.buttons=(uint8_t)keys;
+        meter37.button_at=now;
+    }
+    if (now-meter37.button_at>=35U && (keys!=meter37.stable || (!keys && !meter37.released))) {
+        unsigned previous=meter37.stable;
+        meter37.stable=(uint8_t)keys;
+        if (meter37.released && (keys==3U || keys&4U)) {
+            memset(&meter37,0,sizeof(meter37));
+            lock33(&panel,now);
+        } else if (!keys) {
+            if (meter37.released && previous==1U) meter37.profile=(uint8_t)((idx+1U)%5U);
+            if (meter37.released && previous==2U) {
+                meter37.state=M37_TEST;
+                meter37.started=meter37.tick=now;
+                tl37_begin(now,(uint8_t)(128U+idx));
+                telemetry_row37(now,raw_sensors(),0,0,1,TL37_START,0);
+            }
+            meter37.released=true;
+        }
+    }
+    motor_stop();
+    if (meter37.state==M37_MENU) {
+        unsigned pulse=now%1600U;
+        turn_on_led(pulse/180U<=meter37.profile && pulse%180U<85U ? LED_PURPLE : 0);
+    }
+    return true;
 }
 
 static void update_panel(uint32_t now) {
@@ -347,6 +495,7 @@ int main(void)
   if (RaceTimer_Init(&htim6,&hi2c1)!=HAL_OK) Error_Handler();
   last_control=HAL_GetTick();
   lock33(&panel, last_control);
+  telemetry_boot37();
   /* USER CODE END 2 */
 
   /* USER CODE BEGIN WHILE */
@@ -358,14 +507,22 @@ int main(void)
     bool timer_running = RaceTimer_IsRunning();
     uint32_t now = HAL_GetTick();
     if (!timer_running) {
+        if (meter37.state==M37_TEST) {
+            meter_service37(now);
+            continue;
+        }
         course_action = 0;
         encoder_action34 = 0;
         race_action35 = 0;
         motor_stop();
-        if (timer_was_running) lock33(&panel, now);
+        if (timer_was_running) {
+            lock33(&panel, now);
+            if (!finish_latched) telemetry_row37(now,raw_sensors(),0,0,local35.stage,0,TL37_TIMER_STOP);
+        }
         timer_was_running = false;
         finish_latched = false;
-        update_panel(now);
+        if (!meter_service37(now)) update_panel(now);
+        if (meter37.state!=M37_TEST) telemetry_uart37(now);
         continue;
     }
     if (finish_latched) {
@@ -373,8 +530,12 @@ int main(void)
         continue;
     }
 
-    if (!timer_was_running) {
+    bool starting = !timer_was_running;
+    if (starting) {
+        if (meter37.state) motor_stop();
+        memset(&meter37,0,sizeof(meter37));
         start_run(now);
+        tl37_begin(now,(uint8_t)run_settings.mode);
         last_sprint_mask = UINT8_MAX;
         last_control = now - 1U;
     }
@@ -398,6 +559,7 @@ int main(void)
         diag33.finish_called=true;
         RaceTimer_Finish();
         motor_stop();
+        telemetry_row37(now,raw,0,0,local35.stage,TL37_FINISH_CALL,TL37_FINISH);
         continue;
     }
 
@@ -441,6 +603,8 @@ int main(void)
             diag_sensor33(&diag33,now,raw,course.phase,course.fault,course_action);
         }
         drive(command.left, command.right);
+        telemetry_row37(now,raw,command.left,command.right,local35.stage,
+                        (finish_armed ? TL37_ARMED : 0) | (starting ? TL37_START : 0),0);
         turn_on_led(!raw ? LED_RED : command.side ? LED_YELLOW : LED_GREEN);
     }
   }

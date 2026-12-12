@@ -46,17 +46,22 @@ def build_controller(output, commit, generation, headers, *, tuner, adapter_name
         folder = (output / label).resolve()
         folder.mkdir(parents=True, exist_ok=True)
         extract(commit, folder, None)
+        extra_sources = []
+        if '#include "telemetry37.h"' in (folder / "firmware.inc").read_text(encoding="utf-8"):
+            trace_source = folder / "telemetry37.c"
+            trace_source.write_bytes(source_bytes(commit, "Src/telemetry37.c"))
+            extra_sources.append(str(trace_source))
         for header in headers:
             (folder/header).write_bytes(source_bytes(commit, f"Inc/{header}"))
         target = folder / ("controller.dll" if os.name == "nt" else "controller.so")
         if Path(tool).stem.lower() == "cl":
             define = [f"/DOPTIMIZE{generation}"] if label==tuned else []
             command = [tool, "/nologo", "/LD", "/O2", "/std:c11", "/utf-8", *define,
-                       f"/I{folder}", f"/I{TESTS}", str(adapter), f"/Fe:{target}"]
+                       f"/I{folder}", f"/I{TESTS}", str(adapter), *extra_sources, f"/Fe:{target}"]
         else:
             define = [f"-DOPTIMIZE{generation}"] if label==tuned else []
             command = [tool, "-shared", "-fPIC", "-O2", "-std=gnu11", *define,
-                       f"-I{folder}", f"-I{TESTS}", str(adapter), "-o", str(target)]
+                       f"-I{folder}", f"-I{TESTS}", str(adapter), *extra_sources, "-o", str(target)]
         subprocess.run(command, cwd=folder, env=env, check=True)
         libs[label] = target
     return libs
