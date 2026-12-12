@@ -1,0 +1,14 @@
+{
+  "base_commit": "67624e1a8a0c8349dec1a05f0d173497dd1d212b",
+  "track_sha256": {
+    "track.json": "066d323903136c25456f33ad9bd9e41a1690b51f04e71fc207019d832230af2a",
+    "sensor_mask.png": "5f67dd9393c531334b9d8e38d1f3c7ae13566ad6f51666582b843d3e6c671d79",
+    "race_line_mask.png": "c1b05185eaf4e69df69a7fc37340144b4dfaa60f4a4bdd97230d54eae9b1e6e3",
+    "finish_mask.png": "09d6d9e7293d54f3b2993e771824c531ebbae20f86e3277edd9ac1a6b95a7994",
+    "centerline.csv": "d2320a187bd41c277458312971679d34f3cff86bf50f2ab0b227e4d822295917"
+  },
+  "narrow_upper_mask_sha256": "766cdad19085aa4ff89f9ac4cd3fe2f85eec993afe592c493e1a200e8f653f8d",
+  "track_scoring_uses_original": true,
+  "candidate_only_build": true,
+  "hardware_track_runs": 0
+}

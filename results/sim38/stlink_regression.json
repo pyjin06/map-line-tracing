@@ -1,0 +1,22 @@
+{
+  "flash_bytes_checked": 27504,
+  "actual_elf_map_symbols": 16,
+  "row_size": 24,
+  "samples": 226,
+  "events": 4,
+  "run_identification_sha256": "24f4cf4e0b8996e6df2d97f31c3a7e906c707d5df20c7d1278aab4c093e8e930",
+  "csv_sha256": "c02197288fe58a97aea41a208b22377df1f448d561e536cca0cbedf26955f280",
+  "csv_identical": true,
+  "deduplication": true,
+  "wrong_address_rejected": true,
+  "wrong_firmware_rejected": true,
+  "invalid_counts_rejected": true,
+  "active_run_rejected": true,
+  "no_run_rejected": true,
+  "partial_read_rejected": true,
+  "terminal_event_checked": true,
+  "inconsistent_ram_rejected": true,
+  "interrupted_swd_and_retry": true,
+  "reboot_or_target_change_rejected": true,
+  "physical_target_tested": false
+}

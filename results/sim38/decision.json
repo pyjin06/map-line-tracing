@@ -1,0 +1,68 @@
+{
+  "qualified": [],
+  "baseline": "U-TURN",
+  "qualification": [
+    {
+      "mode": "launch-only",
+      "shared_entry": 12,
+      "paired_median_outside_px": 0.101,
+      "paired_p90_outside_px": 1.823,
+      "common_finishes": 8,
+      "median_paired_ms": -35.0,
+      "valid_gains": 0,
+      "valid_losses": 0,
+      "paired_median_recovery_ms": 0.0,
+      "decision": "finish_adjacent_or_departure_regressed"
+    },
+    {
+      "mode": "time-430",
+      "shared_entry": 12,
+      "paired_median_outside_px": -2.282,
+      "paired_p90_outside_px": 0.505,
+      "common_finishes": 8,
+      "median_paired_ms": 31.5,
+      "valid_gains": 0,
+      "valid_losses": 0,
+      "paired_median_recovery_ms": 0.0,
+      "decision": "finish_adjacent_or_departure_regressed"
+    },
+    {
+      "mode": "odometry-415",
+      "shared_entry": 12,
+      "paired_median_outside_px": -0.992,
+      "paired_p90_outside_px": 0.0,
+      "common_finishes": 8,
+      "median_paired_ms": 0.0,
+      "valid_gains": 0,
+      "valid_losses": 0,
+      "paired_median_recovery_ms": 0.0,
+      "decision": "first_corner_gain_not_robust"
+    },
+    {
+      "mode": "trend-settle",
+      "shared_entry": 12,
+      "paired_median_outside_px": 0.0,
+      "paired_p90_outside_px": 0.0,
+      "common_finishes": 8,
+      "median_paired_ms": -28.5,
+      "valid_gains": 0,
+      "valid_losses": 0,
+      "paired_median_recovery_ms": 0.0,
+      "decision": "finish_adjacent_or_departure_regressed"
+    },
+    {
+      "mode": "curve-310",
+      "shared_entry": 12,
+      "paired_median_outside_px": -1.37,
+      "paired_p90_outside_px": 0.525,
+      "common_finishes": 7,
+      "median_paired_ms": 344.0,
+      "valid_gains": 0,
+      "valid_losses": 1,
+      "paired_median_recovery_ms": 0.0,
+      "decision": "finish_adjacent_or_departure_regressed"
+    }
+  ],
+  "representative": "trend-settle",
+  "independent_cases": 12
+}

@@ -1,0 +1,16 @@
+{
+  "base": "d8b31168112e2960c5efc109850d02a65ddc90c3",
+  "parity_samples": 1284030,
+  "reversals": 20296,
+  "minimum_off_ms": 10,
+  "violations": 0,
+  "meter_profiles": 5,
+  "manual_stop": "passed",
+  "uart_faults": "framing/noise/overrun",
+  "wire": "CRC, retry and record retention passed",
+  "capacity_rows": [
+    1900,
+    320
+  ],
+  "pc": "C-generated frames, corrupt/partial response, disconnect/resume, duplicate CSV tested"
+}

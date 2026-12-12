@@ -1,0 +1,37 @@
+{
+  "base_commit": "67624e1a8a0c8349dec1a05f0d173497dd1d212b",
+  "target_image": "37",
+  "new_38_image": false,
+  "build_log": "build.log",
+  "warnings": 0,
+  "translation_units": 22,
+  "hex": {
+    "path": "results/sim38/firmware37/LED_test.hex",
+    "local_existing": "tests/out/firmware37/LED_test.hex",
+    "sha256": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+    "original_sha256": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+    "bytes": 77445,
+    "first_flash_address": "0x8000000",
+    "last_flash_address": "0x8006b6f"
+  },
+  "elf": {
+    "path": "results/sim38/firmware37/LED_test.elf",
+    "local_existing": "tests/out/firmware37/LED_test.elf",
+    "sha256": "15d74a9998863ec59f67029eaaeebd792b6e552a5211551574a9578d40a1ab75",
+    "original_sha256": "15d74a9998863ec59f67029eaaeebd792b6e552a5211551574a9578d40a1ab75",
+    "bytes": 52972
+  },
+  "map": {
+    "path": "results/sim38/firmware37/LED_test.map",
+    "sha256": "68a81b9cc4b996049d1ea2ab62ed123b22f36392cc205449f28f13083ceb9618",
+    "local_existing": "tests/out/firmware37/LED_test.map",
+    "original_sha256": "917ba43e6550ecc21851ab88d7513d279749e4c92839de3bb7a078fb69b05f54",
+    "rebuild_sha256": "48aed1ae3ce19bc858a9484f10a0f30950e9dbf566c2f04951a4a675a2da37d2",
+    "bytes": 160151,
+    "symbol_addresses_unchanged": true,
+    "absolute_paths_normalized": true
+  },
+  "original_35_sha256": "7d69370b15db2c0bd44b2bf164536231c23342709f68848beb6897e6a6e4690d",
+  "stlink_symbols_compared": 16,
+  "stlink_flash_bytes_compared": 27504
+}

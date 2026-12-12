@@ -1,0 +1,11 @@
+{
+  "start_stripe_preserved": true,
+  "timed_first_cap_ms": 430,
+  "maximum_straight_pwm": 399,
+  "no_launch_after_firm_ir": true,
+  "calibrated_odometry_applies": true,
+  "stalled_odometry_disables": true,
+  "uncalibrated_exact_parity_samples": 1000,
+  "reversals": 32,
+  "reversal_violations": 0
+}

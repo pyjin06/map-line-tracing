@@ -37,7 +37,7 @@ def build34(output, commit=None, *, tuner=False, telemetry=False):
                             adapter_name="controller35_host.c" if telemetry else "controller34_host.c")
 
 
-def build_controller(output, commit, generation, headers, *, tuner, adapter_name):
+def build_controller(output, commit, generation, headers, *, tuner, adapter_name, main_override=None):
     tool, env = compiler()
     adapter = Path(__file__).with_name(adapter_name)
     libs = {}
@@ -45,7 +45,7 @@ def build_controller(output, commit, generation, headers, *, tuner, adapter_name
     for label in ((generation,tuned) if tuner else (generation,)):
         folder = (output / label).resolve()
         folder.mkdir(parents=True, exist_ok=True)
-        extract(commit, folder, None)
+        extract(commit, folder, None, main_override=main_override)
         extra_sources = []
         if '#include "telemetry37.h"' in (folder / "firmware.inc").read_text(encoding="utf-8"):
             trace_source = folder / "telemetry37.c"
