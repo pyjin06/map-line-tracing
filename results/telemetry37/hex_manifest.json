@@ -1,0 +1,55 @@
+{
+  "source_commit": "fcab13af786c3ab326ee6d14a5a649e5f923d13d",
+  "mcu": "STM32F103ZE",
+  "clock_hsi_hz": 8000000,
+  "translation_units": 22,
+  "warnings": 0,
+  "hex": {
+    "path": "tests/out/firmware37/LED_test.hex",
+    "sha256": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+    "file_bytes": 77445,
+    "first_flash_address": "0x8000000",
+    "last_flash_address": "0x8006b6f",
+    "reset_handler": "0x8004059",
+    "verified_record_checksums": true
+  },
+  "backups": {
+    "35": {
+      "path": "tests/out/firmware35/LED_test.hex",
+      "sha256": "7d69370b15db2c0bd44b2bf164536231c23342709f68848beb6897e6a6e4690d",
+      "local_bytes_verified": true
+    },
+    "preserved_safe05": {
+      "path": "tests/out/firmware33-safe05/LED_test.hex",
+      "sha256": "2a7889be8487e05713e8e2fa6ffbdbb2e5dd28a7ec804f7d9aab6b632f94c011",
+      "local_bytes_verified": true
+    },
+    "preserved_34": {
+      "path": "tests/out/firmware34/LED_test.hex",
+      "sha256": "32039974dda1d6c636fabc174c77bb461b32d1b343b524fe30aed46ec4c3b56a",
+      "local_bytes_verified": true
+    }
+  },
+  "ram": {
+    "capacity_bytes": 65536,
+    "data_bytes": 12,
+    "bss_bytes": 55772,
+    "boot_journal_noinit_bytes": 8,
+    "buffer_bytes": 53280,
+    "reserved_heap_bytes": 512,
+    "reserved_stack_bytes": 1024,
+    "unallocated_after_linker_reserves_bytes": 8200,
+    "boot_journal_outside_zeroed_bss": true
+  },
+  "recorder": {
+    "row_bytes": 24,
+    "period_ms": 10,
+    "regular_rows": 1900,
+    "initial_window_ms": 19000,
+    "event_rows": 320,
+    "last_event_slot_reserved": true,
+    "latest_runs_retained": 1
+  },
+  "hw_timing": "DWT peak is exported after a run; no attached STM32 timing check",
+  "build_log": "build.log"
+}
