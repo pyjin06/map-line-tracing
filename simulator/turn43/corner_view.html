@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>43-TURN 개별 코너 리플레이</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.55 system-ui,sans-serif; color: #203348; background: #f3f6f7; }
+  body { margin: auto; padding: 24px 16px 40px; max-width: 1080px; }
+  h1, h2 { line-height: 1.25; }
+  h1 { margin: 8px 0 12px; }
+  a { color: #145c9d; }
+  select, button { font: inherit; max-width: 100%; padding: 5px 8px; }
+  img, svg { display: block; max-width: 100%; }
+  .stage { display: grid; grid-template-columns: minmax(250px, 1fr) minmax(330px, 1.45fr); gap: 18px; }
+  .panel { background: white; border: 1px solid #cad6dd; border-radius: 8px; padding: 12px; }
+  #map { width: 100%; height: 395px; background: #fff; }
+  #position { width: 100%; }
+  .series { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  @media (max-width: 720px) { .stage { grid-template-columns: 1fr; } #map { height: 320px; } }
+</style>
+</head>
+<body>
+<header>
+  <nav><a href="report.html">전체 랩</a> · <a href="README.md">분석과 현장 점검</a> · <a href="clock_compound.csv">복합 조건 원본 CSV</a></nav>
+  <h1>43-TURN 개별 코너 리플레이</h1>
+  <p>각 조건에서 시작 위치·각도·바퀴 속도와 코너 전 센서 프리앰블이 같다. 위치와 차체 각속도는 모델 관측값이다.</p>
+</header>
+<label for="episode">주행 선택</label> <select id="episode"></select>
+<p id="summary" aria-live="polite"></p>
+<div class="stage">
+  <section class="panel">
+    <svg id="map" role="img" aria-label="테이프 형상 위 개별 코너 주행 궤적">
+      <image id="mask" x="0" y="0"/>
+      <polyline id="path" fill="none" stroke="#22abcf" stroke-width="3"/>
+      <path id="arrow" fill="#f26432" stroke="white" stroke-width="1"/>
+    </svg>
+    <label for="position">시간</label> <output id="time"></output>
+    <input id="position" type="range" min="0" step="1">
+    <button id="play" type="button">재생</button>
+    <a id="trace" href="clock_compound.csv">시계열 CSV</a>
+  </section>
+  <section class="panel">
+    <h2>PWM과 입력</h2>
+    <svg id="chart" viewBox="0 0 560 194" role="img" aria-label="요청 및 적용 PWM 시간 그래프">
+      <path d="M45 17H550 M45 92H550 M45 167H550" stroke="#c5d0da"/>
+      <g fill="#4b5d6f" font-family="sans-serif" font-size="12"><text x="3" y="21">399</text>
+      <text x="15" y="96">0</text><text x="2" y="171">−399</text><text id="last-time" x="550" y="187" text-anchor="end"></text></g>
+      <g id="lines" fill="none" stroke-width="1.8"></g>
+      <path id="cursor" stroke="#283642" stroke-width="1.5"/>
+    </svg>
+    <div class="series"><span style="color:#345cbe">좌 적용</span><span style="color:#bd5428">우 적용</span>
+    <span style="color:#345cbe">좌 요청 점선</span><span style="color:#bd5428">우 요청 점선</span></div>
+    <dl id="sample"></dl>
+  </section>
+</div>
+<section>
+  <h2>유지 시간 비교</h2>
+  <img src="clock_sweep.svg" width="780" height="370" alt="회전 시작 신호와 유지 시간별 개별 코너 통과 수">
+</section>
+<script>
+  const study=@@DATA@@;
+  const id=name=>document.getElementById(name);
+  const svgNS="http://www.w3.org/2000/svg";
+  const [TRACK,COMMIT,ROTATE,REACQUIRE,EXIT]=["TRACK","COMMIT","ROTATE","REACQUIRE","EXIT"];
+  const phases=[TRACK,COMMIT,ROTATE,REACQUIRE,EXIT];
+  const masks={original:"../../track_model/sensor_mask.png",tape:"../../track_model/sensor_mask.png",
+               upper25:"../sim36/geometry/upper_only.png"};
+  let selected,frames,timer=0,span=1;
+  const fields=Object.fromEntries(study.keys.map((k,i)=>[k,i]));
+  const get=(frame,key)=>frame[fields[key]];
+  const screenX=ms=>45+505*ms/span;
+  const screenY=pwm=>92-pwm*75/399;
+
+  function render(index) {
+    const row=frames[index];
+    const ms=get(row,"ms"),x=get(row,"x_px"),y=get(row,"y_px"),angle=get(row,"heading_deg");
+    id("time").value=`${ms} ms`;
+    id("arrow").setAttribute("d","M11 0L-6 6L-4 0L-6 -6Z");
+    id("arrow").setAttribute("transform",`translate(${x} ${y}) rotate(${angle})`);
+    const axis=screenX(ms);
+    id("cursor").setAttribute("d",`M${axis} 17V167`);
+    const details={"IR 원본":get(row,"ir").toString(2).padStart(4,"0"),
+                   "요청 좌 / 우":`${get(row,"req_left")} / ${get(row,"req_right")}`,
+                   "적용 좌 / 우":`${get(row,"pwm_left")} / ${get(row,"pwm_right")}`,
+                   "회전 상태":phases[get(row,"turn_state")],
+                   "무출력 보호 축":get(row,"protected_sides"),
+                   "실제 차동 적용 누적 ms":get(row,"actual_turn_ms"),
+                   "엔코더 차동 mm/s":get(row,"enc_diff_mm_s"),
+                   "엔코더 신뢰":get(row,"enc_trusted")?"사용 가능":"미보정·낮음",
+                   "모델 yaw °/s":get(row,"yaw_deg_s"),
+                   "회전 부족 오차 °":get(row,"signed_heading_error_deg")};
+    id("sample").replaceChildren(...Object.entries(details).flatMap(([key,value])=>{
+      const term=document.createElement("dt"),definition=document.createElement("dd");
+      term.textContent=key; definition.textContent=value;
+      return [term,definition];
+    }));
+  }
+
+  function stop() { clearInterval(timer); timer=0; id("play").textContent="재생"; }
+
+  function show() {
+    stop();
+    selected=study.episodes[Number(id("episode").value)];
+    frames=selected.frames;
+    const s=selected.summary;
+    span=Math.max(1,get(frames.at(-1),"ms"));
+    const xs=frames.map(r=>get(r,"x_px")),ys=frames.map(r=>get(r,"y_px"));
+    const xa=Math.min(...xs)-37, ya=Math.min(...ys)-37;
+    id("map").setAttribute("viewBox",`${xa} ${ya} ${Math.max(...xs)+37-xa} ${Math.max(...ys)+37-ya}`);
+    id("mask").setAttribute("href",masks[s.geometry]);
+    id("mask").setAttribute("width",study.size[0]); id("mask").setAttribute("height",study.size[1]);
+    id("path").setAttribute("points",xs.map((x,i)=>`${x},${ys[i]}`).join(" "));
+    id("summary").textContent=`${s.passed?`통과 ${s.corner_ms} ms`:"통과 실패"} · 진입 전 바퀴 ${s.approach_m_s} m/s · `+
+      `인접선 ${s.adjacent_events}건 · 반전 ${s.reversal_count}건 · ${s.geometry==="tape"?"폭 변형, 배경 원본":"배경 "+s.geometry}`;
+    id("trace").href=selected.trace;
+    id("position").max=frames.length-1; id("position").value=0;
+    id("last-time").textContent=`${span} ms`;
+    id("lines").replaceChildren(...["req_left","req_right","pwm_left","pwm_right"].map((key,i)=>{
+      const line=document.createElementNS(svgNS,"polyline");
+      line.setAttribute("stroke",i%2?"#bd5428":"#345cbe");
+      if(i<2) line.setAttribute("stroke-dasharray","4 4");
+      line.setAttribute("points",frames.map(r=>`${screenX(get(r,"ms")).toFixed(1)},${screenY(get(r,key)).toFixed(1)}`).join(" "));
+      return line;
+    }));
+    render(0);
+  }
+
+  study.episodes.forEach(({summary:s},i)=>id("episode").add(new Option(`${s.case} / ${s.mode}`,i)));
+  id("episode").addEventListener("change",show);
+  id("position").addEventListener("input",()=>{ stop(); render(Number(id("position").value)); });
+  id("play").addEventListener("click",()=>{
+    if(timer) { stop(); return; }
+    let index=Number(id("position").value);
+    if(index===frames.length-1) index=0;
+    const origin=performance.now()-get(frames[index],"ms");
+    id("play").textContent="일시 정지";
+    timer=setInterval(()=>{
+      while(index+1<frames.length && get(frames[index+1],"ms")<=performance.now()-origin) index++;
+      id("position").value=index; render(index);
+      if(index===frames.length-1) stop();
+    },20);
+  });
+  show();
+</script>
+</body>
+</html>

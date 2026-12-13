@@ -1,0 +1,10 @@
+mode,reference,common,paired_median_ms,added,lost
+U-TURN,U-TURN,15,0,0,0
+B-all,U-TURN,15,4,0,0
+B-0000,U-TURN,15,0,0,0
+B-0110,U-TURN,15,0,0,0
+B-opposite-only,U-TURN,15,0,0,0
+B-lost-center,U-TURN,15,0,0,0
+B-opp-persist,U-TURN,15,0,0,0
+B-opp-strong,U-TURN,15,0,0,0
+B-sequence,U-TURN,15,0,0,0

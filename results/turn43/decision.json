@@ -1,0 +1,84 @@
+{
+  "base": "c859833327046270965f92d7eddd61b7e9df1abc",
+  "frozen_sha256": "a00f539179e2e6357a9b52c5d69ac8154a16764b1832614afa8be23dd40fd756",
+  "holdout_n": 32,
+  "reference": "U-TURN",
+  "adopted": [],
+  "gate": {
+    "common_gain_ms": 100,
+    "normal_gain": 2,
+    "independent_n": 32
+  },
+  "same_case_pairs": [
+    {
+      "mode": "A-encoder-010",
+      "reference": "U-TURN",
+      "common": 12,
+      "paired_median_ms": 27.0,
+      "added": 3,
+      "lost": 1,
+      "accepted": 0,
+      "reasons": "more_departures;fewer_lower_pass"
+    },
+    {
+      "mode": "C-distance32",
+      "reference": "U-TURN",
+      "common": 10,
+      "paired_median_ms": 33.5,
+      "added": 2,
+      "lost": 3,
+      "accepted": 0,
+      "reasons": "more_adjacent;more_departures;fewer_normal;fewer_valid;fewer_lower_pass;fewer_upper_pass;fewer_normal_without_encoder_fault;below_minimum_gain"
+    },
+    {
+      "mode": "E-local-reference",
+      "reference": "U-TURN",
+      "common": 12,
+      "paired_median_ms": 57.5,
+      "added": 3,
+      "lost": 1,
+      "accepted": 0,
+      "reasons": "more_departures;fewer_lower_pass;fewer_upper_pass"
+    },
+    {
+      "mode": "E-course",
+      "reference": "U-TURN",
+      "common": 12,
+      "paired_median_ms": 57.5,
+      "added": 3,
+      "lost": 1,
+      "accepted": 0,
+      "reasons": "more_departures;fewer_lower_pass;fewer_upper_pass"
+    },
+    {
+      "mode": "F-closed-strength",
+      "reference": "U-TURN",
+      "common": 13,
+      "paired_median_ms": 42.0,
+      "added": 3,
+      "lost": 0,
+      "accepted": 0,
+      "reasons": "more_departures"
+    },
+    {
+      "mode": "F-d-rate-trend-combo",
+      "reference": "U-TURN",
+      "common": 11,
+      "paired_median_ms": -420.0,
+      "added": 6,
+      "lost": 2,
+      "accepted": 0,
+      "reasons": "fewer_lower_pass"
+    }
+  ],
+  "course_pair": {
+    "mode": "E-course",
+    "reference": "E-local-reference",
+    "common": 15,
+    "paired_median_ms": 0.0,
+    "added": 0,
+    "lost": 0,
+    "shortened_limits_flag_ms": 23600,
+    "identical_request_applied_finish_runs": 32
+  }
+}

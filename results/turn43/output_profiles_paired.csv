@@ -1,0 +1,10 @@
+mode,reference,common,paired_median_ms,added,lost
+U-TURN,U-TURN,15,0,0,0
+F-captured,U-TURN,15,4,0,0
+F-reverse160,U-TURN,14,0.0,0,1
+F-taper,U-TURN,9,4,0,6
+F-forward-first,U-TURN,13,8,0,2
+F-wheel-rate,U-TURN,15,0,0,0
+F-closed-strength,U-TURN,14,4.0,0,1
+F-inside-release,U-TURN,9,8,0,6
+F-d-rate-trend-combo,U-TURN,15,24,3,0

@@ -1,0 +1,20 @@
+{
+  "base": "c859833327046270965f92d7eddd61b7e9df1abc",
+  "frozen_sha256": "a00f539179e2e6357a9b52c5d69ac8154a16764b1832614afa8be23dd40fd756",
+  "source_sha256": {
+    "simulator/turn43/steering.h": "b26dda5149a052e99ce0b3c67d2924f71fdf78a30e66b3b87ea7e53db70222f3",
+    "simulator/controller43_turn_host.c": "1d83489114984a6b831a79e800974e6d7fcde0fe274b1a83faa3efaf9b4e78bf",
+    "simulator/turn43/bridge.py": "a7c689e385da1460d217787f1ca1fecc500c68eeb7d5eddcdcaae122a5ace48d",
+    "simulator/turn43/lap.py": "40125b7ae6b3c25fd7459b1533972330f4167a559aebbc440a4bca723f49bbab",
+    "simulator/turn43/corner.py": "a8bc3fe3e0f1dc8431b297c562d4ca52bbd87e39a9ee3ad29a1f0fe4e13b0b68",
+    "simulator/turn43/cases.py": "2f3606df0132f8c7c8817bacead5b3fe5d9884c0f928603c6dbfc7992e78b3c7",
+    "track_model/sensor_mask.png": "5f67dd9393c531334b9d8e38d1f3c7ae13566ad6f51666582b843d3e6c671d79",
+    "track_model/race_line_mask.png": "c1b05185eaf4e69df69a7fc37340144b4dfaa60f4a4bdd97230d54eae9b1e6e3",
+    "track_model/centerline.csv": "d2320a187bd41c277458312971679d34f3cff86bf50f2ab0b227e4d822295917",
+    "results/sim36/geometry/upper_only.png": "766cdad19085aa4ff89f9ac4cd3fe2f85eec993afe592c493e1a200e8f653f8d"
+  },
+  "scorer": "existing simulator/experiment.py and simulator/evaluate.py",
+  "control_tick_ms": 1,
+  "truth_tick_ms": 4,
+  "timeout_ms": 32000
+}

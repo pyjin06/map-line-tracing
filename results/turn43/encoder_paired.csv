@@ -1,0 +1,9 @@
+mode,reference,common,paired_median_ms,added,lost
+U-TURN,U-TURN,15,0,0,0
+C-time-matched,U-TURN,15,0,0,0
+C-distance16,U-TURN,15,0,0,0
+C-distance32,U-TURN,15,0,1,0
+C-distance48,U-TURN,15,0,1,0
+C-rate-window,U-TURN,15,0,0,0
+C-joint,U-TURN,15,0,1,0
+C-anticipate,U-TURN,15,0,0,0

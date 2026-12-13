@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 370" role="img" aria-labelledby="title">
+<title id="title">시작 신호와 회전 유지 시간별 개별 코너 통과</title>
+<rect width="780" height="370" fill="#fff"/>
+<g font-family="system-ui, sans-serif" fill="#203348" font-size="13">
+<text x="32" y="32" font-size="21">고정 유지 시간과 개별 코너 통과</text>
+<text x="32" y="54">명목 속도 세 가지와 좁은 상단 U턴 · 19개 동일 시작 상태</text>
+<path d="M75 294.0H720" stroke="#dde5ec"/>
+<text x="65" y="298.0" text-anchor="end">0/19</text>
+<path d="M75 248.4H720" stroke="#dde5ec"/>
+<text x="65" y="252.4" text-anchor="end">4/19</text>
+<path d="M75 202.8H720" stroke="#dde5ec"/>
+<text x="65" y="206.8" text-anchor="end">8/19</text>
+<path d="M75 157.2H720" stroke="#dde5ec"/>
+<text x="65" y="161.2" text-anchor="end">12/19</text>
+<path d="M75 111.6H720" stroke="#dde5ec"/>
+<text x="65" y="115.6" text-anchor="end">16/19</text>
+<path d="M75 77.4H720" stroke="#dde5ec"/>
+<text x="65" y="81.4" text-anchor="end">19/19</text>
+<path d="M75 77.4H720" stroke="#506174" stroke-dasharray="6 5"/>
+<text x="75.0" y="315" text-anchor="middle">0</text>
+<text x="118.0" y="315" text-anchor="middle">10</text>
+<text x="161.0" y="315" text-anchor="middle">20</text>
+<text x="204.0" y="315" text-anchor="middle">30</text>
+<text x="247.0" y="315" text-anchor="middle">40</text>
+<text x="333.0" y="315" text-anchor="middle">60</text>
+<text x="419.0" y="315" text-anchor="middle">80</text>
+<text x="505.0" y="315" text-anchor="middle">100</text>
+<text x="720.0" y="315" text-anchor="middle">150</text>
+<polyline fill="none" stroke="#4056a1" stroke-width="2" points="72.00,77.40 93.50,77.40 115.00,77.40 136.50,77.40 158.00,77.40 201.00,88.80 244.00,88.80 330.00,294.00 416.00,294.00 502.00,294.00 717.00,294.00"/>
+<circle cx="72.00" cy="77.40" r="3.3" fill="#4056a1"><title>ir, 0 ms, 19/19</title></circle>
+<circle cx="93.50" cy="77.40" r="3.3" fill="#4056a1"><title>ir, 5 ms, 19/19</title></circle>
+<circle cx="115.00" cy="77.40" r="3.3" fill="#4056a1"><title>ir, 10 ms, 19/19</title></circle>
+<circle cx="136.50" cy="77.40" r="3.3" fill="#4056a1"><title>ir, 15 ms, 19/19</title></circle>
+<circle cx="158.00" cy="77.40" r="3.3" fill="#4056a1"><title>ir, 20 ms, 19/19</title></circle>
+<circle cx="201.00" cy="88.80" r="3.3" fill="#4056a1"><title>ir, 30 ms, 18/19</title></circle>
+<circle cx="244.00" cy="88.80" r="3.3" fill="#4056a1"><title>ir, 40 ms, 18/19</title></circle>
+<circle cx="330.00" cy="294.00" r="3.3" fill="#4056a1"><title>ir, 60 ms, 0/19</title></circle>
+<circle cx="416.00" cy="294.00" r="3.3" fill="#4056a1"><title>ir, 80 ms, 0/19</title></circle>
+<circle cx="502.00" cy="294.00" r="3.3" fill="#4056a1"><title>ir, 100 ms, 0/19</title></circle>
+<circle cx="717.00" cy="294.00" r="3.3" fill="#4056a1"><title>ir, 150 ms, 0/19</title></circle>
+<text x="31" y="351" fill="#4056a1">ir</text>
+<polyline fill="none" stroke="#b35b18" stroke-width="2" points="74.00,77.40 95.50,77.40 117.00,77.40 138.50,77.40 160.00,77.40 203.00,88.80 246.00,88.80 332.00,294.00 418.00,294.00 504.00,294.00 719.00,294.00"/>
+<circle cx="74.00" cy="77.40" r="3.3" fill="#b35b18"><title>request, 0 ms, 19/19</title></circle>
+<circle cx="95.50" cy="77.40" r="3.3" fill="#b35b18"><title>request, 5 ms, 19/19</title></circle>
+<circle cx="117.00" cy="77.40" r="3.3" fill="#b35b18"><title>request, 10 ms, 19/19</title></circle>
+<circle cx="138.50" cy="77.40" r="3.3" fill="#b35b18"><title>request, 15 ms, 19/19</title></circle>
+<circle cx="160.00" cy="77.40" r="3.3" fill="#b35b18"><title>request, 20 ms, 19/19</title></circle>
+<circle cx="203.00" cy="88.80" r="3.3" fill="#b35b18"><title>request, 30 ms, 18/19</title></circle>
+<circle cx="246.00" cy="88.80" r="3.3" fill="#b35b18"><title>request, 40 ms, 18/19</title></circle>
+<circle cx="332.00" cy="294.00" r="3.3" fill="#b35b18"><title>request, 60 ms, 0/19</title></circle>
+<circle cx="418.00" cy="294.00" r="3.3" fill="#b35b18"><title>request, 80 ms, 0/19</title></circle>
+<circle cx="504.00" cy="294.00" r="3.3" fill="#b35b18"><title>request, 100 ms, 0/19</title></circle>
+<circle cx="719.00" cy="294.00" r="3.3" fill="#b35b18"><title>request, 150 ms, 0/19</title></circle>
+<text x="157" y="351" fill="#b35b18">request</text>
+<polyline fill="none" stroke="#087b6c" stroke-width="2" points="76.00,77.40 97.50,77.40 119.00,77.40 140.50,77.40 162.00,77.40 205.00,88.80 248.00,88.80 334.00,294.00 420.00,294.00 506.00,294.00 721.00,294.00"/>
+<circle cx="76.00" cy="77.40" r="3.3" fill="#087b6c"><title>applied, 0 ms, 19/19</title></circle>
+<circle cx="97.50" cy="77.40" r="3.3" fill="#087b6c"><title>applied, 5 ms, 19/19</title></circle>
+<circle cx="119.00" cy="77.40" r="3.3" fill="#087b6c"><title>applied, 10 ms, 19/19</title></circle>
+<circle cx="140.50" cy="77.40" r="3.3" fill="#087b6c"><title>applied, 15 ms, 19/19</title></circle>
+<circle cx="162.00" cy="77.40" r="3.3" fill="#087b6c"><title>applied, 20 ms, 19/19</title></circle>
+<circle cx="205.00" cy="88.80" r="3.3" fill="#087b6c"><title>applied, 30 ms, 18/19</title></circle>
+<circle cx="248.00" cy="88.80" r="3.3" fill="#087b6c"><title>applied, 40 ms, 18/19</title></circle>
+<circle cx="334.00" cy="294.00" r="3.3" fill="#087b6c"><title>applied, 60 ms, 0/19</title></circle>
+<circle cx="420.00" cy="294.00" r="3.3" fill="#087b6c"><title>applied, 80 ms, 0/19</title></circle>
+<circle cx="506.00" cy="294.00" r="3.3" fill="#087b6c"><title>applied, 100 ms, 0/19</title></circle>
+<circle cx="721.00" cy="294.00" r="3.3" fill="#087b6c"><title>applied, 150 ms, 0/19</title></circle>
+<text x="283" y="351" fill="#087b6c">applied</text>
+<polyline fill="none" stroke="#91357b" stroke-width="2" points="78.00,77.40 99.50,77.40 121.00,77.40 142.50,77.40 164.00,77.40 207.00,77.40 250.00,77.40 336.00,88.80 422.00,100.20 508.00,111.60 723.00,145.80"/>
+<circle cx="78.00" cy="77.40" r="3.3" fill="#91357b"><title>encoder, 0 ms, 19/19</title></circle>
+<circle cx="99.50" cy="77.40" r="3.3" fill="#91357b"><title>encoder, 5 ms, 19/19</title></circle>
+<circle cx="121.00" cy="77.40" r="3.3" fill="#91357b"><title>encoder, 10 ms, 19/19</title></circle>
+<circle cx="142.50" cy="77.40" r="3.3" fill="#91357b"><title>encoder, 15 ms, 19/19</title></circle>
+<circle cx="164.00" cy="77.40" r="3.3" fill="#91357b"><title>encoder, 20 ms, 19/19</title></circle>
+<circle cx="207.00" cy="77.40" r="3.3" fill="#91357b"><title>encoder, 30 ms, 19/19</title></circle>
+<circle cx="250.00" cy="77.40" r="3.3" fill="#91357b"><title>encoder, 40 ms, 19/19</title></circle>
+<circle cx="336.00" cy="88.80" r="3.3" fill="#91357b"><title>encoder, 60 ms, 18/19</title></circle>
+<circle cx="422.00" cy="100.20" r="3.3" fill="#91357b"><title>encoder, 80 ms, 17/19</title></circle>
+<circle cx="508.00" cy="111.60" r="3.3" fill="#91357b"><title>encoder, 100 ms, 16/19</title></circle>
+<circle cx="723.00" cy="145.80" r="3.3" fill="#91357b"><title>encoder, 150 ms, 13/19</title></circle>
+<text x="409" y="351" fill="#91357b">encoder</text>
+<text x="720" y="334" text-anchor="end">유지 시간 ms</text>
+<text x="545" y="351">점선 U-TURN</text></g></svg>

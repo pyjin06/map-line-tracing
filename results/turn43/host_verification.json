@@ -1,0 +1,113 @@
+{
+  "base": "c859833327046270965f92d7eddd61b7e9df1abc",
+  "baseline_exact_ticks": 73312,
+  "finish_parity_and_reset_runs": 84,
+  "native_reversals": 3208,
+  "minimum_off_ms": 10,
+  "violations": 0,
+  "mode_coverage": [
+    {
+      "mode": "BC300",
+      "active_ticks": 0,
+      "fallback_ticks": 0,
+      "held_timer_ticks": 0
+    },
+    {
+      "mode": "U-TURN",
+      "active_ticks": 0,
+      "fallback_ticks": 0,
+      "held_timer_ticks": 0
+    },
+    {
+      "mode": "ENC-L",
+      "active_ticks": 0,
+      "fallback_ticks": 0,
+      "held_timer_ticks": 0
+    },
+    {
+      "mode": "ADAPTIVE",
+      "active_ticks": 0,
+      "fallback_ticks": 0,
+      "held_timer_ticks": 0
+    },
+    {
+      "mode": "A0-0",
+      "active_ticks": 0,
+      "fallback_ticks": 0,
+      "held_timer_ticks": 0
+    },
+    {
+      "mode": "A0-1",
+      "active_ticks": 0,
+      "fallback_ticks": 0,
+      "held_timer_ticks": 0
+    },
+    {
+      "mode": "A0-2",
+      "active_ticks": 0,
+      "fallback_ticks": 0,
+      "held_timer_ticks": 0
+    },
+    {
+      "mode": "A0-3",
+      "active_ticks": 0,
+      "fallback_ticks": 0,
+      "held_timer_ticks": 0
+    },
+    {
+      "mode": "A-encoder-010",
+      "active_ticks": 67,
+      "fallback_ticks": 526,
+      "held_timer_ticks": 5
+    },
+    {
+      "mode": "C-distance32",
+      "active_ticks": 108,
+      "fallback_ticks": 874,
+      "held_timer_ticks": 50
+    },
+    {
+      "mode": "E-local-reference",
+      "active_ticks": 342,
+      "fallback_ticks": 2430,
+      "held_timer_ticks": 230
+    },
+    {
+      "mode": "E-course",
+      "active_ticks": 342,
+      "fallback_ticks": 2430,
+      "held_timer_ticks": 230
+    },
+    {
+      "mode": "F-closed-strength",
+      "active_ticks": 949,
+      "fallback_ticks": 1070,
+      "held_timer_ticks": 299
+    },
+    {
+      "mode": "F-d-rate-trend-combo",
+      "active_ticks": 342,
+      "fallback_ticks": 2430,
+      "held_timer_ticks": 230
+    }
+  ],
+  "fixed_cases": {
+    "immediate_strong_opposite": "passed",
+    "weak_opposite_persistence_ms": 9,
+    "center_contiguous_ms_before_exit": 10,
+    "extended_loss_release": "passed",
+    "max_hold_watchdog": "passed",
+    "uncalibrated_vs_applied_timer": "identical",
+    "front_counter_fault_fallback": "passed"
+  },
+  "scored_runs": 2399,
+  "scored_channel_reversals": 87648,
+  "scored_reversal_violations": 0,
+  "preserved_sha256": {
+    "results/sim38/firmware37/LED_test.hex": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+    "results/sim38/firmware37/LED_test.elf": "15d74a9998863ec59f67029eaaeebd792b6e552a5211551574a9578d40a1ab75",
+    "results/sim38/firmware37/LED_test.map": "68a81b9cc4b996049d1ea2ab62ed123b22f36392cc205449f28f13083ceb9618",
+    "tests/out/firmware37/LED_test.hex": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+    "tests/out/firmware33-safe05/LED_test.hex": "2a7889be8487e05713e8e2fa6ffbdbb2e5dd28a7ec804f7d9aab6b632f94c011"
+  }
+}

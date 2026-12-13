@@ -1,0 +1,13 @@
+mode,reference,common,paired_median_ms,added,lost
+BC300,U-TURN,9,1109.0,8,4
+U-TURN,U-TURN,13,0.0,0,0
+ENC-L,U-TURN,13,0.0,0,0
+ADAPTIVE,U-TURN,9,-680.0,1,4
+D-rate-trend,U-TURN,13,-420.0,5,0
+B-decay100,U-TURN,11,556.0,3,2
+A-encoder-010,U-TURN,12,27.0,3,1
+C-distance32,U-TURN,10,33.5,2,3
+E-local-reference,U-TURN,12,57.5,3,1
+E-course,U-TURN,12,57.5,3,1
+F-closed-strength,U-TURN,13,42.0,3,0
+F-d-rate-trend-combo,U-TURN,11,-420.0,6,2

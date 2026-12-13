@@ -1,0 +1,6 @@
+mode,reference,common,paired_median_ms,added,lost
+U-TURN,U-TURN,15,0,0,0
+D-ir-short,U-TURN,15,0,0,0
+D-ir-long,U-TURN,14,0.0,0,1
+D-joint,U-TURN,14,0.0,0,1
+D-anticipate,U-TURN,14,0.0,0,1

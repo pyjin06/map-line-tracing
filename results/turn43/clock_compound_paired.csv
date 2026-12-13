@@ -1,0 +1,9 @@
+mode,reference,common,paired_median_ms,added,lost
+U-TURN,U-TURN,15,0,0,0
+A-ir-020,U-TURN,14,2.0,0,1
+A-request-020,U-TURN,14,2.0,0,1
+A-applied-015,U-TURN,13,4,0,2
+A-encoder-040,U-TURN,12,8.0,1,3
+A-encoder-010,U-TURN,15,0,0,0
+A-encoder-020,U-TURN,14,8.0,1,1
+A-encoder-080,U-TURN,8,42.0,1,7
