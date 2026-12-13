@@ -1,0 +1,467 @@
+{
+  "status": "accepted_open_loop",
+  "baseline": {
+    "tape_width_mm": 24,
+    "size_factor": 1,
+    "top_speed_m_s": 0.95,
+    "wheel_track_m": 0.105,
+    "motor_rise_ms": 55,
+    "motor_fall_ms": 40,
+    "coast_ms": 72,
+    "yaw_tau_ms": 25,
+    "turn_efficiency": 0.78,
+    "skid_loss": 0.2,
+    "motor_bias": 0,
+    "pwm_deadband": 65,
+    "sensor_fore_mm": 48,
+    "sensor_pitch_mm": 15,
+    "sensor_radius_mm": 2.2,
+    "sensor_coverage": 0.6,
+    "flip_probability": 0,
+    "start_offset_mm": 0,
+    "start_heading_error_deg": 0,
+    "seed": 31,
+    "substeps": 1,
+    "max_ms": 18000,
+    "map_m_per_px": 0.001
+  },
+  "candidate": {
+    "tape_width_mm": 24,
+    "size_factor": 1,
+    "top_speed_m_s": 0.7897832678373469,
+    "wheel_track_m": 0.111,
+    "motor_rise_ms": 83,
+    "motor_fall_ms": 40,
+    "coast_ms": 107,
+    "yaw_tau_ms": 42,
+    "turn_efficiency": 0.65,
+    "skid_loss": 0.2,
+    "motor_bias": 0.037580865114133645,
+    "pwm_deadband": 65,
+    "sensor_fore_mm": 48,
+    "sensor_pitch_mm": 15,
+    "sensor_radius_mm": 2.2,
+    "sensor_coverage": 0.6,
+    "flip_probability": 0,
+    "start_offset_mm": 0,
+    "start_heading_error_deg": 0,
+    "seed": 31,
+    "substeps": 1,
+    "max_ms": 18000,
+    "map_m_per_px": 0.001
+  },
+  "accepted": true,
+  "identified": [
+    "top_speed_m_s",
+    "motor_bias",
+    "motor_rise_ms",
+    "coast_ms",
+    "turn_efficiency/wheel_track_m",
+    "yaw_tau_ms"
+  ],
+  "interpretation": {
+    "pwm_deadband": "Fixed prior. PWM200/300/399 cannot establish the low-duty threshold.",
+    "top_speed_m_s": "Conditional on adopted deadband, gear/load, battery, and 1m wheel calibration.",
+    "motor_bias": "Side wheel speed difference; common wheel slip cannot be discovered here.",
+    "motor_fall_ms": "Only varied with a sustained lower, nonzero applied-PWM command. Zero commands inform coast_ms.",
+    "coast_ms": "Effective decay in zero-applied-PWM observation; wheel travel and floor travel are separate.",
+    "turn_efficiency/wheel_track_m": "Effective gain from floor video yaw. Width is held fixed to a measured width or a declared prior.",
+    "skid_loss": "Fixed prior. A narrow set of turn speeds does not separate slip from wheel/ground gain.",
+    "reverse_response": "Unidentified by the five fixed meter modes.",
+    "geometry": "Recorded separately; the original Vehicle optical map has one isotropic scale. Open-loop plant uses mm floor coordinates."
+  },
+  "train": [
+    "train-pwm200",
+    "train-pwm300",
+    "train-pwm399",
+    "train-arc_left",
+    "train-arc_right"
+  ],
+  "holdout": [
+    "holdout-pwm200",
+    "holdout-pwm300",
+    "holdout-pwm399",
+    "holdout-arc_left",
+    "holdout-arc_right"
+  ],
+  "ignored": {},
+  "tests": [
+    {
+      "role": "train",
+      "trial_id": "train-pwm200",
+      "category": "straight",
+      "baseline": {
+        "wheel_speed_rmse_m_s": 0.05470008153393621,
+        "floor_heading_rmse_deg": 6.334462029391615,
+        "floor_yaw_rmse_rad_s": 0.09324029796248716,
+        "floor_position_rmse_mm": 65.35005187747174,
+        "floor_speed_rmse_m_s": 0.05364981743786875,
+        "floor_observed_path_mm": 406.76143636910894,
+        "model_same_window_path_mm": 486.5038469758303,
+        "floor_stop_window_mm": 29.106622665916074,
+        "model_stop_window_mm": 21.831504377644023
+      },
+      "candidate": {
+        "wheel_speed_rmse_m_s": 0.011193956603888994,
+        "floor_heading_rmse_deg": 0.09767997425094892,
+        "floor_yaw_rmse_rad_s": 0.0014378032202052857,
+        "floor_position_rmse_mm": 0.3134479897748919,
+        "floor_speed_rmse_m_s": 6.415077264001432e-05,
+        "floor_observed_path_mm": 406.76143636910894,
+        "model_same_window_path_mm": 406.65017258161134,
+        "floor_stop_window_mm": 29.106622665916074,
+        "model_stop_window_mm": 29.098648811898897
+      }
+    },
+    {
+      "role": "train",
+      "trial_id": "train-pwm300",
+      "category": "straight",
+      "baseline": {
+        "wheel_speed_rmse_m_s": 0.09422043546438247,
+        "floor_heading_rmse_deg": 10.356394608799157,
+        "floor_yaw_rmse_rad_s": 0.1521946917496053,
+        "floor_position_rmse_mm": 124.24296614331054,
+        "floor_speed_rmse_m_s": 0.09339094497242677,
+        "floor_observed_path_mm": 708.0652536576516,
+        "model_same_window_path_mm": 846.8770669579252,
+        "floor_stop_window_mm": 50.66704971271731,
+        "model_stop_window_mm": 38.002989101825506
+      },
+      "candidate": {
+        "wheel_speed_rmse_m_s": 0.012248846986012411,
+        "floor_heading_rmse_deg": 0.15969980623864494,
+        "floor_yaw_rmse_rad_s": 0.0023469038889550246,
+        "floor_position_rmse_mm": 0.8744239482076042,
+        "floor_speed_rmse_m_s": 0.00011109475361972505,
+        "floor_observed_path_mm": 708.0652536576516,
+        "model_same_window_path_mm": 707.8725226420636,
+        "floor_stop_window_mm": 50.66704971271731,
+        "model_stop_window_mm": 50.65320348737998
+      }
+    },
+    {
+      "role": "train",
+      "trial_id": "train-pwm399",
+      "category": "straight",
+      "baseline": {
+        "wheel_speed_rmse_m_s": 0.13320855053242522,
+        "floor_heading_rmse_deg": 13.776231044529174,
+        "floor_yaw_rmse_rad_s": 0.20209552566888278,
+        "floor_position_rmse_mm": 193.2862781475183,
+        "floor_speed_rmse_m_s": 0.13273526651015605,
+        "floor_observed_path_mm": 1006.3549296239573,
+        "model_same_window_path_mm": 1203.6465547402047,
+        "floor_stop_window_mm": 72.01182992423544,
+        "model_stop_window_mm": 54.01275897876667
+      },
+      "candidate": {
+        "wheel_speed_rmse_m_s": 0.012142080521618312,
+        "floor_heading_rmse_deg": 0.21243507143277604,
+        "floor_yaw_rmse_rad_s": 0.0031163949917027756,
+        "floor_position_rmse_mm": 1.6434260045657376,
+        "floor_speed_rmse_m_s": 0.0001569036625385506,
+        "floor_observed_path_mm": 1006.3549296239573,
+        "model_same_window_path_mm": 1006.0826492019119,
+        "floor_stop_window_mm": 72.01182992423544,
+        "model_stop_window_mm": 71.9922126161058
+      }
+    },
+    {
+      "role": "train",
+      "trial_id": "train-arc_left",
+      "category": "arc",
+      "baseline": {
+        "wheel_speed_rmse_m_s": 0.07390828411439966,
+        "floor_heading_rmse_deg": 23.60798906717116,
+        "floor_yaw_rmse_rad_s": 0.526578219019068,
+        "floor_position_rmse_mm": 69.4061942983147,
+        "floor_speed_rmse_m_s": 0.06824377259413142,
+        "floor_observed_path_mm": 291.9060064148867,
+        "model_same_window_path_mm": 350.97200906778556,
+        "floor_stop_window_mm": 36.627828680663164,
+        "model_stop_window_mm": 26.770931351494994
+      },
+      "candidate": {
+        "wheel_speed_rmse_m_s": 0.011076297068516868,
+        "floor_heading_rmse_deg": 0.08062706815101088,
+        "floor_yaw_rmse_rad_s": 0.0017394356964428493,
+        "floor_position_rmse_mm": 0.18544833205494693,
+        "floor_speed_rmse_m_s": 9.772513657786877e-05,
+        "floor_observed_path_mm": 291.9060064148867,
+        "model_same_window_path_mm": 291.79418939157205,
+        "floor_stop_window_mm": 36.627828680663164,
+        "model_stop_window_mm": 36.612899276128076
+      }
+    },
+    {
+      "role": "train",
+      "trial_id": "train-arc_right",
+      "category": "arc",
+      "baseline": {
+        "wheel_speed_rmse_m_s": 0.06515463575126611,
+        "floor_heading_rmse_deg": 14.470121539739454,
+        "floor_yaw_rmse_rad_s": 0.34556122236011805,
+        "floor_position_rmse_mm": 52.23197848382555,
+        "floor_speed_rmse_m_s": 0.06369466238815318,
+        "floor_observed_path_mm": 297.79230669975135,
+        "model_same_window_path_mm": 350.97200906778556,
+        "floor_stop_window_mm": 37.36709631769475,
+        "model_stop_window_mm": 26.770931351494994
+      },
+      "candidate": {
+        "wheel_speed_rmse_m_s": 0.010365183586435794,
+        "floor_heading_rmse_deg": 0.06167407168771519,
+        "floor_yaw_rmse_rad_s": 0.0013300876628598698,
+        "floor_position_rmse_mm": 0.14026076623223646,
+        "floor_speed_rmse_m_s": 9.359226255942485e-06,
+        "floor_observed_path_mm": 297.79230669975135,
+        "model_same_window_path_mm": 297.78251441322726,
+        "floor_stop_window_mm": 37.36709631769475,
+        "model_stop_window_mm": 37.36428483767014
+      }
+    },
+    {
+      "role": "holdout",
+      "trial_id": "holdout-pwm200",
+      "category": "straight",
+      "baseline": {
+        "wheel_speed_rmse_m_s": 0.05681423597515953,
+        "floor_heading_rmse_deg": 6.271092533272785,
+        "floor_yaw_rmse_rad_s": 0.09153576812905212,
+        "floor_position_rmse_mm": 67.79147894221516,
+        "floor_speed_rmse_m_s": 0.05531395104759746,
+        "floor_observed_path_mm": 402.6997699077771,
+        "model_same_window_path_mm": 486.5041109487938,
+        "floor_stop_window_mm": 24.582553171453743,
+        "model_stop_window_mm": 17.240184557855798
+      },
+      "candidate": {
+        "wheel_speed_rmse_m_s": 0.012678679633661342,
+        "floor_heading_rmse_deg": 0.16102395580389997,
+        "floor_yaw_rmse_rad_s": 0.0023503801615894744,
+        "floor_position_rmse_mm": 2.7691701489540415,
+        "floor_speed_rmse_m_s": 0.0022621756420869586,
+        "floor_observed_path_mm": 402.6997699077771,
+        "model_same_window_path_mm": 406.6561725428751,
+        "floor_stop_window_mm": 24.582553171453743,
+        "model_stop_window_mm": 24.824057311226625
+      }
+    },
+    {
+      "role": "holdout",
+      "trial_id": "holdout-pwm300",
+      "category": "straight",
+      "baseline": {
+        "wheel_speed_rmse_m_s": 0.09745343791152149,
+        "floor_heading_rmse_deg": 10.252950949032904,
+        "floor_yaw_rmse_rad_s": 0.1494124865686375,
+        "floor_position_rmse_mm": 127.9070365039154,
+        "floor_speed_rmse_m_s": 0.0962877545626665,
+        "floor_observed_path_mm": 700.9949731015572,
+        "model_same_window_path_mm": 846.8775264664171,
+        "floor_stop_window_mm": 42.79182851733749,
+        "model_stop_window_mm": 30.010691637749574
+      },
+      "candidate": {
+        "wheel_speed_rmse_m_s": 0.0129406110796464,
+        "floor_heading_rmse_deg": 0.2632668409395571,
+        "floor_yaw_rmse_rad_s": 0.0038364909313797478,
+        "floor_position_rmse_mm": 4.905105944248074,
+        "floor_speed_rmse_m_s": 0.003938415063262888,
+        "floor_observed_path_mm": 700.9949731015572,
+        "model_same_window_path_mm": 707.8829670190779,
+        "floor_stop_window_mm": 42.79182851733749,
+        "model_stop_window_mm": 43.21224791213535
+      }
+    },
+    {
+      "role": "holdout",
+      "trial_id": "holdout-pwm399",
+      "category": "straight",
+      "baseline": {
+        "wheel_speed_rmse_m_s": 0.1378472368823507,
+        "floor_heading_rmse_deg": 13.638869601757351,
+        "floor_yaw_rmse_rad_s": 0.19840121695984034,
+        "floor_position_rmse_mm": 197.67351618221744,
+        "floor_speed_rmse_m_s": 0.13685240723379988,
+        "floor_observed_path_mm": 996.3061532963776,
+        "model_same_window_path_mm": 1203.64720782887,
+        "floor_stop_window_mm": 60.81898140745937,
+        "model_stop_window_mm": 42.65349364684653
+      },
+      "candidate": {
+        "wheel_speed_rmse_m_s": 0.0135042476537834,
+        "floor_heading_rmse_deg": 0.35020767502880007,
+        "floor_yaw_rmse_rad_s": 0.005094383254857561,
+        "floor_position_rmse_mm": 7.117505295658044,
+        "floor_speed_rmse_m_s": 0.00559853319124191,
+        "floor_observed_path_mm": 996.3061532963776,
+        "model_same_window_path_mm": 1006.0974935505192,
+        "floor_stop_window_mm": 60.81898140745937,
+        "model_stop_window_mm": 61.416556607034295
+      }
+    },
+    {
+      "role": "holdout",
+      "trial_id": "holdout-arc_left",
+      "category": "arc",
+      "baseline": {
+        "wheel_speed_rmse_m_s": 0.07587535673568245,
+        "floor_heading_rmse_deg": 23.842962669661382,
+        "floor_yaw_rmse_rad_s": 0.5266176046020989,
+        "floor_position_rmse_mm": 70.66984316495069,
+        "floor_speed_rmse_m_s": 0.06970691028649173,
+        "floor_observed_path_mm": 288.9947017174857,
+        "model_same_window_path_mm": 350.9723327652257,
+        "floor_stop_window_mm": 43.73193362484916,
+        "model_stop_window_mm": 35.34360703711275
+      },
+      "candidate": {
+        "wheel_speed_rmse_m_s": 0.01198080184155997,
+        "floor_heading_rmse_deg": 0.2127278350122467,
+        "floor_yaw_rmse_rad_s": 0.00454353488800318,
+        "floor_position_rmse_mm": 1.9753017992974113,
+        "floor_speed_rmse_m_s": 0.00245513095365501,
+        "floor_observed_path_mm": 288.9947017174857,
+        "model_same_window_path_mm": 291.80173874476776,
+        "floor_stop_window_mm": 43.73193362484916,
+        "model_stop_window_mm": 44.15590922610008
+      }
+    },
+    {
+      "role": "holdout",
+      "trial_id": "holdout-arc_right",
+      "category": "arc",
+      "baseline": {
+        "wheel_speed_rmse_m_s": 0.06711294285191362,
+        "floor_heading_rmse_deg": 14.799347200680469,
+        "floor_yaw_rmse_rad_s": 0.3488207428054128,
+        "floor_position_rmse_mm": 53.92510430224657,
+        "floor_speed_rmse_m_s": 0.06520762293036535,
+        "floor_observed_path_mm": 294.82250204631254,
+        "model_same_window_path_mm": 350.9723327652257,
+        "floor_stop_window_mm": 44.614406251378455,
+        "model_stop_window_mm": 35.34360703711275
+      },
+      "candidate": {
+        "wheel_speed_rmse_m_s": 0.011103984632980658,
+        "floor_heading_rmse_deg": 0.44713368641938833,
+        "floor_yaw_rmse_rad_s": 0.009547098460545621,
+        "floor_position_rmse_mm": 2.1291567504627316,
+        "floor_speed_rmse_m_s": 0.002596493843228847,
+        "floor_observed_path_mm": 294.82250204631254,
+        "model_same_window_path_mm": 297.79021869747476,
+        "floor_stop_window_mm": 44.614406251378455,
+        "model_stop_window_mm": 45.06209566053215
+      }
+    }
+  ],
+  "data_origin": "synthetic",
+  "geometry": {
+    "train-pwm200": {
+      "wheel_track_mm": 111.0
+    },
+    "train-pwm300": {
+      "wheel_track_mm": 111.0
+    },
+    "train-pwm399": {
+      "wheel_track_mm": 111.0
+    },
+    "train-arc_left": {
+      "wheel_track_mm": 111.0
+    },
+    "train-arc_right": {
+      "wheel_track_mm": 111.0
+    },
+    "holdout-pwm200": {
+      "wheel_track_mm": 111.0
+    },
+    "holdout-pwm300": {
+      "wheel_track_mm": 111.0
+    },
+    "holdout-pwm399": {
+      "wheel_track_mm": 111.0
+    },
+    "holdout-arc_left": {
+      "wheel_track_mm": 111.0
+    },
+    "holdout-arc_right": {
+      "wheel_track_mm": 111.0
+    }
+  },
+  "observed_steady_pwm": [
+    200,
+    300,
+    399
+  ],
+  "holdout_scores": [
+    {
+      "category": "straight",
+      "metric": "wheel_speed_rmse_m_s",
+      "n": 3,
+      "baseline": 0.09745343791152149,
+      "candidate": 0.0129406110796464
+    },
+    {
+      "category": "straight",
+      "metric": "floor_speed_rmse_m_s",
+      "n": 3,
+      "baseline": 0.0962877545626665,
+      "candidate": 0.003938415063262888
+    },
+    {
+      "category": "straight",
+      "metric": "floor_yaw_rmse_rad_s",
+      "n": 3,
+      "baseline": 0.1494124865686375,
+      "candidate": 0.0038364909313797478
+    },
+    {
+      "category": "straight",
+      "metric": "floor_position_rmse_mm",
+      "n": 3,
+      "baseline": 127.9070365039154,
+      "candidate": 4.905105944248074
+    },
+    {
+      "category": "arc",
+      "metric": "wheel_speed_rmse_m_s",
+      "n": 2,
+      "baseline": 0.07149414979379803,
+      "candidate": 0.011542393237270314
+    },
+    {
+      "category": "arc",
+      "metric": "floor_speed_rmse_m_s",
+      "n": 2,
+      "baseline": 0.06745726660842855,
+      "candidate": 0.0025258123984419284
+    },
+    {
+      "category": "arc",
+      "metric": "floor_yaw_rmse_rad_s",
+      "n": 2,
+      "baseline": 0.4377191737037559,
+      "candidate": 0.0070453166742744005
+    },
+    {
+      "category": "arc",
+      "metric": "floor_position_rmse_mm",
+      "n": 2,
+      "baseline": 62.29747373359863,
+      "candidate": 2.0522292748800712
+    }
+  ],
+  "candidate_yaw_gain_per_m": 5.8558558558558556,
+  "holdout_lap_evidence": false,
+  "holdout_floor_lap_evidence": false,
+  "independent_run_regressions": [],
+  "widths_from_measurement": [
+    111.0,
+    111.0,
+    111.0,
+    111.0,
+    111.0
+  ]
+}

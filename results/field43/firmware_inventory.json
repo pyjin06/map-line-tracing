@@ -1,0 +1,68 @@
+[
+  {
+    "image": "29",
+    "path": "tests/out/firmware/LED_test.hex",
+    "sha256": "c394bcf303a0f3be00c4276137587637e86c05c8534627f22d683fb76a69a7bd",
+    "recorded_sha256": null,
+    "source_reference": "186c98724643eaa2ba54e6e96419d62c69db219c",
+    "local_source_commit_folder": true,
+    "snapshot_main_found": true,
+    "status": "local_hash_only",
+    "copied": null
+  },
+  {
+    "image": "30",
+    "path": "tests/out/firmware30/LED_test.hex",
+    "sha256": "dabba72ef9f71c0e7f70f4137de484726d1f6ff704c7867a11aa6b7d4901ab68",
+    "recorded_sha256": null,
+    "source_reference": "7054d9d0e2eaa7ade88f6ba87e74808aed99cc88",
+    "local_source_commit_folder": true,
+    "snapshot_main_found": true,
+    "status": "local_hash_only",
+    "copied": null
+  },
+  {
+    "image": "33",
+    "path": "tests/out/firmware33/LED_test.hex",
+    "sha256": "676dfb54334a7efc5bda173fd1c3b37300a4e8979d0e7fe73a8e0dd3201a79ac",
+    "recorded_sha256": "676dfb54334a7efc5bda173fd1c3b37300a4e8979d0e7fe73a8e0dd3201a79ac",
+    "source_reference": "6c58f08edb9ea9df40eb42f58c76821b58fc4995",
+    "local_source_commit_folder": true,
+    "snapshot_main_found": true,
+    "status": "recorded_hash_matches",
+    "copied": null
+  },
+  {
+    "image": "37",
+    "path": "tests/out/firmware37/LED_test.hex",
+    "sha256": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+    "recorded_sha256": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+    "source_reference": "fcab13af786c3ab326ee6d14a5a649e5f923d13d",
+    "local_source_commit_folder": true,
+    "snapshot_main_found": true,
+    "status": "recorded_hash_matches",
+    "copied": null
+  },
+  {
+    "image": "SAFE05",
+    "path": "tests/out/firmware33-safe05/LED_test.hex",
+    "sha256": "2a7889be8487e05713e8e2fa6ffbdbb2e5dd28a7ec804f7d9aab6b632f94c011",
+    "recorded_sha256": "2a7889be8487e05713e8e2fa6ffbdbb2e5dd28a7ec804f7d9aab6b632f94c011",
+    "source_reference": "6c58f08edb9ea9df40eb42f58c76821b58fc4995",
+    "local_source_commit_folder": true,
+    "snapshot_main_found": true,
+    "status": "recorded_hash_matches",
+    "copied": null
+  },
+  {
+    "image": "37-archive",
+    "path": "results/sim38/firmware37/LED_test.hex",
+    "sha256": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+    "recorded_sha256": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+    "source_reference": "fcab13af786c3ab326ee6d14a5a649e5f923d13d",
+    "local_source_commit_folder": false,
+    "snapshot_main_found": false,
+    "status": "recorded_hash_matches",
+    "copied": null
+  }
+]

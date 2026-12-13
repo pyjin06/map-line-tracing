@@ -1,0 +1,6 @@
+﻿ms,event,end_ms,ir,reason
+0,centered,1670,,
+270,first_steer_request,,6,
+270,first_steer_applied,,6,
+320,first_wheel_difference,,6,
+1670,stop_event,,,METER_DONE

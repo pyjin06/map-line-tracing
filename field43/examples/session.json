@@ -1,0 +1,39 @@
+{
+  "trials": [
+    {
+      "trial_id": "M01",
+      "branch": "pyj-exp/37-field-telemetry",
+      "mode": "PWM300",
+      "finish_setting": "22",
+      "race_result": "계측",
+      "image": "37 · SHA-256을 GUI의 HEX 해시 버튼으로 확인",
+      "battery": "충전 직후, 예시 값은 삭제",
+      "vehicle_id": "car-A",
+      "session_id": "class1-camera1",
+      "battery_group": "packA-charge1",
+      "role": "train",
+      "encoder_counts_1m": null,
+      "log_path": "",
+      "video_path": "",
+      "pose_csv": "poses.csv",
+      "sync_anchors": [
+        {"event": "drive_start", "video_time_s": 1.405, "log_time_ms": 250, "uncertainty_ms": 18},
+        {"event": "coast_start", "video_time_s": 2.655, "log_time_ms": 1500, "uncertainty_ms": 18}
+      ],
+      "floor_points": [],
+      "geometry": {
+        "map_reference_x_mm": null,
+        "map_reference_x_px": null,
+        "map_reference_y_mm": null,
+        "map_reference_y_px": null,
+        "tape_width_mm": null,
+        "upper_gap_mm": null,
+        "sensor_pitch_mm": null,
+        "sensor_fore_mm": null,
+        "wheel_track_mm": null
+      },
+      "manual_segments": [{"log_time_ms": 250, "segment": "직진 구동 시작"}],
+      "auto_pose_reviewed": false
+    }
+  ]
+}

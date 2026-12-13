@@ -1,0 +1,5 @@
+﻿ms,kind,mode,ir,req_left,req_right,applied_left,applied_right,tim2,tim3,tim4,tim5,stage,action,encoder_intervened,finish_called,flags,stop_reason,boot_id,run_id,uptime_ms,reset_flags,sample_drops,event_drops,peak_cycles,line
+0,event,ARC_RIGHT,6,0,0,0,0,65530,8,65527,12,1,0,0,0,1,,1,15,,0,0,0,5,170
+270,event,ARC_RIGHT,6,300,200,300,200,65530,8,65527,12,2,0,0,0,0,,1,15,,0,0,0,5,171
+920,event,ARC_RIGHT,6,0,0,0,0,674,65164,687,65175,3,0,0,0,0,,1,15,,0,0,0,5,172
+1670,event,ARC_RIGHT,6,0,0,0,0,802,65092,819,65105,3,0,0,0,4,METER_DONE,1,15,,0,0,0,5,173

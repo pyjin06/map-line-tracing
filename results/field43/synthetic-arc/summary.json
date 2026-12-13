@@ -1,0 +1,90 @@
+{
+  "trial_id": "holdout-arc_right",
+  "mode": "ARC_RIGHT",
+  "telemetry_stop": "METER_DONE",
+  "operator_race_result": null,
+  "oled": null,
+  "regular": 168,
+  "motion": 168,
+  "events": 4,
+  "payload_sha256": "e6b681292bc9472ffc724b193dc035626510cb9335466d9b2c593b82cb0dec50",
+  "metadata": {
+    "mode": "ARC_RIGHT",
+    "boot_id": 1,
+    "run_id": 15,
+    "reset_flags": 0,
+    "sample_drops": 0,
+    "event_drops": 0,
+    "peak_cycles": 5,
+    "stop_reason": "METER_DONE",
+    "device": "010000000200000003000000"
+  },
+  "issue_counts": {},
+  "same_time_conflicts": 0,
+  "geometry": {
+    "wheel_track_mm": 111.0
+  },
+  "synchronization": {
+    "intercept_ms": -1233.0,
+    "ms_per_second": 1000.0,
+    "observed_residual_ms": 0.0,
+    "min_uncertainty_ms": 2.0,
+    "anchors": 2,
+    "first_video_s": 1.233,
+    "last_video_s": 2.903
+  },
+  "homography_rmse_mm": null,
+  "meter": {
+    "mode": "ARC_RIGHT",
+    "start_observed_ms": 270,
+    "last_driven_sample_ms": 910,
+    "first_coast_sample_ms": 920,
+    "stage1_samples": 27,
+    "stage2_samples": 65,
+    "stage3_samples": 76,
+    "speed_unit": "mm/s",
+    "aborted": false,
+    "extra_stage2_applied": 0,
+    "tail_samples": 20,
+    "recording_period_ms": 10,
+    "left_rear_steady": 570.996249915405,
+    "right_rear_steady": 304.42711497786763,
+    "left_front_steady": 568.1493791989681,
+    "right_front_steady": 306.9506536785133,
+    "left_steady": 568.605708740627,
+    "right_steady": 303.0834879132633,
+    "forward_steady": 436.71384953919835,
+    "diff_steady": 263.7916899695275,
+    "start_delay_10pct_ms": 30,
+    "rise_63pct_ms": 110,
+    "rise_90pct_ms": 220,
+    "coast_to_37pct_ms": 140,
+    "coast_to_10pct_ms": 270,
+    "coast_distance_observed": 46.84174461268421,
+    "steady_left_right_fraction": 0.3046065293072469
+  },
+  "modeled": {
+    "baseline": {
+      "wheel_speed_rmse_m_s": 0.06711294285191362,
+      "floor_heading_rmse_deg": 14.799347200680469,
+      "floor_yaw_rmse_rad_s": 0.3488207428054128,
+      "floor_position_rmse_mm": 53.92510430224657,
+      "floor_speed_rmse_m_s": 0.06520762293036535,
+      "floor_observed_path_mm": 294.82250204631254,
+      "model_same_window_path_mm": 350.9723327652257,
+      "floor_stop_window_mm": 44.614406251378455,
+      "model_stop_window_mm": 35.34360703711275
+    },
+    "candidate": {
+      "wheel_speed_rmse_m_s": 0.011103984632980658,
+      "floor_heading_rmse_deg": 0.44713368641938833,
+      "floor_yaw_rmse_rad_s": 0.009547098460545621,
+      "floor_position_rmse_mm": 2.1291567504627316,
+      "floor_speed_rmse_m_s": 0.002596493843228847,
+      "floor_observed_path_mm": 294.82250204631254,
+      "model_same_window_path_mm": 297.79021869747476,
+      "floor_stop_window_mm": 44.614406251378455,
+      "model_stop_window_mm": 45.06209566053215
+    }
+  }
+}

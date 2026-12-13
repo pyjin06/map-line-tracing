@@ -1,0 +1,4 @@
+trial_id,video_time_s,log_time_ms,axle_x_mm,axle_y_mm,heading_deg,sensor_x_mm,sensor_y_mm,segment,confidence,source,axle_x_px,axle_y_px
+M01,1.405,,0,0,0,,,meter_straight,1,manual,,
+M01,1.439,,0.7,0.02,0.2,,,meter_straight,1,manual,,
+M01,1.472,,2.1,0.03,0.3,,,meter_straight,0.97,manual,,
