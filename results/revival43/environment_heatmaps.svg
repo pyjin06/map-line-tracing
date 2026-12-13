@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 405" role="img">
+<title>정회전 및 회전 유지의 통제된 두 파라미터 민감도</title>
+<rect width="940" height="405" fill="white"/><g font-family="system-ui,sans-serif" fill="#203549">
+<text x="28" y="33" font-size="22">물리 조건에 따른 전략 순위</text>
+<text x="28" y="57" font-size="13">각 칸은 D-rate-trend와 같은 모델 조건의 비교 · 시뮬레이션</text>
+<text x="56" y="93" font-size="16">B-zero-inside</text>
+<text x="56" y="120" font-size="13">세로 reverse_tau_ms</text>
+<rect width="115" height="46" x="102" y="134" rx="4" fill="#f2d4ca"/>
+<text x="159" y="162" text-anchor="middle" font-size="13">기준만 성공</text>
+<text x="92" y="162" text-anchor="end" font-size="13">37</text>
+<rect width="115" height="46" x="232" y="134" rx="4" fill="#f2d4ca"/>
+<text x="289" y="162" text-anchor="middle" font-size="13">기준만 성공</text>
+<rect width="115" height="46" x="362" y="134" rx="4" fill="#f2d4ca"/>
+<text x="419" y="162" text-anchor="middle" font-size="13">기준만 성공</text>
+<rect width="115" height="46" x="102" y="192" rx="4" fill="#e5eaf0"/>
+<text x="159" y="220" text-anchor="middle" font-size="13">둘 다 실패</text>
+<text x="92" y="220" text-anchor="end" font-size="13">86</text>
+<rect width="115" height="46" x="232" y="192" rx="4" fill="#f2d4ca"/>
+<text x="289" y="220" text-anchor="middle" font-size="13">기준만 성공</text>
+<rect width="115" height="46" x="362" y="192" rx="4" fill="#f2d4ca"/>
+<text x="419" y="220" text-anchor="middle" font-size="13">기준만 성공</text>
+<rect width="115" height="46" x="102" y="250" rx="4" fill="#e5eaf0"/>
+<text x="159" y="278" text-anchor="middle" font-size="13">둘 다 실패</text>
+<text x="92" y="278" text-anchor="end" font-size="13">156</text>
+<text x="159" y="319" text-anchor="middle" font-size="13">38</text>
+<rect width="115" height="46" x="232" y="250" rx="4" fill="#e5eaf0"/>
+<text x="289" y="278" text-anchor="middle" font-size="13">둘 다 실패</text>
+<text x="289" y="319" text-anchor="middle" font-size="13">48</text>
+<rect width="115" height="46" x="362" y="250" rx="4" fill="#e5eaf0"/>
+<text x="419" y="278" text-anchor="middle" font-size="13">둘 다 실패</text>
+<text x="419" y="319" text-anchor="middle" font-size="13">61</text>
+<text x="102" y="345" font-size="13">가로 sensor_fore_mm</text>
+<text x="516" y="93" font-size="16">D-hold-IR30</text>
+<text x="516" y="120" font-size="13">세로 yaw_tau_ms</text>
+<rect width="115" height="46" x="562" y="134" rx="4" fill="#f2d4ca"/>
+<text x="619" y="162" text-anchor="middle" font-size="13">기준만 성공</text>
+<text x="552" y="162" text-anchor="end" font-size="13">12</text>
+<rect width="115" height="46" x="692" y="134" rx="4" fill="#e5eaf0"/>
+<text x="749" y="162" text-anchor="middle" font-size="13">+18 ms</text>
+<rect width="115" height="46" x="562" y="192" rx="4" fill="#e5eaf0"/>
+<text x="619" y="220" text-anchor="middle" font-size="13">둘 다 실패</text>
+<text x="552" y="220" text-anchor="end" font-size="13">25</text>
+<rect width="115" height="46" x="692" y="192" rx="4" fill="#f2d4ca"/>
+<text x="749" y="220" text-anchor="middle" font-size="13">+149 ms</text>
+<rect width="115" height="46" x="562" y="250" rx="4" fill="#f2d4ca"/>
+<text x="619" y="278" text-anchor="middle" font-size="13">기준만 성공</text>
+<text x="552" y="278" text-anchor="end" font-size="13">58</text>
+<text x="619" y="319" text-anchor="middle" font-size="13">25</text>
+<rect width="115" height="46" x="692" y="250" rx="4" fill="#f2d4ca"/>
+<text x="749" y="278" text-anchor="middle" font-size="13">기준만 성공</text>
+<text x="749" y="319" text-anchor="middle" font-size="13">36</text>
+<text x="562" y="345" font-size="13">가로 upper_gap_px</text>
+<text x="28" y="379" font-size="13">녹색 후보 우위 · 붉은색 기준 우위 · 회색 공통 실패 또는 100ms 미만 차이</text></g></svg>

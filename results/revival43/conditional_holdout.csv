@@ -1,0 +1,8 @@
+family,mode,reference,n,common,median_delta_ms,gained,lost,better,worse,mean_penalty_delta,supported_dev,replicated
+A,C-PD-strong-only-reverse,D-rate-trend,4,0,,0,2,0,2,11480.75,1,0
+B,B-strong-reverse,D-rate-trend,4,1,431.0,1,1,1,2,828.25,1,0
+C,38-trend-brake,D-rate-trend,6,1,380.0,0,2,0,3,7717.1667,1,0
+D,F-closed-strength~2,D-rate-trend,7,1,3552.0,0,2,0,3,6703.7143,1,0
+E,E-low-diff~1,D-rate-trend,14,2,511.5,1,6,1,8,8505.9286,0,0
+F,F-upper-home,D-rate-trend,12,7,0.0,0,0,1,0,-27.9167,1,0
+G,19-fast-response~2,D-rate-trend,6,0,,0,3,0,3,11545.0,1,0

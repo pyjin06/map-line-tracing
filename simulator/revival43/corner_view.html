@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>43-REVIVAL 개별 코너 리플레이</title>
+<style>
+  :root{font:16px/1.55 system-ui,sans-serif;background:#f0f5f7;color:#20354a}
+  body{margin:auto;padding:22px 16px 40px;max-width:1060px}a{color:#146295}
+  select,button{font:inherit;max-width:100%}.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:15px}
+  .panel{background:white;border:1px solid #cad9de;border-radius:8px;padding:13px}svg{display:block;width:100%}
+  #map{height:410px}input{width:100%}dl{display:grid;grid-template-columns:1fr 1fr}dd{margin:0;font-variant-numeric:tabular-nums}
+  img{max-width:100%;height:auto}@media(max-width:710px){.grid{grid-template-columns:1fr}#map{height:320px}}
+</style>
+</head>
+<body>
+<nav><a href="report.html">전체 랩</a> · <a href="README.md">결과와 실차 계측</a> · <a href="corner_screen.csv">개별 코너 원자료</a></nav>
+<h1>조건별 개별 코너 리플레이</h1>
+<label for="runs">코너·전략</label> <select id="runs"></select>
+<p id="status" aria-live="polite"></p>
+<div class="grid">
+  <section class="panel">
+    <svg id="map" role="img" aria-label="지도상의 코너 궤적">
+      <image id="mask" x="0" y="0" width="640" height="1600"/>
+      <polyline id="track" stroke="#23a7c1" stroke-width="4" fill="none"/>
+      <path id="body" d="M10 0L-5 6L-4 0L-5 -6Z" fill="#ef673d" stroke="white" stroke-width="1"/>
+    </svg>
+    <label for="at">시간 <output id="tick"></output></label>
+    <input id="at" type="range" min="0" step="1">
+    <button id="play" type="button">재생</button> · <a id="data" href="corner_screen.csv">PWM·자세 CSV</a>
+  </section>
+  <section class="panel">
+    <h2>요청·적용 PWM</h2>
+    <svg viewBox="0 0 570 193" role="img" aria-label="요청과 실제 적용 PWM 시계열">
+      <path d="M46 15H554 M46 90H554 M46 165H554" stroke="#ced9e2"/>
+      <g fill="#566c7c" font-size="12" font-family="sans-serif"><text x="4" y="20">399</text><text x="13" y="94">0</text><text x="4" y="170">−399</text></g>
+      <g id="lines" stroke-width="2" fill="none"></g><path id="marker" stroke="#263c50" stroke-width="1.5"/>
+    </svg>
+    <p><span style="color:#3758a9">좌측</span> · <span style="color:#b6592a">우측</span> · 요청은 점선</p>
+    <dl id="sample"></dl>
+  </section>
+</div>
+<h2>환경 두 축 비교</h2>
+<img src="environment_heatmaps.svg" width="940" height="405" alt="정회전 조향과 회전 유지의 환경별 순위">
+<script>
+const study=@@RUNS@@;
+const id=n=>document.getElementById(n), keys=Object.fromEntries(study.keys.map((k,i)=>[k,i]));
+const v=(r,k)=>r[keys[k]];
+let frames,span=1,timer=0;
+const X=t=>46+508*t/span,Y=pwm=>90-75*pwm/399;
+function draw(index){
+  const f=frames[index],g=k=>v(f,k);
+  id('tick').value=`${g('ms')} ms`;
+  id('body').setAttribute('transform',`translate(${g('x_px')} ${g('y_px')}) rotate(${g('heading_deg')})`);
+  id('marker').setAttribute('d',`M${X(g('ms'))} 15V165`);
+  const list={'IR':g('ir').toString(2).padStart(4,'0'),'요청 좌 / 우':`${g('req_left')} / ${g('req_right')}`,
+    '적용 좌 / 우':`${g('pwm_left')} / ${g('pwm_right')}`,'차동 속도 mm/s':g('enc_diff_mm_s'),
+    '디지털 오차 변화량':g('derivative'),'모델 차체 yaw °/s':g('yaw_deg_s').toFixed(1)};
+  id('sample').replaceChildren(...Object.entries(list).flatMap(([name,value])=>{
+    const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=name;b.textContent=value;return [a,b];
+  }));
+}
+function stop(){clearInterval(timer);timer=0;id('play').textContent='재생';}
+function select(){
+  stop();const ep=study.episodes[Number(id('runs').value)],s=ep.summary;frames=ep.points;span=Math.max(1,v(frames.at(-1),'ms'));
+  id('status').textContent=`${s.passed?'통과 '+s.corner_ms+' ms':'통과 실패'} · 접근 ${s.approach_m_s} m/s · 좌우 보호 무출력 합 ${s.guard_side_ms} 측·ms`;
+  id('data').href=ep.csv;id('at').max=frames.length-1;id('at').value=0;
+  const xs=frames.map(r=>v(r,'x_px')),ys=frames.map(r=>v(r,'y_px'));
+  const xa=Math.min(...xs)-45,ya=Math.min(...ys)-45;
+  id('map').setAttribute('viewBox',`${xa} ${ya} ${Math.max(...xs)+45-xa} ${Math.max(...ys)+45-ya}`);
+  id('mask').setAttribute('href',s.geometry==='upper25'?'../sim36/geometry/upper_only.png':'../../track_model/sensor_mask.png');
+  id('track').setAttribute('points',xs.map((x,i)=>`${x},${ys[i]}`).join(' '));
+  id('lines').replaceChildren(...['req_left','req_right','pwm_left','pwm_right'].map((key,i)=>{
+    const el=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+    el.setAttribute('points',frames.map(r=>`${X(v(r,'ms'))},${Y(v(r,key))}`).join(' '));
+    el.setAttribute('stroke',i%2?'#b6592a':'#3758a9');if(i<2)el.setAttribute('stroke-dasharray','4 4');return el;
+  }));draw(0);
+}
+study.episodes.forEach((ep,i)=>id('runs').add(new Option(`${ep.summary.case} / ${ep.summary.mode}`,i)));
+id('runs').addEventListener('change',select);
+id('at').addEventListener('input',()=>{stop();draw(Number(id('at').value));});
+id('play').addEventListener('click',()=>{
+  if(timer){stop();return;}let i=Number(id('at').value);if(i===frames.length-1)i=0;
+  const zero=performance.now()-v(frames[i],'ms');id('play').textContent='일시 정지';
+  timer=setInterval(()=>{while(i+1<frames.length&&v(frames[i+1],'ms')<=performance.now()-zero)i++;
+    id('at').value=i;draw(i);if(i===frames.length-1)stop();},25);
+});select();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+case,distance,axis,level
+compound-02,0.07568538379010299,compound,compound
+compound-11,0.10920229451869885,compound,compound
+turn_efficiency-low,0.11995170266523555,turn_efficiency,low
+top_speed_m_s-low,0.16261844673946518,top_speed_m_s,low
+motor_rise_ms-high,0.16506503441477235,motor_rise_ms,high
+yaw_tau_ms-high,0.17006390252947437,yaw_tau_ms,high
+encoder_delay_ms-high,0.17320287431059703,encoder_delay_ms,high
+encoder_delay_ms-low,0.17320287431059703,encoder_delay_ms,low
+encoder_front_error-high,0.17320287431059703,encoder_front_error,high
+encoder_front_error-low,0.17320287431059703,encoder_front_error,low

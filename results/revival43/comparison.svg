@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="879" viewBox="0 0 920 879">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" fill="#213649" font-size="14">
+<text x="20" y="30" font-size="21">Closed-loop controller comparison</text>
+<text x="20" y="55">Blue: median ordered progress · Green: valid simulation laps / scenarios</text>
+<text x="20" y="88">BC300</text>
+<rect x="198" y="75" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="75" width="193.47" height="9" fill="#2b6cb0"/>
+<rect x="198" y="86" width="103.35" height="9" fill="#2b835c"/>
+<text x="830" y="89">31.2%</text>
+<text x="20" y="119">BC399</text>
+<rect x="198" y="106" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="106" width="134.97" height="9" fill="#2b6cb0"/>
+<rect x="198" y="117" width="62.00" height="9" fill="#2b835c"/>
+<text x="830" y="120">21.8%</text>
+<text x="20" y="150">U-TURN</text>
+<rect x="198" y="137" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="137" width="163.96" height="9" fill="#2b6cb0"/>
+<rect x="198" y="148" width="124.00" height="9" fill="#2b835c"/>
+<text x="830" y="151">26.4%</text>
+<text x="20" y="181">ENC-L</text>
+<rect x="198" y="168" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="168" width="163.96" height="9" fill="#2b6cb0"/>
+<rect x="198" y="179" width="124.00" height="9" fill="#2b835c"/>
+<text x="830" y="182">26.4%</text>
+<text x="20" y="212">ADAPTIVE</text>
+<rect x="198" y="199" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="199" width="153.33" height="9" fill="#2b6cb0"/>
+<rect x="198" y="210" width="62.00" height="9" fill="#2b835c"/>
+<text x="830" y="213">24.7%</text>
+<text x="20" y="243">TREND</text>
+<rect x="198" y="230" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="230" width="103.63" height="9" fill="#2b6cb0"/>
+<rect x="198" y="241" width="0.00" height="9" fill="#2b835c"/>
+<text x="830" y="244">16.7%</text>
+<text x="20" y="274">D-rate-trend</text>
+<rect x="198" y="261" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="261" width="222.58" height="9" fill="#2b6cb0"/>
+<rect x="198" y="272" width="227.35" height="9" fill="#2b835c"/>
+<text x="830" y="275">35.9%</text>
+<text x="20" y="305">FORWARD_PD-22</text>
+<rect x="198" y="292" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="292" width="89.59" height="9" fill="#2b6cb0"/>
+<rect x="198" y="303" width="0.00" height="9" fill="#2b835c"/>
+<text x="830" y="306">14.4%</text>
+<text x="20" y="336">C-PD-strong-only-reverse</text>
+<rect x="198" y="323" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="323" width="138.48" height="9" fill="#2b6cb0"/>
+<rect x="198" y="334" width="41.35" height="9" fill="#2b835c"/>
+<text x="830" y="337">22.3%</text>
+<text x="20" y="367">B-decay100</text>
+<rect x="198" y="354" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="354" width="165.63" height="9" fill="#2b6cb0"/>
+<rect x="198" y="365" width="103.35" height="9" fill="#2b835c"/>
+<text x="830" y="368">26.7%</text>
+<text x="20" y="398">38-time430</text>
+<rect x="198" y="385" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="385" width="148.65" height="9" fill="#2b6cb0"/>
+<rect x="198" y="396" width="103.35" height="9" fill="#2b835c"/>
+<text x="830" y="399">24.0%</text>
+<text x="20" y="429">38-odometry415</text>
+<rect x="198" y="416" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="416" width="163.90" height="9" fill="#2b6cb0"/>
+<rect x="198" y="427" width="124.00" height="9" fill="#2b835c"/>
+<text x="830" y="430">26.4%</text>
+<text x="20" y="460">SAFE05</text>
+<rect x="198" y="447" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="447" width="253.12" height="9" fill="#2b6cb0"/>
+<rect x="198" y="458" width="62.00" height="9" fill="#2b835c"/>
+<text x="830" y="461">40.8%</text>
+<text x="20" y="491">06-rolling</text>
+<rect x="198" y="478" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="478" width="80.10" height="9" fill="#2b6cb0"/>
+<rect x="198" y="489" width="20.65" height="9" fill="#2b835c"/>
+<text x="830" y="492">12.9%</text>
+<text x="20" y="522">19-fast-response</text>
+<rect x="198" y="509" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="509" width="104.00" height="9" fill="#2b6cb0"/>
+<rect x="198" y="520" width="41.35" height="9" fill="#2b835c"/>
+<text x="830" y="523">16.8%</text>
+<text x="20" y="553">22-yellow-carry</text>
+<rect x="198" y="540" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="540" width="103.73" height="9" fill="#2b6cb0"/>
+<rect x="198" y="551" width="41.35" height="9" fill="#2b835c"/>
+<text x="830" y="554">16.7%</text>
+<text x="20" y="584">B-strong-reverse</text>
+<rect x="198" y="571" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="571" width="167.31" height="9" fill="#2b6cb0"/>
+<rect x="198" y="582" width="124.00" height="9" fill="#2b835c"/>
+<text x="830" y="585">27.0%</text>
+<text x="20" y="615">38-trend-brake</text>
+<rect x="198" y="602" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="602" width="164.95" height="9" fill="#2b6cb0"/>
+<rect x="198" y="613" width="103.35" height="9" fill="#2b835c"/>
+<text x="830" y="616">26.6%</text>
+<text x="20" y="646">F-closed-strength</text>
+<rect x="198" y="633" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="633" width="168.86" height="9" fill="#2b6cb0"/>
+<rect x="198" y="644" width="82.65" height="9" fill="#2b835c"/>
+<text x="830" y="647">27.2%</text>
+<text x="20" y="677">E-low-diff</text>
+<rect x="198" y="664" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="664" width="163.25" height="9" fill="#2b6cb0"/>
+<rect x="198" y="675" width="124.00" height="9" fill="#2b835c"/>
+<text x="830" y="678">26.3%</text>
+<text x="20" y="708">F-upper-home</text>
+<rect x="198" y="695" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="695" width="222.58" height="9" fill="#2b6cb0"/>
+<rect x="198" y="706" width="227.35" height="9" fill="#2b835c"/>
+<text x="830" y="709">35.9%</text>
+<text x="20" y="739">F-closed-strength~2</text>
+<rect x="198" y="726" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="726" width="163.09" height="9" fill="#2b6cb0"/>
+<rect x="198" y="737" width="124.00" height="9" fill="#2b835c"/>
+<text x="830" y="740">26.3%</text>
+<text x="20" y="770">E-low-diff~1</text>
+<rect x="198" y="757" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="757" width="154.81" height="9" fill="#2b6cb0"/>
+<rect x="198" y="768" width="82.65" height="9" fill="#2b835c"/>
+<text x="830" y="771">25.0%</text>
+<text x="20" y="801">19-fast-response~2</text>
+<rect x="198" y="788" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="788" width="126.79" height="9" fill="#2b6cb0"/>
+<rect x="198" y="799" width="41.35" height="9" fill="#2b835c"/>
+<text x="830" y="802">20.4%</text>
+<text x="198" y="855">0%</text>
+<text x="817" y="855" text-anchor="end">100%</text>
+</g></svg>

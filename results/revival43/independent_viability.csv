@@ -1,0 +1,18 @@
+mode,reference,n,common,median_delta_ms,gained,lost,better,worse,mean_penalty_delta,normal,sub8,adjacent,departures,false_finish,revision,review_candidate
+FORWARD_PD-22,D-rate-trend,19,0,,0,8,0,8,9917.7368,0,0,14,19,0,22-FIELD_FORWARD_PD,0
+C-PD-strong-only-reverse,D-rate-trend,19,1,687.0,0,7,0,8,8609.7895,1,1,5,16,4,42,0
+B-decay100,D-rate-trend,19,3,1244.0,0,5,0,8,6123.6842,3,2,2,16,3,42,0
+38-time430,D-rate-trend,19,3,247.0,0,5,0,8,6372.9474,3,1,4,16,2,38 time-430,0
+38-odometry415,D-rate-trend,19,4,621.5,0,4,0,8,5082.8421,4,2,6,14,2,38 odometry-415,0
+SAFE05,D-rate-trend,19,2,2215.0,0,6,0,8,7478.8947,2,0,14,17,6,33-safe,0
+06-rolling,D-rate-trend,19,0,,0,8,0,8,9917.7368,0,0,18,19,3,06-default,0
+19-fast-response,D-rate-trend,19,0,,1,8,1,8,9378.0,1,0,8,17,4,19-default,0
+22-yellow-carry,D-rate-trend,19,1,-18.0,0,7,0,8,8588.8947,1,1,12,19,3,22-FIELD_CARRY_20,0
+B-strong-reverse,D-rate-trend,19,4,119.5,1,4,1,6,3782.0526,5,2,3,14,1,,0
+38-trend-brake,D-rate-trend,19,3,380.0,0,5,0,8,6082.9474,3,2,8,14,3,38 trend-brake,0
+F-closed-strength,D-rate-trend,19,2,345.5,1,6,1,8,6355.2105,3,1,5,15,0,43-TURN,0
+E-low-diff,D-rate-trend,19,2,275.0,1,6,1,8,6320.8421,3,1,3,15,2,,0
+F-upper-home,D-rate-trend,19,8,-3.5,0,0,1,1,-19.3684,8,3,2,13,2,,0
+F-closed-strength~2,D-rate-trend,19,4,524.5,1,4,2,7,4039.2632,5,2,3,14,0,F-closed-strength,0
+E-low-diff~1,D-rate-trend,19,2,511.5,1,6,1,8,6267.5263,3,2,2,16,3,E-low-diff,0
+19-fast-response~2,D-rate-trend,19,1,2687.0,0,7,0,8,8731.2632,1,0,9,17,6,19-fast-response,0
