@@ -1,0 +1,27 @@
+{
+  "reversal_violations": 0,
+  "exact_fail_open": true,
+  "range_minimum_check": true,
+  "fixed_inputs": {
+    "unavailable": {
+      "intervention_ticks": 0,
+      "existing_output_parity": 926,
+      "reversals": 8
+    },
+    "brake": {
+      "intervention_ticks": 817,
+      "existing_output_parity": 0,
+      "reversals": 8
+    },
+    "boost": {
+      "intervention_ticks": 228,
+      "existing_output_parity": 0,
+      "reversals": 8
+    }
+  },
+  "oracle40_fixed_pwm_protection": {
+    "equal_applied_samples": 92,
+    "c_channel_reversals": 14,
+    "minimum_off_ms": 10
+  }
+}

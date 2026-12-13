@@ -1,0 +1,10 @@
+mode,common_finishes,paired_median_ms,normal_gain,sub8_gain,no_new_event_regression,qualifies
+39-nominal,6,1654.5,2,-4,False,False
+39-common,6,4091.0,2,-5,False,False
+B-boost385,6,2.5,-1,-1,False,False
+B-40-paired,6,-25.5,-1,-1,False,False
+C-middle190,6,-59.5,-1,-1,False,False
+E-raw,6,25.5,-1,-1,False,False
+E-range,7,62.0,0,0,False,False
+E-IR-anchor,6,31.0,0,0,False,False
+E-IR-range,7,50.0,0,0,False,False

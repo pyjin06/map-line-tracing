@@ -1,0 +1,142 @@
+{
+  "source_commit": "039fb791c6db50da17d9bd0d667920b8052934ef",
+  "map_sha256": "d2320a187bd41c277458312971679d34f3cff86bf50f2ab0b227e4d822295917",
+  "length_px": 4387.05209076552,
+  "nominal_length_m": 3.29028906807414,
+  "sample_count": 2195,
+  "nominal_reference_s": 6.231417982092508,
+  "nominal_uncertainty25_reference_s": 6.66256518659158,
+  "common_reference_s": 8.517656966241884,
+  "cases": {
+    "nominal": {
+      "scale": 0.00075,
+      "top": 0.95,
+      "track": 0.105,
+      "eff": 0.78,
+      "slip": 0.2,
+      "accel": 1.8,
+      "brake": 2.4
+    },
+    "slow_response": {
+      "scale": 0.00075,
+      "top": 0.95,
+      "track": 0.105,
+      "eff": 0.65,
+      "slip": 0.28,
+      "accel": 1.0,
+      "brake": 1.2
+    },
+    "low_speed": {
+      "scale": 0.00075,
+      "top": 0.75,
+      "track": 0.105,
+      "eff": 0.78,
+      "slip": 0.2,
+      "accel": 1.2,
+      "brake": 1.6
+    },
+    "small_scale": {
+      "scale": 0.00065,
+      "top": 0.95,
+      "track": 0.105,
+      "eff": 0.78,
+      "slip": 0.2,
+      "accel": 1.8,
+      "brake": 2.4
+    },
+    "large_scale": {
+      "scale": 0.00085,
+      "top": 0.95,
+      "track": 0.105,
+      "eff": 0.78,
+      "slip": 0.2,
+      "accel": 1.8,
+      "brake": 2.4
+    }
+  },
+  "checks": "common profile wheel bounds and distance-scaled acceleration bounds across all five cases; forward/backward acceleration bounds, uncertainty monotonicity, lookup fallback passed",
+  "limitations": "Reference-only kinematic surrogate; no C/IR closed-loop, no yaw transient, slip is original steady-state approximation, no real calibration, not lap prediction. Map curvature smoothed at 12/24px. Accel/brake are assumptions. No upper-only shape tested.",
+  "zones": [
+    {
+      "zone": "depart",
+      "start_px": 0,
+      "end_px": 650,
+      "min_cap": 0.575,
+      "max_v": 0.89,
+      "nominal_ref_s": 0.838,
+      "common_ref_s": 1.138
+    },
+    {
+      "zone": "bottom_lefts",
+      "start_px": 650,
+      "end_px": 1440,
+      "min_cap": 0.336,
+      "max_v": 0.6,
+      "nominal_ref_s": 1.335,
+      "common_ref_s": 1.811
+    },
+    {
+      "zone": "lower_u",
+      "start_px": 1440,
+      "end_px": 1940,
+      "min_cap": 0.384,
+      "max_v": 0.637,
+      "nominal_ref_s": 0.758,
+      "common_ref_s": 1.041
+    },
+    {
+      "zone": "lower_exit",
+      "start_px": 1940,
+      "end_px": 2120,
+      "min_cap": 0.36,
+      "max_v": 0.552,
+      "nominal_ref_s": 0.333,
+      "common_ref_s": 0.453
+    },
+    {
+      "zone": "middle_straight",
+      "start_px": 2120,
+      "end_px": 2400,
+      "min_cap": 0.412,
+      "max_v": 0.717,
+      "nominal_ref_s": 0.354,
+      "common_ref_s": 0.498
+    },
+    {
+      "zone": "upper_entry",
+      "start_px": 2400,
+      "end_px": 2760,
+      "min_cap": 0.42,
+      "max_v": 0.683,
+      "nominal_ref_s": 0.507,
+      "common_ref_s": 0.701
+    },
+    {
+      "zone": "upper_u",
+      "start_px": 2760,
+      "end_px": 3100,
+      "min_cap": 0.436,
+      "max_v": 0.628,
+      "nominal_ref_s": 0.485,
+      "common_ref_s": 0.647
+    },
+    {
+      "zone": "top_lefts",
+      "start_px": 3100,
+      "end_px": 3800,
+      "min_cap": 0.371,
+      "max_v": 0.683,
+      "nominal_ref_s": 1.062,
+      "common_ref_s": 1.485
+    },
+    {
+      "zone": "home_straight",
+      "start_px": 3800,
+      "end_px": 4387.05,
+      "min_cap": 0.752,
+      "max_v": 0.862,
+      "nominal_ref_s": 0.559,
+      "common_ref_s": 0.742
+    }
+  ]
+}

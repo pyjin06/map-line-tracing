@@ -1,0 +1,18 @@
+{
+  "exploratory_results": {
+    "runs": 879,
+    "side_reversals": 5771,
+    "violations": 0
+  },
+  "results": {
+    "runs": 3702,
+    "side_reversals": 30871,
+    "violations": 0
+  },
+  "total_runs": 4581,
+  "total_side_reversals": 36642,
+  "physical_target_tested": false,
+  "repository_modified": false,
+  "source_commit": "039fb791c6db50da17d9bd0d667920b8052934ef",
+  "map_sha256": "d2320a187bd41c277458312971679d34f3cff86bf50f2ab0b227e4d822295917"
+}

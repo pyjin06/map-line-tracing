@@ -1,0 +1,37 @@
+{
+  "input_archive_sha256": {
+    "map_profile39": "ce08b8ec92247c5e5e23c831e6649a34c3790a6849fcfdb104ccad713012a4e7",
+    "oracle40": "55e36024e76b1ede5312dc8352c21f541b30cb0773fd85fedc544b6f69d1c5da"
+  },
+  "track_hash_checks": 8,
+  "branch39": {
+    "nominal_reference_s": 6.231417982092483,
+    "max_k_delta": 3.1606661732297425e-15,
+    "common_checks": "passed",
+    "common_reference_s": 8.517656966241884,
+    "archived_timing_is_open_loop_reference": true
+  },
+  "branch40_host_cases_reproduced": 26,
+  "source_runs_audited": 4581,
+  "source_reversals_audited": 36642,
+  "fixed_pwm_max_differences": {
+    "vl": 1.0547118733938987e-15,
+    "vr": 9.43689570931383e-16,
+    "x_px": 3.126388037344441e-13,
+    "y_px": 9.094947017729282e-13,
+    "heading_rad": 2.6645352591003757e-15,
+    "yaw_rad_s": 9.769962616701378e-15
+  },
+  "source_pose_observation": {
+    "nominal_4ms_pose_samples": 1144,
+    "ir_mismatches": 0,
+    "progress_projection_max_delta_px": 0.0,
+    "lateral_projection_max_delta_px": 0.0,
+    "excludes_ir_noise": true
+  },
+  "source_endpoint_center_misses": {
+    "count": 14,
+    "nearest_px": 0.5439585689983436,
+    "farthest_px": 3.4477971946362964
+  }
+}

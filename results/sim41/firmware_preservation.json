@@ -1,0 +1,13 @@
+{
+  "base": "039fb791c6db50da17d9bd0d667920b8052934ef",
+  "current_field_image": "37",
+  "new_image_built": false,
+  "sha256": {
+    "archived_copy_hex": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+    "local_original_hex": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+    "archived_copy_elf": "15d74a9998863ec59f67029eaaeebd792b6e552a5211551574a9578d40a1ab75",
+    "local_original_elf": "15d74a9998863ec59f67029eaaeebd792b6e552a5211551574a9578d40a1ab75",
+    "archived_copy_map": "68a81b9cc4b996049d1ea2ab62ed123b22f36392cc205449f28f13083ceb9618",
+    "local_original_map": "917ba43e6550ecc21851ab88d7513d279749e4c92839de3bb7a078fb69b05f54"
+  }
+}

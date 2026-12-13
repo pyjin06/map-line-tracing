@@ -1,0 +1,24 @@
+{
+  "qualified": [],
+  "plant": "original simulator/vehicle.py",
+  "map_brake_diagnostic": "B-40-paired",
+  "sensitivity_cases": [
+    "h01_coast",
+    "h02_low_battery",
+    "h03_close_yaw",
+    "h04_offset_biased",
+    "h05_small_fast",
+    "h06_stall",
+    "h07_long_wide",
+    "h08_soft_turn",
+    "h09_unmetered",
+    "h10_encoder_polarity",
+    "h11_fast_yaw",
+    "h12_close_low"
+  ],
+  "closed_loop_baseline_parity_cases": 12,
+  "corner_experiment_run": true,
+  "field_estimators_run": true,
+  "qualification": "simulation only",
+  "protected_firmware": "039fb791c6db50da17d9bd0d667920b8052934ef"
+}

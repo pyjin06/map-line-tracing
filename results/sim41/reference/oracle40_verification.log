@@ -1,0 +1,16 @@
+controller    failure
+nominal_best  none                         4
+              stripe_center_not_in_mask    6
+              wrong_line                   3
+robust_best   none                         3
+              stripe_center_not_in_mask    8
+              wrong_line                   2
+count    14.000000
+mean      1.974552
+std       0.814154
+min       0.543959
+25%       1.555137
+50%       2.112820
+75%       2.518507
+max       3.447797
+map SHA256 d2320a187bd41c277458312971679d34f3cff86bf50f2ab0b227e4d822295917

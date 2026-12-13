@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="395" viewBox="0 0 930 395">
+<rect width="930" height="395" fill="white"/>
+<g font-family="system-ui,sans-serif" font-size="13" fill="#20364a">
+<text x="68" y="31" font-size="22">Normal finishes out of 12 shared cases</text>
+<text x="470" y="331" text-anchor="middle">Signed progress bias (map px)</text>
+<path d="M 68.0 60 v 229" stroke="#edf1f6"/>
+<text x="68.0" y="308" text-anchor="middle">-100</text>
+<path d="M 167.2 60 v 229" stroke="#edf1f6"/>
+<text x="167.2" y="308" text-anchor="middle">-75</text>
+<path d="M 266.5 60 v 229" stroke="#edf1f6"/>
+<text x="266.5" y="308" text-anchor="middle">-50</text>
+<path d="M 365.8 60 v 229" stroke="#edf1f6"/>
+<text x="365.8" y="308" text-anchor="middle">-25</text>
+<path d="M 425.3 60 v 229" stroke="#edf1f6"/>
+<text x="425.3" y="308" text-anchor="middle">-10</text>
+<path d="M 465.0 60 v 229" stroke="#edf1f6"/>
+<text x="465.0" y="308" text-anchor="middle">0</text>
+<path d="M 504.7 60 v 229" stroke="#edf1f6"/>
+<text x="504.7" y="308" text-anchor="middle">10</text>
+<path d="M 564.2 60 v 229" stroke="#edf1f6"/>
+<text x="564.2" y="308" text-anchor="middle">25</text>
+<path d="M 663.5 60 v 229" stroke="#edf1f6"/>
+<text x="663.5" y="308" text-anchor="middle">50</text>
+<path d="M 762.8 60 v 229" stroke="#edf1f6"/>
+<text x="762.8" y="308" text-anchor="middle">75</text>
+<path d="M 862.0 60 v 229" stroke="#edf1f6"/>
+<text x="862.0" y="308" text-anchor="middle">100</text>
+<path d="M 68 289.0 h 794" stroke="#dbe6ee"/>
+<text x="57" y="293.0" text-anchor="end">0</text>
+<path d="M 68 231.8 h 794" stroke="#dbe6ee"/>
+<text x="57" y="235.8" text-anchor="end">3</text>
+<path d="M 68 174.5 h 794" stroke="#dbe6ee"/>
+<text x="57" y="178.5" text-anchor="end">6</text>
+<path d="M 68 117.2 h 794" stroke="#dbe6ee"/>
+<text x="57" y="121.2" text-anchor="end">9</text>
+<path d="M 68 60.0 h 794" stroke="#dbe6ee"/>
+<text x="57" y="64.0" text-anchor="end">12</text>
+<polyline fill="none" stroke="#16628d" stroke-width="2.4" points="68.00,174.50 167.25,174.50 266.50,174.50 365.75,155.42 425.30,174.50 465.00,174.50 504.70,155.42 564.25,155.42 663.50,174.50 762.75,174.50 862.00,155.42"/>
+<circle cx="68.0" cy="174.5" r="3.0" fill="#16628d"/>
+<circle cx="167.2" cy="174.5" r="3.0" fill="#16628d"/>
+<circle cx="266.5" cy="174.5" r="3.0" fill="#16628d"/>
+<circle cx="365.8" cy="155.4" r="3.0" fill="#16628d"/>
+<circle cx="425.3" cy="174.5" r="3.0" fill="#16628d"/>
+<circle cx="465.0" cy="174.5" r="3.0" fill="#16628d"/>
+<circle cx="504.7" cy="155.4" r="3.0" fill="#16628d"/>
+<circle cx="564.2" cy="155.4" r="3.0" fill="#16628d"/>
+<circle cx="663.5" cy="174.5" r="3.0" fill="#16628d"/>
+<circle cx="762.8" cy="174.5" r="3.0" fill="#16628d"/>
+<circle cx="862.0" cy="155.4" r="3.0" fill="#16628d"/>
+<path d="M69 365 h 20" stroke="#16628d" stroke-width="3"/>
+<text x="96" y="369">B-40-paired</text>
+<polyline fill="none" stroke="#bd562e" stroke-width="2.4" points="68.00,155.42 167.25,174.50 266.50,155.42 365.75,155.42 425.30,174.50 465.00,155.42 504.70,155.42 564.25,136.33 663.50,155.42 762.75,136.33 862.00,155.42"/>
+<circle cx="68.0" cy="155.4" r="3.0" fill="#bd562e"/>
+<circle cx="167.2" cy="174.5" r="3.0" fill="#bd562e"/>
+<circle cx="266.5" cy="155.4" r="3.0" fill="#bd562e"/>
+<circle cx="365.8" cy="155.4" r="3.0" fill="#bd562e"/>
+<circle cx="425.3" cy="174.5" r="3.0" fill="#bd562e"/>
+<circle cx="465.0" cy="155.4" r="3.0" fill="#bd562e"/>
+<circle cx="504.7" cy="155.4" r="3.0" fill="#bd562e"/>
+<circle cx="564.2" cy="136.3" r="3.0" fill="#bd562e"/>
+<circle cx="663.5" cy="155.4" r="3.0" fill="#bd562e"/>
+<circle cx="762.8" cy="136.3" r="3.0" fill="#bd562e"/>
+<circle cx="862.0" cy="155.4" r="3.0" fill="#bd562e"/>
+<path d="M336 365 h 20" stroke="#bd562e" stroke-width="3"/>
+<text x="363" y="369">B-40-paired-window50</text>
+<polyline fill="none" stroke="#23816b" stroke-width="2.4" points="68.00,289.00 167.25,289.00 266.50,289.00 365.75,250.83 425.30,193.58 465.00,117.25 504.70,79.08 564.25,136.33 663.50,269.92 762.75,289.00 862.00,289.00"/>
+<circle cx="68.0" cy="289.0" r="3.0" fill="#23816b"/>
+<circle cx="167.2" cy="289.0" r="3.0" fill="#23816b"/>
+<circle cx="266.5" cy="289.0" r="3.0" fill="#23816b"/>
+<circle cx="365.8" cy="250.8" r="3.0" fill="#23816b"/>
+<circle cx="425.3" cy="193.6" r="3.0" fill="#23816b"/>
+<circle cx="465.0" cy="117.2" r="3.0" fill="#23816b"/>
+<circle cx="504.7" cy="79.1" r="3.0" fill="#23816b"/>
+<circle cx="564.2" cy="136.3" r="3.0" fill="#23816b"/>
+<circle cx="663.5" cy="269.9" r="3.0" fill="#23816b"/>
+<circle cx="762.8" cy="289.0" r="3.0" fill="#23816b"/>
+<circle cx="862.0" cy="289.0" r="3.0" fill="#23816b"/>
+<path d="M603 365 h 20" stroke="#23816b" stroke-width="3"/>
+<text x="630" y="369">Oracle40-fast</text>
+</g></svg>
