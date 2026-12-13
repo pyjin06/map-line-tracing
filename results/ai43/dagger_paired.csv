@@ -1,0 +1,4 @@
+mode,against,cases,common_successes,paired_median_ms,paired_mean_ms,added_successes,lost_successes
+DAgger2-mlp-course-residual-s191,BC-mlp-course-residual-s191-limit70,18,2,-286.0,-286.0,1,1
+DAgger2-mlp-course-residual-s491,BC-mlp-course-residual-s491-limit70,18,4,-94.0,84.0,1,0
+DAgger2-mlp-course-residual-s877,BC-mlp-course-residual-s877-limit70,18,4,-238.5,-372.25,2,0

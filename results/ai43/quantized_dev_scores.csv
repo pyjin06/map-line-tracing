@@ -1,0 +1,3 @@
+mode,seed,cases,normal,valid,sub10,sub9,sub8,sub7,sub6,sub5,fastest_ms,median_ms,penalized_ms,progress_mid,lower_pass,upper_pass,false_finishes,departures,adjacent,ir_zero_median_ms,steering_flips_median,reversal_count,violations,min_off_ms,encoder_fallback_median_ms,ai_median_ms
+BC-mlp32-64-residual-s491-limit70-INT8,491,9,2,2,2,2,0,0,0,0,8300.0,8533.5,26785.222222222223,16.09,2,2,0,9,3,503.0,10,594,0,10,0.0,1295.0
+BC-mlp32-64-residual-s491-limit70-INT16,491,9,2,2,2,2,0,0,0,0,8233.0,8494.0,26776.444444444445,15.64,2,2,1,8,3,499.0,10,598,0,10,0.0,1279.0

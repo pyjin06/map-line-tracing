@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="910" viewBox="0 0 920 910">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" fill="#213649" font-size="14">
+<text x="20" y="30" font-size="21">Closed-loop controller comparison</text>
+<text x="20" y="55">Blue: median ordered progress · Green: valid simulation laps / scenarios</text>
+<text x="20" y="88">BC300</text>
+<rect x="198" y="75" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="75" width="568.79" height="9" fill="#2b6cb0"/>
+<rect x="198" y="86" width="241.12" height="9" fill="#2b835c"/>
+<text x="830" y="89">91.7%</text>
+<text x="20" y="119">U-TURN</text>
+<rect x="198" y="106" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="106" width="322.74" height="9" fill="#2b6cb0"/>
+<rect x="198" y="117" width="206.65" height="9" fill="#2b835c"/>
+<text x="830" y="120">52.1%</text>
+<text x="20" y="150">ENC-L</text>
+<rect x="198" y="137" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="137" width="322.74" height="9" fill="#2b6cb0"/>
+<rect x="198" y="148" width="206.65" height="9" fill="#2b835c"/>
+<text x="830" y="151">52.1%</text>
+<text x="20" y="181">ADAPTIVE</text>
+<rect x="198" y="168" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="168" width="177.51" height="9" fill="#2b6cb0"/>
+<rect x="198" y="179" width="103.35" height="9" fill="#2b835c"/>
+<text x="830" y="182">28.6%</text>
+<text x="20" y="212">D-rate-trend</text>
+<rect x="198" y="199" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="199" width="474.95" height="9" fill="#2b6cb0"/>
+<rect x="198" y="210" width="241.12" height="9" fill="#2b835c"/>
+<text x="830" y="213">76.6%</text>
+<text x="20" y="243">Oracle40-fast</text>
+<rect x="198" y="230" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="230" width="555.92" height="9" fill="#2b6cb0"/>
+<rect x="198" y="241" width="310.00" height="9" fill="#2b835c"/>
+<text x="830" y="244">89.7%</text>
+<text x="20" y="274">Oracle40-robust</text>
+<rect x="198" y="261" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="261" width="178.84" height="9" fill="#2b6cb0"/>
+<rect x="198" y="272" width="172.24" height="9" fill="#2b835c"/>
+<text x="830" y="275">28.8%</text>
+<text x="20" y="305">Oracle40-no-speed-feedback</text>
+<rect x="198" y="292" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="292" width="555.89" height="9" fill="#2b6cb0"/>
+<rect x="198" y="303" width="310.00" height="9" fill="#2b835c"/>
+<text x="830" y="306">89.7%</text>
+<text x="20" y="336">BC-mlp32-64-pair-s191</text>
+<rect x="198" y="323" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="323" width="30.10" height="9" fill="#2b6cb0"/>
+<rect x="198" y="334" width="34.47" height="9" fill="#2b835c"/>
+<text x="830" y="337">4.9%</text>
+<text x="20" y="367">BC-mlp32-64-pair-s491</text>
+<rect x="198" y="354" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="354" width="25.57" height="9" fill="#2b6cb0"/>
+<rect x="198" y="365" width="34.47" height="9" fill="#2b835c"/>
+<text x="830" y="368">4.1%</text>
+<text x="20" y="398">BC-mlp32-64-pair-s877</text>
+<rect x="198" y="385" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="385" width="36.21" height="9" fill="#2b6cb0"/>
+<rect x="198" y="396" width="34.47" height="9" fill="#2b835c"/>
+<text x="830" y="399">5.8%</text>
+<text x="20" y="429">BC-mlp32-64-residual-s191-limit70</text>
+<rect x="198" y="416" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="416" width="102.18" height="9" fill="#2b6cb0"/>
+<rect x="198" y="427" width="137.76" height="9" fill="#2b835c"/>
+<text x="830" y="430">16.5%</text>
+<text x="20" y="460">BC-mlp32-64-residual-s491-limit70</text>
+<rect x="198" y="447" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="447" width="102.21" height="9" fill="#2b6cb0"/>
+<rect x="198" y="458" width="103.35" height="9" fill="#2b835c"/>
+<text x="830" y="461">16.5%</text>
+<text x="20" y="491">BC-mlp32-64-residual-s877-limit70</text>
+<rect x="198" y="478" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="478" width="100.78" height="9" fill="#2b6cb0"/>
+<rect x="198" y="489" width="68.88" height="9" fill="#2b835c"/>
+<text x="830" y="492">16.3%</text>
+<text x="20" y="522">BC-mlp32-64-mixed-s191</text>
+<rect x="198" y="509" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="509" width="48.64" height="9" fill="#2b6cb0"/>
+<rect x="198" y="520" width="34.47" height="9" fill="#2b835c"/>
+<text x="830" y="523">7.8%</text>
+<text x="20" y="553">BC-mlp32-64-mixed-s491</text>
+<rect x="198" y="540" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="540" width="53.10" height="9" fill="#2b6cb0"/>
+<rect x="198" y="551" width="34.47" height="9" fill="#2b835c"/>
+<text x="830" y="554">8.6%</text>
+<text x="20" y="584">BC-mlp32-64-mixed-s877</text>
+<rect x="198" y="571" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="571" width="50.69" height="9" fill="#2b6cb0"/>
+<rect x="198" y="582" width="34.47" height="9" fill="#2b835c"/>
+<text x="830" y="585">8.2%</text>
+<text x="20" y="615">BC-mlp-course-residual-s191-limit70</text>
+<rect x="198" y="602" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="602" width="96.97" height="9" fill="#2b6cb0"/>
+<rect x="198" y="613" width="103.35" height="9" fill="#2b835c"/>
+<text x="830" y="616">15.6%</text>
+<text x="20" y="646">BC-mlp-course-residual-s491-limit70</text>
+<rect x="198" y="633" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="633" width="101.46" height="9" fill="#2b6cb0"/>
+<rect x="198" y="644" width="137.76" height="9" fill="#2b835c"/>
+<text x="830" y="647">16.4%</text>
+<text x="20" y="677">BC-mlp-course-residual-s877-limit70</text>
+<rect x="198" y="664" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="664" width="102.18" height="9" fill="#2b6cb0"/>
+<rect x="198" y="675" width="137.76" height="9" fill="#2b835c"/>
+<text x="830" y="678">16.5%</text>
+<text x="20" y="708">DAgger2-mlp-course-residual-s191</text>
+<rect x="198" y="695" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="695" width="164.77" height="9" fill="#2b6cb0"/>
+<rect x="198" y="706" width="103.35" height="9" fill="#2b835c"/>
+<text x="830" y="709">26.6%</text>
+<text x="20" y="739">DAgger2-mlp-course-residual-s491</text>
+<rect x="198" y="726" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="726" width="247.19" height="9" fill="#2b6cb0"/>
+<rect x="198" y="737" width="172.24" height="9" fill="#2b835c"/>
+<text x="830" y="740">39.9%</text>
+<text x="20" y="770">DAgger2-mlp-course-residual-s877</text>
+<rect x="198" y="757" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="757" width="180.92" height="9" fill="#2b6cb0"/>
+<rect x="198" y="768" width="206.65" height="9" fill="#2b835c"/>
+<text x="830" y="771">29.2%</text>
+<text x="20" y="801">BC-mlp32-64-residual-s491-limit70-INT8</text>
+<rect x="198" y="788" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="788" width="102.27" height="9" fill="#2b6cb0"/>
+<rect x="198" y="799" width="68.88" height="9" fill="#2b835c"/>
+<text x="830" y="802">16.5%</text>
+<text x="20" y="832">BC-mlp32-64-residual-s491-limit70-INT16</text>
+<rect x="198" y="819" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="819" width="100.32" height="9" fill="#2b6cb0"/>
+<rect x="198" y="830" width="137.76" height="9" fill="#2b835c"/>
+<text x="830" y="833">16.2%</text>
+<text x="198" y="886">0%</text>
+<text x="817" y="886" text-anchor="end">100%</text>
+</g></svg>

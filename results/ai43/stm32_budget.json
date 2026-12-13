@@ -1,0 +1,86 @@
+{
+  "sysclk_source": "HSI, PLL off, AHB /1",
+  "nominal_core_hz": 8000000,
+  "flash_bytes": 524288,
+  "archived_flash_address_span": 27504,
+  "ram_bytes": 65536,
+  "archived_ram_reserved_including_min_stack_heap": 57336,
+  "ram_unreserved_before_ai": 8200,
+  "telemetry37_buffers_bytes": 53280,
+  "sections": {
+    ".data": {
+      "address": "0x20000000",
+      "bytes": 12
+    },
+    ".bss": {
+      "address": "0x20000010",
+      "bytes": 55772
+    },
+    ".noinit": {
+      "address": "0x2000d9ec",
+      "bytes": 8
+    },
+    "._user_heap_stack": {
+      "address": "0x2000d9f4",
+      "bytes": 1540
+    }
+  },
+  "native_c_history_and_scratch_bytes": 2416,
+  "headroom_before_other_integration_bytes": 5784,
+  "candidates": [
+    {
+      "bits": 8,
+      "inputs": 200,
+      "macs": 6464,
+      "weight_and_bias_bytes": 6736,
+      "exported_index_bytes": 400,
+      "max_accumulator": 38657513,
+      "max_product": 720807987398,
+      "hidden_activation_scale": 1024,
+      "output_pwm_scale": 399,
+      "samples": 2432,
+      "c_integer_exact": 2432,
+      "fp32_head_median_pwm": 1.0,
+      "fp32_head_p95_pwm": 3.0,
+      "fp32_head_worst_pwm": 7,
+      "host_ctypes_us_including_preprocessing": 31.84095394736842,
+      "total_flash_constants_bytes": 7136,
+      "max_cycles_per_mac_before_other_work_at_8ms": 9.900990099009901,
+      "max_cycles_per_mac_before_other_work_at_16ms": 19.801980198019802
+    },
+    {
+      "bits": 16,
+      "inputs": 200,
+      "macs": 6464,
+      "weight_and_bias_bytes": 13200,
+      "exported_index_bytes": 400,
+      "max_accumulator": 9979012237,
+      "max_product": 718488881064,
+      "hidden_activation_scale": 1024,
+      "output_pwm_scale": 399,
+      "samples": 2432,
+      "c_integer_exact": 2432,
+      "fp32_head_median_pwm": 0.0,
+      "fp32_head_p95_pwm": 1.0,
+      "fp32_head_worst_pwm": 5,
+      "host_ctypes_us_including_preprocessing": 31.001480263157898,
+      "total_flash_constants_bytes": 13600,
+      "max_cycles_per_mac_before_other_work_at_8ms": 9.900990099009901,
+      "max_cycles_per_mac_before_other_work_at_16ms": 19.801980198019802
+    }
+  ],
+  "actual_mcu_inference_time": null,
+  "hardware_loop_cpu_budget_verified": false,
+  "new_hex": false,
+  "standalone_arm_test": {
+    "status": "compiled_standalone_object",
+    "compiler": "arm-none-eabi-gcc.exe (GNU Tools for STM32 14.3.rel1.20251027-0700) 14.3.1 20250623",
+    "object_size_lines": [
+      "text\t   data\t    bss\t    dec\t    hex\tfilename",
+      "   7724\t      0\t   1440\t   9164\t   23cc\tprobe.o"
+    ],
+    "static_stack_usage_bytes": 88,
+    "linked_firmware": false,
+    "hardware_timing": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "freeze_sha256": "584037dd0228955b978d9e62a63e962d74b927cc5358d2d5c3728ea52aebb276",
+  "best_rule_reference": "D-rate-trend",
+  "independent_cases": 18,
+  "independent_fault_cases": 4,
+  "runs": 450,
+  "replay_runs": 18,
+  "qualified_simulation_families": [],
+  "physical_deployment": false,
+  "selection_gate": "two of three seeds preserve valid/normal/<8s/turn passes, no new departure/adjacency/false finish, and improve common median>=100ms or normal count",
+  "quant_reference": "BC-mlp32-64-residual-s491-limit70"
+}

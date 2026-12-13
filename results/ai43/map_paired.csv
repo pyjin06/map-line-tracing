@@ -1,0 +1,4 @@
+mode,against,cases,common_successes,paired_median_ms,paired_mean_ms,added_successes,lost_successes
+BC-mlp-course-residual-s191-limit70,BC-mlp32-64-residual-s191-limit70,18,3,9.0,159.0,0,1
+BC-mlp-course-residual-s491-limit70,BC-mlp32-64-residual-s491-limit70,18,3,-70.0,-215.66666666666666,1,0
+BC-mlp-course-residual-s877-limit70,BC-mlp32-64-residual-s877-limit70,18,2,-38.5,-38.5,2,0

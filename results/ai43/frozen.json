@@ -1,0 +1,344 @@
+{
+  "base": "c859833327046270965f92d7eddd61b7e9df1abc",
+  "stage": "frozen before independent evaluation",
+  "teacher": "Oracle40-no-speed-feedback",
+  "bc_families": {
+    "direct_map_free": [
+      "BC-mlp32-64-pair-s191",
+      "BC-mlp32-64-pair-s491",
+      "BC-mlp32-64-pair-s877"
+    ],
+    "residual_map_free": [
+      "BC-mlp32-64-residual-s191-limit70",
+      "BC-mlp32-64-residual-s491-limit70",
+      "BC-mlp32-64-residual-s877-limit70"
+    ],
+    "mixed_map_free": [
+      "BC-mlp32-64-mixed-s191",
+      "BC-mlp32-64-mixed-s491",
+      "BC-mlp32-64-mixed-s877"
+    ],
+    "course_aware": [
+      "BC-mlp-course-residual-s191-limit70",
+      "BC-mlp-course-residual-s491-limit70",
+      "BC-mlp-course-residual-s877-limit70"
+    ],
+    "course_matched_map_free": [
+      "BC-mlp32-64-residual-s191-limit70",
+      "BC-mlp32-64-residual-s491-limit70",
+      "BC-mlp32-64-residual-s877-limit70"
+    ]
+  },
+  "dagger_role": "course_aware",
+  "matched_bc": [
+    "BC-mlp-course-residual-s191-limit70",
+    "BC-mlp-course-residual-s491-limit70",
+    "BC-mlp-course-residual-s877-limit70"
+  ],
+  "dagger_policies": [
+    "DAgger2-mlp-course-residual-s191",
+    "DAgger2-mlp-course-residual-s491",
+    "DAgger2-mlp-course-residual-s877"
+  ],
+  "quant_reference": "BC-mlp32-64-residual-s491-limit70",
+  "quant_models": [
+    "BC-mlp32-64-residual-s491-limit70-INT8",
+    "BC-mlp32-64-residual-s491-limit70-INT16"
+  ],
+  "rng_seeds": [
+    191,
+    491,
+    877
+  ],
+  "used_holdout_for_learning": false,
+  "holdout_names": [
+    "holdout-00",
+    "holdout-01",
+    "holdout-02",
+    "holdout-03",
+    "holdout-04",
+    "holdout-05",
+    "holdout-06",
+    "holdout-07",
+    "holdout-08",
+    "holdout-09",
+    "holdout-10",
+    "holdout-11",
+    "holdout-12",
+    "holdout-13",
+    "holdout-14",
+    "holdout-15",
+    "holdout-16",
+    "holdout-17"
+  ],
+  "scenario_manifest_sha256": "bd6129cca647062f210e0d4893839a9172d224eb407984e28b9b75e2257436e1",
+  "policies": [
+    {
+      "name": "BC300",
+      "checkpoint": "",
+      "encoding": "pair",
+      "teacher": "",
+      "quant": 0,
+      "seed": 0,
+      "use_fault_shield": true,
+      "residual_limit": 145
+    },
+    {
+      "name": "U-TURN",
+      "checkpoint": "",
+      "encoding": "pair",
+      "teacher": "",
+      "quant": 0,
+      "seed": 0,
+      "use_fault_shield": true,
+      "residual_limit": 145
+    },
+    {
+      "name": "ENC-L",
+      "checkpoint": "",
+      "encoding": "pair",
+      "teacher": "",
+      "quant": 0,
+      "seed": 0,
+      "use_fault_shield": true,
+      "residual_limit": 145
+    },
+    {
+      "name": "ADAPTIVE",
+      "checkpoint": "",
+      "encoding": "pair",
+      "teacher": "",
+      "quant": 0,
+      "seed": 0,
+      "use_fault_shield": true,
+      "residual_limit": 145
+    },
+    {
+      "name": "D-rate-trend",
+      "checkpoint": "",
+      "encoding": "pair",
+      "teacher": "",
+      "quant": 0,
+      "seed": 0,
+      "use_fault_shield": true,
+      "residual_limit": 145
+    },
+    {
+      "name": "Oracle40-fast",
+      "checkpoint": "",
+      "encoding": "pair",
+      "teacher": "Oracle40-fast",
+      "quant": 0,
+      "seed": 0,
+      "use_fault_shield": true,
+      "residual_limit": 145
+    },
+    {
+      "name": "Oracle40-robust",
+      "checkpoint": "",
+      "encoding": "pair",
+      "teacher": "Oracle40-robust",
+      "quant": 0,
+      "seed": 0,
+      "use_fault_shield": true,
+      "residual_limit": 145
+    },
+    {
+      "name": "Oracle40-no-speed-feedback",
+      "checkpoint": "",
+      "encoding": "pair",
+      "teacher": "Oracle40-no-speed-feedback",
+      "quant": 0,
+      "seed": 0,
+      "use_fault_shield": true,
+      "residual_limit": 145
+    },
+    {
+      "name": "BC-mlp32-64-pair-s191",
+      "checkpoint": "models/BC-mlp32-64-pair-s191.json",
+      "encoding": "pair",
+      "teacher": "",
+      "quant": 0,
+      "seed": 191,
+      "use_fault_shield": true,
+      "residual_limit": 145,
+      "checkpoint_sha256": "2c77263a40942f43baf47fe02fcd9646d6b9f3d49c4204f32cf1076d6395c89c"
+    },
+    {
+      "name": "BC-mlp32-64-pair-s491",
+      "checkpoint": "models/BC-mlp32-64-pair-s491.json",
+      "encoding": "pair",
+      "teacher": "",
+      "quant": 0,
+      "seed": 491,
+      "use_fault_shield": true,
+      "residual_limit": 145,
+      "checkpoint_sha256": "c8383f359d7b213b9c0c785b405eb45df1a57572e18df1ef53979a43c397fb98"
+    },
+    {
+      "name": "BC-mlp32-64-pair-s877",
+      "checkpoint": "models/BC-mlp32-64-pair-s877.json",
+      "encoding": "pair",
+      "teacher": "",
+      "quant": 0,
+      "seed": 877,
+      "use_fault_shield": true,
+      "residual_limit": 145,
+      "checkpoint_sha256": "552dd2c96553e5dc646ee37b94c14233657b22e896888d6a75b092a8d4549e12"
+    },
+    {
+      "name": "BC-mlp32-64-residual-s191-limit70",
+      "checkpoint": "models/BC-mlp32-64-residual-s191.json",
+      "encoding": "residual",
+      "teacher": "",
+      "quant": 0,
+      "seed": 191,
+      "use_fault_shield": true,
+      "residual_limit": 70,
+      "checkpoint_sha256": "264555dcb9ef931ded962eb409309fa3b206f445081c738dd9ca8b63a7b7f9fc"
+    },
+    {
+      "name": "BC-mlp32-64-residual-s491-limit70",
+      "checkpoint": "models/BC-mlp32-64-residual-s491.json",
+      "encoding": "residual",
+      "teacher": "",
+      "quant": 0,
+      "seed": 491,
+      "use_fault_shield": true,
+      "residual_limit": 70,
+      "checkpoint_sha256": "0eb982532df95a27d2cf4682b9223683541d8eaf2f233f7f72cc65172dfd8f28"
+    },
+    {
+      "name": "BC-mlp32-64-residual-s877-limit70",
+      "checkpoint": "models/BC-mlp32-64-residual-s877.json",
+      "encoding": "residual",
+      "teacher": "",
+      "quant": 0,
+      "seed": 877,
+      "use_fault_shield": true,
+      "residual_limit": 70,
+      "checkpoint_sha256": "fad4d95346141ab247257d888b9f8ccbe5ba7e32bb78595a10f3a2eae868065a"
+    },
+    {
+      "name": "BC-mlp32-64-mixed-s191",
+      "checkpoint": "models/BC-mlp32-64-mixed-s191.json",
+      "encoding": "mixed",
+      "teacher": "",
+      "quant": 0,
+      "seed": 191,
+      "use_fault_shield": true,
+      "residual_limit": 145,
+      "checkpoint_sha256": "bdde02a9eaf7760cf5878d681b3989283d37bb3c99f9f90ffb79f52283e8c454"
+    },
+    {
+      "name": "BC-mlp32-64-mixed-s491",
+      "checkpoint": "models/BC-mlp32-64-mixed-s491.json",
+      "encoding": "mixed",
+      "teacher": "",
+      "quant": 0,
+      "seed": 491,
+      "use_fault_shield": true,
+      "residual_limit": 145,
+      "checkpoint_sha256": "34af7d7069f135f75e59ebe3ea8f42cdacff8656edd3f8241a6df6c3d613de44"
+    },
+    {
+      "name": "BC-mlp32-64-mixed-s877",
+      "checkpoint": "models/BC-mlp32-64-mixed-s877.json",
+      "encoding": "mixed",
+      "teacher": "",
+      "quant": 0,
+      "seed": 877,
+      "use_fault_shield": true,
+      "residual_limit": 145,
+      "checkpoint_sha256": "118d0c9b1c3d354a59a3335aa4f7ba1725d8b0e29a8a9b6833969f1b6997da39"
+    },
+    {
+      "name": "BC-mlp-course-residual-s191-limit70",
+      "checkpoint": "models/BC-mlp-course-residual-s191.json",
+      "encoding": "residual",
+      "teacher": "",
+      "quant": 0,
+      "seed": 191,
+      "use_fault_shield": true,
+      "residual_limit": 70,
+      "checkpoint_sha256": "65181d587d26c0be51228cb7a94e1a61cf552050958844b1ca049e10f333e70f"
+    },
+    {
+      "name": "BC-mlp-course-residual-s491-limit70",
+      "checkpoint": "models/BC-mlp-course-residual-s491.json",
+      "encoding": "residual",
+      "teacher": "",
+      "quant": 0,
+      "seed": 491,
+      "use_fault_shield": true,
+      "residual_limit": 70,
+      "checkpoint_sha256": "dedc1184b04abb77ebdf24ddece0fed1fb5864981d67f8d91fc829ae12a38b74"
+    },
+    {
+      "name": "BC-mlp-course-residual-s877-limit70",
+      "checkpoint": "models/BC-mlp-course-residual-s877.json",
+      "encoding": "residual",
+      "teacher": "",
+      "quant": 0,
+      "seed": 877,
+      "use_fault_shield": true,
+      "residual_limit": 70,
+      "checkpoint_sha256": "af27f118ee15e57ea0ce090232b93508398efc76cfad157ec52e8a512ee39447"
+    },
+    {
+      "name": "DAgger2-mlp-course-residual-s191",
+      "checkpoint": "models/DAgger2-mlp-course-residual-s191.json",
+      "encoding": "residual",
+      "teacher": "",
+      "quant": 0,
+      "seed": 191,
+      "use_fault_shield": true,
+      "residual_limit": 70,
+      "checkpoint_sha256": "a38daf0ffea81c6bd4560fd7b7b690ff6b7f8697c9d37abd70875bcf38023a1d"
+    },
+    {
+      "name": "DAgger2-mlp-course-residual-s491",
+      "checkpoint": "models/DAgger2-mlp-course-residual-s491.json",
+      "encoding": "residual",
+      "teacher": "",
+      "quant": 0,
+      "seed": 491,
+      "use_fault_shield": true,
+      "residual_limit": 70,
+      "checkpoint_sha256": "d06abf76a62e2151b18751523c33b5de1edf6865ab6dacd59dde01d40028ca6f"
+    },
+    {
+      "name": "DAgger2-mlp-course-residual-s877",
+      "checkpoint": "models/DAgger2-mlp-course-residual-s877.json",
+      "encoding": "residual",
+      "teacher": "",
+      "quant": 0,
+      "seed": 877,
+      "use_fault_shield": true,
+      "residual_limit": 70,
+      "checkpoint_sha256": "4cf984eace01b3a919e1c1774e7878fb58fc435892519c41e1fe551b342333ba"
+    },
+    {
+      "name": "BC-mlp32-64-residual-s491-limit70-INT8",
+      "checkpoint": "models/BC-mlp32-64-residual-s491.json",
+      "encoding": "residual",
+      "teacher": "",
+      "quant": 8,
+      "seed": 491,
+      "use_fault_shield": true,
+      "residual_limit": 70,
+      "checkpoint_sha256": "0eb982532df95a27d2cf4682b9223683541d8eaf2f233f7f72cc65172dfd8f28"
+    },
+    {
+      "name": "BC-mlp32-64-residual-s491-limit70-INT16",
+      "checkpoint": "models/BC-mlp32-64-residual-s491.json",
+      "encoding": "residual",
+      "teacher": "",
+      "quant": 16,
+      "seed": 491,
+      "use_fault_shield": true,
+      "residual_limit": 70,
+      "checkpoint_sha256": "0eb982532df95a27d2cf4682b9223683541d8eaf2f233f7f72cc65172dfd8f28"
+    }
+  ]
+}

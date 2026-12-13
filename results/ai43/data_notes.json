@@ -1,0 +1,11 @@
+{
+  "teacher_episodes": 117,
+  "teach_train_rows": 46813,
+  "teach_dev_rows": 14503,
+  "preference": "Oracle40-no-speed-feedback",
+  "nearest_neighbor": "Same raw IR. Match three windows from different episodes. Close means RMS<=0.16; incompatible absolute differential error>=100 PWM.",
+  "matched_feature_diagnostic": "Every layout uses the same healthy-encoder train/development subsets, independent of architecture.",
+  "previous_pwm_observation": "Legally observable prior action. Teacher trajectories are optimistically correlated; Student rollouts substitute its own previous output.",
+  "direct_modes_with_active_normal_runs": 0,
+  "deployment": false
+}

@@ -1,0 +1,123 @@
+{
+  "archive_parity": [
+    {
+      "mode": "U-TURN",
+      "case": "h01_coast",
+      "fields_equal": 7
+    },
+    {
+      "mode": "Oracle40-fast",
+      "case": "h01_coast",
+      "fields_equal": 7
+    },
+    {
+      "mode": "Oracle40-robust",
+      "case": "h01_coast",
+      "fields_equal": 7
+    },
+    {
+      "mode": "U-TURN",
+      "case": "h02_low_battery",
+      "fields_equal": 7
+    },
+    {
+      "mode": "Oracle40-fast",
+      "case": "h02_low_battery",
+      "fields_equal": 7
+    },
+    {
+      "mode": "Oracle40-robust",
+      "case": "h02_low_battery",
+      "fields_equal": 7
+    },
+    {
+      "mode": "U-TURN",
+      "case": "h03_close_yaw",
+      "fields_equal": 7
+    },
+    {
+      "mode": "Oracle40-fast",
+      "case": "h03_close_yaw",
+      "fields_equal": 7
+    },
+    {
+      "mode": "Oracle40-robust",
+      "case": "h03_close_yaw",
+      "fields_equal": 7
+    }
+  ],
+  "fixed_unmodified_loop_samples": 620,
+  "fixed_input": {
+    "lost": 20,
+    "encoder": 104,
+    "invalid": 15,
+    "shielded": 28,
+    "active": 210,
+    "reversal_violations": 0,
+    "minimum_off_ms": 10,
+    "missing_model_fallback": true
+  },
+  "preprocessing": "teacher and FP32 and INT8/16 share features.h; tests include current fallback and start resets",
+  "quantized": [
+    {
+      "bits": 8,
+      "inputs": 200,
+      "macs": 6464,
+      "weight_and_bias_bytes": 6736,
+      "exported_index_bytes": 400,
+      "max_accumulator": 38657513,
+      "max_product": 720807987398,
+      "hidden_activation_scale": 1024,
+      "output_pwm_scale": 399,
+      "samples": 2432,
+      "c_integer_exact": 2432,
+      "fp32_head_median_pwm": 1.0,
+      "fp32_head_p95_pwm": 3.0,
+      "fp32_head_worst_pwm": 7,
+      "host_ctypes_us_including_preprocessing": 31.84095394736842
+    },
+    {
+      "bits": 16,
+      "inputs": 200,
+      "macs": 6464,
+      "weight_and_bias_bytes": 13200,
+      "exported_index_bytes": 400,
+      "max_accumulator": 9979012237,
+      "max_product": 718488881064,
+      "hidden_activation_scale": 1024,
+      "output_pwm_scale": 399,
+      "samples": 2432,
+      "c_integer_exact": 2432,
+      "fp32_head_median_pwm": 0.0,
+      "fp32_head_p95_pwm": 1.0,
+      "fp32_head_worst_pwm": 5,
+      "host_ctypes_us_including_preprocessing": 31.001480263157898
+    }
+  ],
+  "preservation": {
+    "base": "c859833327046270965f92d7eddd61b7e9df1abc",
+    "unchanged_paths": [
+      "Src",
+      "Inc",
+      "Startup",
+      "tools",
+      "track_model",
+      "field43",
+      "docs/branch43-field-guide.md",
+      "results/field43",
+      "results/sim38"
+    ],
+    "existing_hashes": {
+      "results/sim38/firmware37/LED_test.hex": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+      "tests/out/firmware37/LED_test.hex": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+      "results/sim38/firmware37/LED_test.elf": "15d74a9998863ec59f67029eaaeebd792b6e552a5211551574a9578d40a1ab75",
+      "tests/out/firmware37/LED_test.elf": "15d74a9998863ec59f67029eaaeebd792b6e552a5211551574a9578d40a1ab75",
+      "results/sim38/firmware37/LED_test.map": "68a81b9cc4b996049d1ea2ab62ed123b22f36392cc205449f28f13083ceb9618",
+      "tests/out/firmware37/LED_test.map": "917ba43e6550ecc21851ab88d7513d279749e4c92839de3bb7a078fb69b05f54"
+    },
+    "new_hex": false
+  },
+  "board_timing_measured": false,
+  "python": "3.11.9",
+  "numpy": "2.4.6"
+}

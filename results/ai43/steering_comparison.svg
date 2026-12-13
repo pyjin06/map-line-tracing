@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="620" viewBox="0 0 1020 620">
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial, sans-serif" font-size="14" fill="#1d343f">
+<text x="24" y="31" font-size="21">Independent simulation · 18 vehicle conditions</text>
+<text x="24" y="57">Blue = normal timing · Teal = sub-6 s normal timing · Orange = failed or invalid timing</text>
+<text x="24" y="88">BC300</text>
+<rect x="358.00" y="73" width="210.00" height="20" fill="#346aa5"/>
+<rect x="568.00" y="73" width="330.00" height="20" fill="#e4b580"/>
+<text x="912" y="88">7/18</text>
+<text x="24" y="120">U-TURN</text>
+<rect x="358.00" y="105" width="180.00" height="20" fill="#346aa5"/>
+<rect x="538.00" y="105" width="360.00" height="20" fill="#e4b580"/>
+<text x="912" y="120">6/18</text>
+<text x="24" y="152">ENC-L</text>
+<rect x="358.00" y="137" width="180.00" height="20" fill="#346aa5"/>
+<rect x="538.00" y="137" width="360.00" height="20" fill="#e4b580"/>
+<text x="912" y="152">6/18</text>
+<text x="24" y="184">ADAPTIVE</text>
+<rect x="358.00" y="169" width="90.00" height="20" fill="#346aa5"/>
+<rect x="448.00" y="169" width="450.00" height="20" fill="#e4b580"/>
+<text x="912" y="184">3/18</text>
+<text x="24" y="216">D-rate-trend</text>
+<rect x="358.00" y="201" width="210.00" height="20" fill="#346aa5"/>
+<rect x="568.00" y="201" width="330.00" height="20" fill="#e4b580"/>
+<text x="912" y="216">7/18</text>
+<text x="24" y="248">Oracle40-fast</text>
+<rect x="358.00" y="233" width="270.00" height="20" fill="#128771"/>
+<rect x="628.00" y="233" width="270.00" height="20" fill="#e4b580"/>
+<text x="912" y="248">9/18</text>
+<text x="24" y="280">Oracle40-robust</text>
+<rect x="358.00" y="265" width="150.00" height="20" fill="#128771"/>
+<rect x="508.00" y="265" width="390.00" height="20" fill="#e4b580"/>
+<text x="912" y="280">5/18</text>
+<text x="24" y="312">Oracle40-no-speed-feedback</text>
+<rect x="358.00" y="297" width="270.00" height="20" fill="#128771"/>
+<rect x="628.00" y="297" width="270.00" height="20" fill="#e4b580"/>
+<text x="912" y="312">9/18</text>
+<text x="24" y="344">BC-mlp32-64-pair-s491</text>
+<rect x="358.00" y="329" width="30.00" height="20" fill="#346aa5"/>
+<rect x="388.00" y="329" width="510.00" height="20" fill="#e4b580"/>
+<text x="912" y="344">1/18</text>
+<text x="24" y="376">BC-mlp32-64-residual-s491-limit70</text>
+<rect x="358.00" y="361" width="90.00" height="20" fill="#346aa5"/>
+<rect x="448.00" y="361" width="450.00" height="20" fill="#e4b580"/>
+<text x="912" y="376">3/18</text>
+<text x="24" y="408">BC-mlp32-64-mixed-s491</text>
+<rect x="358.00" y="393" width="30.00" height="20" fill="#346aa5"/>
+<rect x="388.00" y="393" width="510.00" height="20" fill="#e4b580"/>
+<text x="912" y="408">1/18</text>
+<text x="24" y="440">BC-mlp-course-residual-s491-limit70</text>
+<rect x="358.00" y="425" width="120.00" height="20" fill="#346aa5"/>
+<rect x="478.00" y="425" width="420.00" height="20" fill="#e4b580"/>
+<text x="912" y="440">4/18</text>
+<text x="24" y="472">DAgger2-mlp-course-residual-s491</text>
+<rect x="358.00" y="457" width="150.00" height="20" fill="#346aa5"/>
+<rect x="508.00" y="457" width="390.00" height="20" fill="#e4b580"/>
+<text x="912" y="472">5/18</text>
+<text x="24" y="504">BC-mlp32-64-residual-s491-limit70-INT8</text>
+<rect x="358.00" y="489" width="60.00" height="20" fill="#346aa5"/>
+<rect x="418.00" y="489" width="480.00" height="20" fill="#e4b580"/>
+<text x="912" y="504">2/18</text>
+<text x="24" y="536">BC-mlp32-64-residual-s491-limit70-INT16</text>
+<rect x="358.00" y="521" width="120.00" height="20" fill="#346aa5"/>
+<rect x="478.00" y="521" width="420.00" height="20" fill="#e4b580"/>
+<text x="912" y="536">4/18</text>
+</g></svg>

@@ -1,0 +1,7 @@
+mode,case,logged_normal,active_ms,encoder_fallback_ms,case_has_fault
+BC-mlp32-64-pair-s191,holdout-10,1,0.0,12083.0,1
+BC-mlp32-64-pair-s491,holdout-10,1,0.0,12083.0,1
+BC-mlp32-64-pair-s877,holdout-10,1,0.0,12083.0,1
+BC-mlp32-64-mixed-s191,holdout-10,1,0.0,12083.0,1
+BC-mlp32-64-mixed-s491,holdout-10,1,0.0,12083.0,1
+BC-mlp32-64-mixed-s877,holdout-10,1,0.0,12083.0,1

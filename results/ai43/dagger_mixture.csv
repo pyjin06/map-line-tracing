@@ -1,0 +1,4 @@
+iteration,beta,episodes,normal,samples,eligible,recovery,teacher_decisions,common_end_reasons
+1,0.35,12,0,4796,2924,504,1035,"{""adjacent_or_shortcut"": 2, ""sustained_departure"": 10}"
+1,0.0,12,2,5240,4009,883,0,"{""adjacent_or_shortcut"": 1, ""controller_stop"": 2, ""sustained_departure"": 9}"
+2,0.0,18,0,7506,5598,958,0,"{""adjacent_or_shortcut"": 6, ""controller_stop"": 2, ""sustained_departure"": 10}"
