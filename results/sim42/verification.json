@@ -1,0 +1,366 @@
+{
+  "fixed_ir": {
+    "disabled": {
+      "exact_pwm_finish": 717,
+      "hold_ticks": 0,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "B-decay60": {
+      "hold_ticks": 155,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "B-constant60": {
+      "hold_ticks": 155,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "B-edge60": {
+      "hold_ticks": 155,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "B-decay32": {
+      "hold_ticks": 99,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "B-decay100": {
+      "hold_ticks": 158,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "B-peak65": {
+      "hold_ticks": 155,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "B-peak160": {
+      "hold_ticks": 155,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "B-decay50pct": {
+      "hold_ticks": 155,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "C-P8": {
+      "hold_ticks": 0,
+      "continuous_ticks": 171,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 8,
+      "min_off_ms": 10
+    },
+    "C-P13": {
+      "hold_ticks": 0,
+      "continuous_ticks": 171,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 8,
+      "min_off_ms": 10
+    },
+    "C-PD10": {
+      "hold_ticks": 0,
+      "continuous_ticks": 171,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 8,
+      "min_off_ms": 10
+    },
+    "C-PD13-fast": {
+      "hold_ticks": 0,
+      "continuous_ticks": 171,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 8,
+      "min_off_ms": 10
+    },
+    "C-PD-pin": {
+      "hold_ticks": 0,
+      "continuous_ticks": 171,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 8,
+      "min_off_ms": 10
+    },
+    "C-PD-strong-only-reverse": {
+      "hold_ticks": 0,
+      "continuous_ticks": 171,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "C-history": {
+      "hold_ticks": 0,
+      "continuous_ticks": 171,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 8,
+      "min_off_ms": 10
+    },
+    "C-raw-edge-hybrid": {
+      "hold_ticks": 0,
+      "continuous_ticks": 108,
+      "assist_ticks": 0,
+      "fallback_ticks": 0,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 20,
+      "min_off_ms": 10
+    },
+    "D-rate": {
+      "hold_ticks": 0,
+      "continuous_ticks": 0,
+      "assist_ticks": 65,
+      "fallback_ticks": 126,
+      "conflicting_ticks": 86,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-rate-unmetered": {
+      "exact_pwm_finish": 717,
+      "hold_ticks": 0,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 697,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-rate-burst": {
+      "hold_ticks": 0,
+      "continuous_ticks": 0,
+      "assist_ticks": 65,
+      "fallback_ticks": 174,
+      "conflicting_ticks": 54,
+      "detected_fault_ticks": 16,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-rate-trend": {
+      "hold_ticks": 0,
+      "continuous_ticks": 0,
+      "assist_ticks": 57,
+      "fallback_ticks": 126,
+      "conflicting_ticks": 86,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-rate-trend-unmetered": {
+      "exact_pwm_finish": 717,
+      "hold_ticks": 0,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 697,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-rate-trend-burst": {
+      "hold_ticks": 0,
+      "continuous_ticks": 0,
+      "assist_ticks": 57,
+      "fallback_ticks": 174,
+      "conflicting_ticks": 54,
+      "detected_fault_ticks": 16,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-center-rate": {
+      "hold_ticks": 84,
+      "continuous_ticks": 0,
+      "assist_ticks": 84,
+      "fallback_ticks": 126,
+      "conflicting_ticks": 86,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-center-rate-unmetered": {
+      "exact_pwm_finish": 717,
+      "hold_ticks": 0,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 697,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-center-rate-burst": {
+      "hold_ticks": 84,
+      "continuous_ticks": 0,
+      "assist_ticks": 84,
+      "fallback_ticks": 174,
+      "conflicting_ticks": 54,
+      "detected_fault_ticks": 16,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-center-distance": {
+      "hold_ticks": 86,
+      "continuous_ticks": 0,
+      "assist_ticks": 86,
+      "fallback_ticks": 126,
+      "conflicting_ticks": 86,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-center-distance-unmetered": {
+      "exact_pwm_finish": 717,
+      "hold_ticks": 0,
+      "continuous_ticks": 0,
+      "assist_ticks": 0,
+      "fallback_ticks": 697,
+      "conflicting_ticks": 0,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-center-distance-burst": {
+      "hold_ticks": 86,
+      "continuous_ticks": 0,
+      "assist_ticks": 86,
+      "fallback_ticks": 174,
+      "conflicting_ticks": 54,
+      "detected_fault_ticks": 16,
+      "samples": 717,
+      "reversals": 24,
+      "min_off_ms": 10
+    },
+    "D-opposite": {
+      "hold_ticks": 0,
+      "continuous_ticks": 0,
+      "assist_ticks": 66,
+      "fallback_ticks": 125,
+      "conflicting_ticks": 85,
+      "detected_fault_ticks": 0,
+      "samples": 717,
+      "reversals": 20,
+      "min_off_ms": 10
+    }
+  },
+  "shielded_legacy_requests": {
+    "samples": 347,
+    "historical_finish_call": 1
+  },
+  "preserved": {
+    "unchanged_paths": [
+      "Src",
+      "Inc",
+      "Startup",
+      "tools",
+      "track_model",
+      "tests",
+      "results/sim38",
+      "results/sim41"
+    ],
+    "hashes": {
+      "results/sim38/firmware37/LED_test.hex": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+      "tests/out/firmware37/LED_test.hex": "21c0be3f46371ab4948494449a0775116f3f6ba69942a883ecbc3fc8cbf24fef",
+      "results/sim38/firmware37/LED_test.elf": "15d74a9998863ec59f67029eaaeebd792b6e552a5211551574a9578d40a1ab75",
+      "tests/out/firmware37/LED_test.elf": "15d74a9998863ec59f67029eaaeebd792b6e552a5211551574a9578d40a1ab75",
+      "results/sim38/firmware37/LED_test.map": "68a81b9cc4b996049d1ea2ab62ed123b22f36392cc205449f28f13083ceb9618",
+      "tests/out/firmware37/LED_test.map": "917ba43e6550ecc21851ab88d7513d279749e4c92839de3bb7a078fb69b05f54"
+    },
+    "new_image": false
+  },
+  "violations": 0,
+  "total_reversals": 616
+}

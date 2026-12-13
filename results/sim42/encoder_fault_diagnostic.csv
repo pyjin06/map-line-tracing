@@ -1,0 +1,17 @@
+dataset,case,original_injected,u_turn_normal,u_turn_ms,independent_d_normal,independent_d_ms,diagnostic_d_normal,diagnostic_d_ms,assist_ms,fallback_ms,fault_samples,same_as_u_turn_metrics,violations
+injection_removed,q07_stalled,5,1,8275.0,1,8586.0,1,8537.0,3911.0,177.0,0,0,0
+injection_removed,q08_polarity,6,0,,1,7213.0,0,,2462.0,292.0,0,0,0
+injection_removed,q10_long_front,4,1,8450.0,1,7847.0,1,8157.0,3265.0,240.0,0,0,0
+injection_removed,q11_bursts,3,0,,1,7116.0,1,7155.0,2923.0,166.0,0,0,0
+calibration_disabled,q01_inertia_inner,0,0,,0,,0,,0.0,1508.0,0,1,0
+calibration_disabled,q02_pack_weak,0,1,10615.0,1,10918.0,1,10615.0,0.0,10614.0,0,1,0
+calibration_disabled,q03_soft_right,0,0,,0,,0,,0.0,6168.0,0,1,0
+calibration_disabled,q04_fast_tight,0,1,6627.0,1,6203.0,1,6627.0,0.0,6626.0,0,1,0
+calibration_disabled,q05_near_late,0,0,,0,,0,,0.0,10404.0,0,1,0
+calibration_disabled,q06_optics,0,1,7187.0,1,7187.0,1,7187.0,0.0,7186.0,0,1,0
+calibration_disabled,q07_stalled,5,1,8275.0,1,8586.0,1,8275.0,0.0,8274.0,800,1,0
+calibration_disabled,q08_polarity,6,0,,1,7213.0,0,,0.0,5484.0,1180,1,0
+calibration_disabled,q09_rollover_skid,0,1,7192.0,1,7235.0,1,7192.0,0.0,7191.0,0,1,0
+calibration_disabled,q10_long_front,4,1,8450.0,1,7847.0,1,8450.0,0.0,8449.0,500,1,0
+calibration_disabled,q11_bursts,3,0,,1,7116.0,0,,0.0,5492.0,590,1,0
+calibration_disabled,q12_late_brakes,0,0,,0,,0,,0.0,3236.0,0,1,0

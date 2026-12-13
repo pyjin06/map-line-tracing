@@ -1,0 +1,7 @@
+case,mode,first_ms,first_px,central_n,central_diff_ge30_n,central_diff_ge30_pct,corner_n,corner_reverse_n,corner_reverse_pct
+h01_coast,U-TURN,656.0,681.96,12,0,0.0,144,79,54.86
+h01_coast,Oracle40-fast,496.0,606.6,126,125,99.21,173,67,38.73
+h02_low_battery,U-TURN,960.0,695.68,84,0,0.0,438,200,45.66
+h02_low_battery,Oracle40-fast,768.0,634.38,82,80,97.56,281,0,0.0
+h03_close_yaw,U-TURN,800.0,686.0,95,2,2.11,288,130,45.14
+h03_close_yaw,Oracle40-fast,544.0,606.42,79,79,100.0,237,83,35.02

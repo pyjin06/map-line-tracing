@@ -1,0 +1,15 @@
+{
+  "qualified": [
+    "D-rate-trend"
+  ],
+  "cases": [
+    "q02_pack_weak",
+    "q01_inertia_inner",
+    "q11_bursts"
+  ],
+  "independent_runs": 108,
+  "development_runs": 312,
+  "representative_runs": 9,
+  "firmware_changed": false,
+  "conclusion": "simulation only"
+}

@@ -1,0 +1,10 @@
+mode,common_finishes,paired_median_ms,normal_gain,sub8_gain,no_new_event_regression,qualifies
+U-TURN,6,0.0,0,0,True,False
+ENC-L,6,0.0,0,0,True,False
+BC300,6,1489.5,3,-2,True,False
+ADAPTIVE,3,-119.0,-2,-1,False,False
+FORWARD_PD-22,0,,-6,-3,False,False
+Oracle40-fast,6,-2941.5,4,7,False,False
+B-decay100,5,679.0,1,1,False,False
+C-PD-strong-only-reverse,4,38.0,0,0,False,False
+D-rate-trend,6,21.5,2,3,True,True

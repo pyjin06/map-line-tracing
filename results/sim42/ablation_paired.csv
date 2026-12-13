@@ -1,0 +1,9 @@
+mode,common_finishes,paired_median_ms,normal_gain,sub8_gain,no_new_event_regression,qualifies
+U-TURN,6,2844.5,-2,-4,False,False
+Oracle40-fast,9,0.0,0,0,True,False
+A-no-preview,5,347.0,-4,-4,False,False
+A-weak-preview,8,226.5,-1,-1,True,False
+A-no-yaw-feedback,3,269.0,-5,-5,False,False
+A-no-speed-feedback,9,19.0,1,1,True,True
+A-archived-cap,7,277.0,-1,-1,False,False
+A-tiered,2,104.5,-7,-7,False,False

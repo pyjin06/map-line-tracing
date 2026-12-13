@@ -1,0 +1,7 @@
+case,lap_u_turn,timer_u_turn,reversals_u_turn,lap_oracle,timer_oracle,reversals_oracle
+h02_low_battery,9251.0,9247.0,108.0,6289.0,6285.0,0.0
+h04_offset_biased,7512.0,7514.0,104.0,4841.0,4837.0,8.0
+h06_stall,7889.0,7881.0,122.0,4893.0,4889.0,12.0
+h09_unmetered,7756.0,7775.0,144.0,4160.0,4156.0,24.0
+h10_encoder_polarity,7192.0,7203.0,122.0,4480.0,4476.0,12.0
+h11_fast_yaw,6960.0,6962.0,112.0,4289.0,4285.0,0.0

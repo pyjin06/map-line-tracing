@@ -1,0 +1,4 @@
+mode,common_finishes,paired_median_ms,normal_gain,sub8_gain,no_new_event_regression,qualifies,valid_preserved
+B-decay100,5,679.0,1,1,False,False,True
+C-PD-strong-only-reverse,4,38.0,0,0,False,False,True
+D-rate-trend,6,21.5,2,3,True,True,True

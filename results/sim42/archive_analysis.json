@@ -1,0 +1,8 @@
+{
+  "base": "2f935f72039115a69dad670d268b1f09231440f7",
+  "common": 6,
+  "lap_gain_ms": 2837.0,
+  "timer_gain_ms": 2844.5,
+  "closed_loop_parity": 24,
+  "caveat": "No speed feedback removes only the longitudinal gain; speed still enters lookahead, steering dynamics and slip compensation."
+}
