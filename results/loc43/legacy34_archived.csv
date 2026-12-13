@@ -1,0 +1,7 @@
+case,failure_segment,enc_raw_mae_mm,enc_raw_matched_mae_mm,enc_est_mae_mm,enc_raw_error_samples,enc_est_error_samples,enc_est_within_band
+fresh_01,,49.1,43.53,131.62,1673,1492,0.3928
+fresh_02,upper_u,66.77,66.77,66.63,1225,1225,0.8751
+fresh_03,,60.64,60.64,185.33,2406,2406,0.3142
+fresh_04,upper_u,55.57,55.57,79.53,1500,1500,0.4853
+fresh_09,,53.86,53.86,17.86,1944,1944,1.0
+fresh_12,,44.44,44.44,39.43,1670,1670,0.9251

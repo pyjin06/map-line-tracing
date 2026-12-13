@@ -1,0 +1,36 @@
+{
+  "straight": {
+    "ms": 144,
+    "initial_progress_px": [
+      97,
+      481
+    ],
+    "indistinguishable_separation_px": 384,
+    "ir_patterns": [
+      "0110"
+    ],
+    "minimum_worst_error_for_equal_prior_px": 192.0,
+    "sha256": "94eca74227aca78b81fc388e3e7430e7b26c0b7e3f3021a2427a2c58d421ae8f"
+  },
+  "alias": {
+    "ir": "0110",
+    "ordered_separation_px": 1135,
+    "world_sensor_separation_px": 69.02846598932936,
+    "observations": [
+      {
+        "zone": "upper_u",
+        "sensor_path_s": 2885,
+        "sensor_x": 189.0,
+        "sensor_y": 432.4154,
+        "heading_deg": -90.0
+      },
+      {
+        "zone": "return",
+        "sensor_path_s": 4020,
+        "sensor_x": 120.0,
+        "sensor_y": 430.4332,
+        "heading_deg": 90.0
+      }
+    ]
+  }
+}

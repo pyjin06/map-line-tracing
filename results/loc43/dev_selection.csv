@@ -1,0 +1,15 @@
+estimator,rank_loss,selected_model,selected_for_rate_comparison
+A-raw,804.0490788999999,False,False
+A-lag-slip,103.43756139999999,False,False
+B-current,90.94097769999999,False,False
+B-history,82.58288389999998,False,False
+C-sigma,45.1582364,True,True
+C-fast-yaw,49.40976979999999,False,False
+D-pf8,132.3719975,False,False
+D-pf16,214.27814319999996,False,False
+D-pf32,121.8607677,False,False
+D-pf64,143.97490999999997,False,False
+D-pf128,47.9043237,False,False
+E-map,74.43477639999999,False,False
+E-landmark,73.41956529999999,False,True
+E-compact,76.33138440000002,False,False

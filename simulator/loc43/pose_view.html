@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>43-LOCALIZATION 추정 궤적</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#1d3243;background:#f1f5f7}body{max-width:1060px;margin:auto;padding:24px 18px 40px}
+a{color:#0f6095}select,button{font:inherit;max-width:100%}.layout{display:grid;grid-template-columns:minmax(235px,1fr) minmax(320px,1.5fr);gap:16px}
+.panel{background:white;border:1px solid #ccd8df;border-radius:8px;padding:12px}svg{display:block;width:100%}#map{height:540px}input[type=range]{width:100%}
+table{width:100%;border-collapse:collapse}th,td{padding:3px 5px;border-bottom:1px solid #dfe7ed;text-align:left;font-size:14px}td{font-variant-numeric:tabular-nums}
+.truth{color:#126695}.estimated{color:#a95720}@media(max-width:760px){.layout{grid-template-columns:1fr}#map{height:360px}}
+</style>
+</head>
+<body>
+<nav><a href="report.html">폐쇄 루프 리플레이</a> · <a href="README.md">결과 및 재현</a> · <a href="shadow_independent.csv">추정 결과 CSV</a></nav>
+<h1>모델 궤적과 추정 궤적</h1>
+<p>동일한 C 주행의 IR·엔코더·PWM 신호를 재생했다. 원본 지도 위에 차축 위치를 표시한다.</p>
+<label for="episodes">관측·추정기 선택</label> <select id="episodes"></select>
+<p id="summary" aria-live="polite"></p>
+<div class="layout">
+  <section class="panel">
+    <svg id="map" viewBox="0 0 640 1600" role="img" aria-label="차축의 모델 궤적과 추정 궤적">
+      <image x="0" y="0" width="640" height="1600" href="../../track_model/sensor_mask.png"/>
+      <polyline id="truth-path" fill="none" stroke="#28bce5" stroke-width="5"/>
+      <polyline id="estimate-path" fill="none" stroke="#f09a4e" stroke-width="5"/>
+      <circle id="true-dot" r="11" fill="#28bce5" stroke="white" stroke-width="2"/>
+      <circle id="est-dot" r="11" fill="#f09a4e" stroke="white" stroke-width="2"/>
+    </svg>
+  </section>
+  <section class="panel">
+    <h2>진행거리 오차</h2>
+    <svg viewBox="0 0 560 218" aria-label="시간에 따른 진행거리 오차와 불확실성 구간" role="img">
+      <path d="M62 102H548" stroke="#afbdc8"/>
+      <polygon id="band" fill="#f3caa7" opacity=".62"/>
+      <polyline id="error" fill="none" stroke="#af5e24" stroke-width="1.8"/>
+      <path id="cursor" stroke="#254458" stroke-width="1.5"/>
+      <g font-size="12" fill="#4a6172" font-family="sans-serif"><text x="6" y="105">0 px</text><text id="limit" x="6" y="21"/><text id="last" x="548" y="198" text-anchor="end"/></g>
+    </svg>
+    <label for="time">시간 <output id="elapsed"></output></label>
+    <input type="range" id="time" min="0" step="1">
+    <button id="play" type="button">재생</button> <a id="download" href="shadow_independent.csv">이 시계열 CSV</a>
+    <p><span class="truth">모델 정답</span> · <span class="estimated">추정</span></p>
+    <table><tbody id="details"></tbody></table>
+  </section>
+</div>
+<script>
+const data=@@POSE@@;
+const id=n=>document.getElementById(n);
+const f=Object.fromEntries(data.fields.map((key,index)=>[key,index]));
+const value=(row,n)=>row[f[n]];
+let episode,frames,timer=0,maxT=1,maxE=1;
+const x=ms=>62+486*ms/maxT;
+const y=err=>102-83*err/maxE;
+const fmt=(x,d=1)=>x===null?'—':Number(x).toFixed(d);
+
+function draw(i){
+  const a=frames[i],g=n=>value(a,n),t=g('ms');
+  id('elapsed').value=`${t}ms`;
+  for(const [dot,px,py] of [['true-dot','truth_x','truth_y'],['est-dot','est_x','est_y']]){
+    const e=id(dot),has=g(px)!==null;
+    e.setAttribute('visibility',has?'visible':'hidden');
+    if(has){e.setAttribute('cx',g(px));e.setAttribute('cy',g(py));}
+  }
+  id('cursor').setAttribute('d',`M${x(t)} 18V185`);
+  const details=[['IR',g('ir').toString(2).padStart(4,'0')],['진행거리 정답 / 추정',`${fmt(g('truth_s'))} / ${fmt(g('est_s'))} px`],
+    ['자세 정답 / 추정',`${fmt(g('truth_heading_deg'))} / ${fmt(g('est_heading_deg'))}°`],
+    ['각속도 정답 / 추정',`${fmt(g('truth_yaw_deg_s'))} / ${fmt(g('est_yaw_deg_s'))} °/s`],
+    ['추정 범위',`${fmt(g('est_lower'))} … ${fmt(g('est_upper'))} px`],['상태',`${g('estimate_ready')?'신뢰 플래그':'보조 제한'} (${g('flags')})`]];
+  id('details').replaceChildren(...details.map(([key,v])=>{
+    const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');
+    th.textContent=key;td.textContent=v;tr.append(th,td);return tr;
+  }));
+}
+function stop(){clearInterval(timer);timer=0;id('play').textContent='재생';}
+function choose(){
+  stop();episode=data.episodes[Number(id('episodes').value)];frames=episode.frames;
+  maxT=Math.max(1,value(frames.at(-1),'ms'));
+  maxE=Math.max(30,...frames.flatMap(a=>['est_lower','est_upper','est_s'].map(k=>Math.abs(value(a,k)-value(a,'truth_s')))));
+  const timeline=(name,points)=>points.map(a=>`${x(value(a,'ms')).toFixed(2)},${y(value(a,name)-value(a,'truth_s')).toFixed(2)}`).join(' ');
+  const map=(a,b)=>frames.filter(r=>value(r,a)!==null&&value(r,b)!==null).map(r=>`${value(r,a)},${value(r,b)}`).join(' ');
+  id('truth-path').setAttribute('points',map('truth_x','truth_y'));
+  id('estimate-path').setAttribute('points',map('est_x','est_y'));
+  id('band').setAttribute('points',timeline('est_upper',frames)+' '+timeline('est_lower',[...frames].reverse()));
+  id('error').setAttribute('points',timeline('est_s',frames));
+  id('last').textContent=`${maxT} ms`;id('limit').textContent=`±${Math.round(maxE)} px`;
+  const s=episode.score;
+  id('summary').textContent=`${s.geometry} · 거리 MAE ${fmt(s.s_mae_px)}px · 방향 MAE ${fmt(s.h_mae_deg)}° · ${s.n}개 평가 표본`;
+  id('download').href=episode.csv;id('time').max=frames.length-1;id('time').value=0;draw(0);
+}
+data.episodes.forEach((a,i)=>id('episodes').add(new Option(a.name,i)));
+id('episodes').addEventListener('change',choose);
+id('time').addEventListener('input',()=>{stop();draw(Number(id('time').value));});
+id('play').addEventListener('click',()=>{
+  if(timer){stop();return;}let i=Number(id('time').value);if(i===frames.length-1)i=0;
+  const start=performance.now()-value(frames[i],'ms');id('play').textContent='일시 정지';
+  timer=setInterval(()=>{while(i+1<frames.length&&value(frames[i+1],'ms')<performance.now()-start)i++;
+    id('time').value=i;draw(i);if(i===frames.length-1)stop();},32);
+});
+choose();
+</script>
+</body>
+</html>

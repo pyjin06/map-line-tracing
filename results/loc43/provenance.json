@@ -1,0 +1,23 @@
+{
+  "base": "c859833327046270965f92d7eddd61b7e9df1abc",
+  "frozen_sha256": "50af9041d51379cf7cf2e04bff3556e6c5fdcff5c8b2ffc28c89a85841f62508",
+  "source_sha256": {
+    "simulator/loc43/native.c": "af34637803b404bb840e15b9512d7a31e9d68d0067b38c5b2c0760af503a6f6c",
+    "simulator/loc43/native.h": "2a2fea4fd04b61b3ae5a0ca2fdb67612ceb4d159c97c024589d5a56568ae64cd",
+    "simulator/loc43/bridge.py": "1bee7b866ac43b6e99219f7b3aba6471fc9cb03b6e2d2319deb09cca2b67bb37",
+    "simulator/controller43_loc_host.c": "0e76623607feaad776bdc202521b0c44ddaf861341ff07c6af669888730d33f6",
+    "simulator/loc43/steering.py": "99d7db06d90124d9bfb85daba804d5fe4f5f5953930e8828e54c423e639ea013",
+    "simulator/loc43/trial.py": "1e87ff41a95bf3d2b77455ab6a60a0b16db9d699b462209bd7a8ea8231383c67",
+    "simulator/loc43/cases.py": "341b7eb7c07d94075877dfce214f4cf4b1fcac06f1809e3cd165e4b38ef6ea9c",
+    "track_model/centerline.csv": "d2320a187bd41c277458312971679d34f3cff86bf50f2ab0b227e4d822295917",
+    "track_model/sensor_mask.png": "5f67dd9393c531334b9d8e38d1f3c7ae13566ad6f51666582b843d3e6c671d79",
+    "track_model/race_line_mask.png": "c1b05185eaf4e69df69a7fc37340144b4dfaa60f4a4bdd97230d54eae9b1e6e3",
+    "track_model/finish_mask.png": "09d6d9e7293d54f3b2993e771824c531ebbae20f86e3277edd9ac1a6b95a7994",
+    "results/sim36/geometry/upper_only.png": "766cdad19085aa4ff89f9ac4cd3fe2f85eec993afe592c493e1a200e8f653f8d"
+  },
+  "mock_pwm_shadow_pairs": 120,
+  "count": 450,
+  "controller_ms": 1,
+  "ground_truth_ms": 4,
+  "lap_timeout_ms": 32000
+}

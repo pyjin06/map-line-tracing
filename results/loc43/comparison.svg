@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="600" viewBox="0 0 920 600">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" fill="#213649" font-size="14">
+<text x="20" y="30" font-size="21">Closed-loop controller comparison</text>
+<text x="20" y="55">Blue: median ordered progress · Green: valid simulation laps / scenarios</text>
+<text x="20" y="88">BC300</text>
+<rect x="198" y="75" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="75" width="591.29" height="9" fill="#2b6cb0"/>
+<rect x="198" y="86" width="289.35" height="9" fill="#2b835c"/>
+<text x="830" y="89">95.4%</text>
+<text x="20" y="119">U-TURN</text>
+<rect x="198" y="106" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="106" width="408.64" height="9" fill="#2b6cb0"/>
+<rect x="198" y="117" width="165.35" height="9" fill="#2b835c"/>
+<text x="830" y="120">65.9%</text>
+<text x="20" y="150">ENC-L</text>
+<rect x="198" y="137" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="137" width="378.45" height="9" fill="#2b6cb0"/>
+<rect x="198" y="148" width="144.65" height="9" fill="#2b835c"/>
+<text x="830" y="151">61.0%</text>
+<text x="20" y="181">ADAPTIVE</text>
+<rect x="198" y="168" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="168" width="344.13" height="9" fill="#2b6cb0"/>
+<rect x="198" y="179" width="62.00" height="9" fill="#2b835c"/>
+<text x="830" y="182">55.5%</text>
+<text x="20" y="212">D-rate-trend</text>
+<rect x="198" y="199" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="199" width="409.26" height="9" fill="#2b6cb0"/>
+<rect x="198" y="210" width="206.65" height="9" fill="#2b835c"/>
+<text x="830" y="213">66.0%</text>
+<text x="20" y="243">ENC</text>
+<rect x="198" y="230" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="230" width="406.72" height="9" fill="#2b6cb0"/>
+<rect x="198" y="241" width="165.35" height="9" fill="#2b835c"/>
+<text x="830" y="244">65.6%</text>
+<text x="20" y="274">Oracle40-fast</text>
+<rect x="198" y="261" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="261" width="253.12" height="9" fill="#2b6cb0"/>
+<rect x="198" y="272" width="227.35" height="9" fill="#2b835c"/>
+<text x="830" y="275">40.8%</text>
+<text x="20" y="305">Oracle-plant-known</text>
+<rect x="198" y="292" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="292" width="620.00" height="9" fill="#2b6cb0"/>
+<rect x="198" y="303" width="454.65" height="9" fill="#2b835c"/>
+<text x="830" y="306">100.0%</text>
+<text x="20" y="336">Oracle-est-s</text>
+<rect x="198" y="323" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="323" width="113.06" height="9" fill="#2b6cb0"/>
+<rect x="198" y="334" width="0.00" height="9" fill="#2b835c"/>
+<text x="830" y="337">18.2%</text>
+<text x="20" y="367">Oracle-est-heading</text>
+<rect x="198" y="354" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="354" width="124.81" height="9" fill="#2b6cb0"/>
+<rect x="198" y="365" width="0.00" height="9" fill="#2b835c"/>
+<text x="830" y="368">20.1%</text>
+<text x="20" y="398">Oracle-est-yaw</text>
+<rect x="198" y="385" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="385" width="184.26" height="9" fill="#2b6cb0"/>
+<rect x="198" y="396" width="124.00" height="9" fill="#2b835c"/>
+<text x="830" y="399">29.7%</text>
+<text x="20" y="429">Oracle-est-pose</text>
+<rect x="198" y="416" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="416" width="108.69" height="9" fill="#2b6cb0"/>
+<rect x="198" y="427" width="0.00" height="9" fill="#2b835c"/>
+<text x="830" y="430">17.5%</text>
+<text x="20" y="460">Estimated-Oracle</text>
+<rect x="198" y="447" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="447" width="138.79" height="9" fill="#2b6cb0"/>
+<rect x="198" y="458" width="82.65" height="9" fill="#2b835c"/>
+<text x="830" y="461">22.4%</text>
+<text x="20" y="491">Loc-D-rate</text>
+<rect x="198" y="478" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="478" width="410.25" height="9" fill="#2b6cb0"/>
+<rect x="198" y="489" width="248.00" height="9" fill="#2b835c"/>
+<text x="830" y="492">66.2%</text>
+<text x="20" y="522">Loc-brake</text>
+<rect x="198" y="509" width="620" height="20" fill="#edf2f4"/>
+<rect x="198" y="509" width="410.69" height="9" fill="#2b6cb0"/>
+<rect x="198" y="520" width="248.00" height="9" fill="#2b835c"/>
+<text x="830" y="523">66.2%</text>
+<text x="198" y="576">0%</text>
+<text x="817" y="576" text-anchor="end">100%</text>
+</g></svg>

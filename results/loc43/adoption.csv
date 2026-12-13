@@ -1,0 +1,4 @@
+mode,reference,common,paired_median_ms,gained,lost,decision,criteria
+Estimated-Oracle,D-rate-trend,2,0.0,2,8,reject,fewer_normal|fewer_valid|fewer_sub8|fewer_lower_pass|fewer_upper_pass|more_adjacent|more_departures|fewer_regular_finishes|insufficient_gain
+Loc-D-rate,D-rate-trend,8,5.5,4,2,reject,more_adjacent|too_little_applied_intervention
+Loc-brake,D-rate-trend,10,-3.0,2,0,reject,too_little_applied_intervention

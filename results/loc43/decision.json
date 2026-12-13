@@ -1,0 +1,44 @@
+{
+  "base": "c859833327046270965f92d7eddd61b7e9df1abc",
+  "frozen_sha256": "50af9041d51379cf7cf2e04bff3556e6c5fdcff5c8b2ffc28c89a85841f62508",
+  "criterion": {
+    "reference": "D-rate-trend",
+    "paired_gain_ms": 100,
+    "extra_normal": 2,
+    "min_intervention_ms": 180,
+    "holdout_cases": 30
+  },
+  "adopted": [],
+  "decisions": [
+    {
+      "mode": "Estimated-Oracle",
+      "reference": "D-rate-trend",
+      "common": 2,
+      "paired_median_ms": 0.0,
+      "gained": 2,
+      "lost": 8,
+      "decision": "reject",
+      "criteria": "fewer_normal|fewer_valid|fewer_sub8|fewer_lower_pass|fewer_upper_pass|more_adjacent|more_departures|fewer_regular_finishes|insufficient_gain"
+    },
+    {
+      "mode": "Loc-D-rate",
+      "reference": "D-rate-trend",
+      "common": 8,
+      "paired_median_ms": 5.5,
+      "gained": 4,
+      "lost": 2,
+      "decision": "reject",
+      "criteria": "more_adjacent|too_little_applied_intervention"
+    },
+    {
+      "mode": "Loc-brake",
+      "reference": "D-rate-trend",
+      "common": 10,
+      "paired_median_ms": -3.0,
+      "gained": 2,
+      "lost": 0,
+      "decision": "reject",
+      "criteria": "too_little_applied_intervention"
+    }
+  ]
+}

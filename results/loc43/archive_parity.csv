@@ -1,0 +1,9 @@
+mode,case,same_fields,normal
+U-TURN,q01_inertia_inner,6,0
+U-TURN,q02_pack_weak,6,1
+U-TURN,q03_soft_right,6,0
+U-TURN,q08_polarity,6,0
+D-rate-trend,q01_inertia_inner,6,0
+D-rate-trend,q02_pack_weak,6,1
+D-rate-trend,q03_soft_right,6,0
+D-rate-trend,q08_polarity,6,1

@@ -1,0 +1,153 @@
+{
+  "packed_map": {
+    "nodes": 548,
+    "row_span_indices": 5994,
+    "path_only_bytes": 4424,
+    "mask_span_bytes": 15190,
+    "full_with_mask_bytes": 19614,
+    "uncompressed_mask_bytes": 1024000,
+    "one_bit_mask_bytes": 128000
+  },
+  "arm": {
+    "toolchain": "arm-none-eabi-gcc.exe (GNU Tools for STM32 14.3.rel1.20251027-0700) 14.3.1 20250623",
+    "flags": [
+      "-mcpu=cortex-m3",
+      "-mthumb",
+      "-mfloat-abi=soft",
+      "-Os",
+      "-std=c11",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fstack-usage",
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "objects": [
+      {
+        "object": "estimator.o",
+        "warnings": 0
+      },
+      {
+        "object": "estimator_sizes.o",
+        "warnings": 0
+      },
+      {
+        "object": "track_image.o",
+        "warnings": 0
+      }
+    ],
+    "ram_bytes": {
+      "0": 440,
+      "128": 5560,
+      "16": 1080,
+      "32": 1720,
+      "64": 3000,
+      "8": 760,
+      "9": 800
+    },
+    "existing_firmware_elf": {
+      "text": 27492,
+      "data": 12,
+      "bss": 57320
+    },
+    "estimator_sections": {
+      "text": 8410,
+      "data": 0,
+      "bss": 0
+    },
+    "track_sections": {
+      "text": 19662,
+      "data": 0,
+      "bss": 0
+    },
+    "estimator_stack_records": {
+      "encoder_fault34": {
+        "bytes": 0,
+        "kind": "static"
+      },
+      "rad43": {
+        "bytes": 8,
+        "kind": "static"
+      },
+      "uniform43": {
+        "bytes": 8,
+        "kind": "static"
+      },
+      "noise43": {
+        "bytes": 16,
+        "kind": "static"
+      },
+      "hit43": {
+        "bytes": 24,
+        "kind": "static"
+      },
+      "bound43": {
+        "bytes": 8,
+        "kind": "static"
+      },
+      "center43": {
+        "bytes": 40,
+        "kind": "static"
+      },
+      "advance43": {
+        "bytes": 56,
+        "kind": "static"
+      },
+      "likelihood43.isra": {
+        "bytes": 128,
+        "kind": "static"
+      },
+      "loc43_bytes": {
+        "bytes": 0,
+        "kind": "static"
+      },
+      "loc43_init": {
+        "bytes": 104,
+        "kind": "static"
+      },
+      "loc43_step": {
+        "bytes": 264,
+        "kind": "static"
+      },
+      "loc43_batch": {
+        "bytes": 40,
+        "kind": "static"
+      }
+    },
+    "libc_libm_and_eabi_symbols": [
+      "__aeabi_f2iz",
+      "__aeabi_f2uiz",
+      "__aeabi_fadd",
+      "__aeabi_fcmpeq",
+      "__aeabi_fcmpge",
+      "__aeabi_fcmpgt",
+      "__aeabi_fcmple",
+      "__aeabi_fcmplt",
+      "__aeabi_fdiv",
+      "__aeabi_fmul",
+      "__aeabi_fsub",
+      "__aeabi_i2f",
+      "__aeabi_l2f",
+      "__aeabi_ui2f",
+      "cosf",
+      "fmaxf",
+      "fminf",
+      "memcpy",
+      "memset",
+      "sinf",
+      "sqrtf"
+    ],
+    "scope": "relocatable objects only; libraries and full linked flash/stack not measured"
+  },
+  "available_ram_estimate": 8200,
+  "nominal_hz": 8000000,
+  "period_cycle_budget": {
+    "4": 32000,
+    "8": 64000,
+    "16": 128000,
+    "32": 256000
+  },
+  "timing": "host synthetic time; no MCU clock or cycles measured",
+  "details": "full mask bytes are only needed by the spatial sensor model; compact path predicts tape near the projected sensor bar"
+}
