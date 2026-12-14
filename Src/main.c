@@ -51,7 +51,7 @@
 #include "course_control.h"
 #include "field35.h"
 #include "telemetry37.h"
-#include "upper_turn44.h"
+#include "field45.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -95,12 +95,15 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 
 /* USER CODE BEGIN PV */
 
-enum { FINISH_ARM_AFTER_MS = 150U };
-static Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22};
+static const Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22};
 static Settings33 run_settings;
-static bool selected_turn44, run_turn44;
 static UpperTurn44 upper_turn;
-static Panel33 panel;
+static FieldPanel45 panel;
+static const SpeedProfile45 *run_speed45;
+static SpeedHistory45 speed_history45;
+static uint16_t finish_delay45;
+static bool shape_speed45, compare_turn_pwm45;
+static DriveCommand before_turn45;
 static RunDiag33 diag33;
 static FastSteering steering;
 static Steering32 steering32_state;
@@ -232,6 +235,12 @@ static void drive(int left, int right) {
     motor_pair(&htim8, TIM_CHANNEL_4, TIM_CHANNEL_3, left);
     motor_pair(&htim1, TIM_CHANNEL_1, TIM_CHANNEL_2, right);
     motor_pair(&htim1, TIM_CHANNEL_3, TIM_CHANNEL_4, right);
+    if (compare_turn_pwm45) {
+        diag33.upper_used =
+            protected_pwm(&left_motor, before_turn45.left, left_now) != left ||
+            protected_pwm(&right_motor, before_turn45.right, right_now) != right;
+        compare_turn_pwm45 = false;
+    }
     motor_observe(&left_motor, left, left_now);
     motor_observe(&right_motor, right, right_now);
     if (timer_was_running) {
@@ -377,7 +386,7 @@ static bool meter_service37(uint32_t now) {
         meter37.stable=(uint8_t)keys;
         if (meter37.released && (keys==3U || keys&4U)) {
             memset(&meter37,0,sizeof(meter37));
-            lock33(&panel,now);
+            lock33(&panel.keys,now);
         } else if (!keys) {
             if (meter37.released && previous==1U) meter37.profile=(uint8_t)((idx+1U)%5U);
             if (meter37.released && previous==2U) {
@@ -401,41 +410,21 @@ static void update_panel(uint32_t now) {
     uint8_t buttons = 0;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_4) == GPIO_PIN_RESET) buttons |= TRIAL_KEY2;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_5) == GPIO_PIN_RESET) buttons |= TRIAL_KEY3;
-    unsigned action=keys_pages33(&panel, buttons, now, 5U);
-    unsigned page_before=(panel.page+4U)%5U;
-    if (encoder_service34.active) {
-        uint16_t counts[4];
-        counters34(counts);
-        bench_read34(&encoder_service34,counts,now);
-        if (action==D34_CALIBRATE) bench_finish34(&encoder_service34,&calibration34,now);
-        if (action==D33_NEXT_PAGE) { panel.page=(uint8_t)page_before; bench_reset34(&encoder_service34,counts,now); }
-        if (action==D33_NEXT_FINISH) encoder_service34.active=false;
-    } else if (action==D34_CALIBRATE && encoder_mode35(selected_settings.mode)) {
-        uint16_t counts[4];
-        counters34(counts);
-        bench_reset34(&encoder_service34,counts,now);
-    } else if (action==D33_NEXT_MODE) {
-        selected_turn44 = !selected_turn44;
-        encoder_service34.feedback=false;
-    } else if (action==D33_NEXT_FINISH) {
-        selected_settings.finish=(CourseFinish)((selected_settings.finish+1)%COURSE_FINISH_COUNT);
-    }
-    Bench34 display=encoder_service34;
-    if (selected_turn44 && panel.page == 0) {
-        turn_on_led(led33(&panel, &diag33, now, LED_CYAN, selected_settings.finish));
-        return;
-    }
-    turn_on_led(race_led35(&panel,&diag33,&race_diag35,&display,calibrated34(&calibration34),now,
-                           selected_settings.mode,selected_settings.finish));
+    panel_keys45(&panel, buttons, now);
+    turn_on_led(panel_led45(&panel, &diag33, now));
 }
 
 static void start_run(uint32_t now) {
     timer_was_running = true;
     run_started_at = now;
     run_settings = selected_settings;
-    run_turn44 = selected_turn44;
+    run_speed45 = &speed_profiles45[panel.mode];
+    shape_speed45 = changes_pwm45(run_speed45);
+    finish_delay45 = panel.delayed_finish ? FINISH45_DELAY_MS : 0U;
+    speed_history45 = (SpeedHistory45){.since=now, .raw=UINT8_MAX, .previous=UINT8_MAX};
+    compare_turn_pwm45 = false;
     upper_turn = (UpperTurn44){0};
-    lock33(&panel, now);
+    lock33(&panel.keys, now);
     diag_start33(&diag33, now);
     steering = (FastSteering){0};
     steering32_state=(Steering32){0};
@@ -504,7 +493,7 @@ int main(void)
   /* RaceTimer_Init starts/manages the timing subsystem per TA API. */
   if (RaceTimer_Init(&htim6,&hi2c1)!=HAL_OK) Error_Handler();
   last_control=HAL_GetTick();
-  lock33(&panel, last_control);
+  lock33(&panel.keys, last_control);
   telemetry_boot37();
   /* USER CODE END 2 */
 
@@ -526,7 +515,8 @@ int main(void)
         race_action35 = 0;
         motor_stop();
         if (timer_was_running) {
-            lock33(&panel, now);
+            lock33(&panel.keys, now);
+            panel.keys.page = 1U;
             if (!finish_latched) telemetry_row37(now,raw_sensors(),0,0,local35.stage,0,TL37_TIMER_STOP);
         }
         timer_was_running = false;
@@ -551,8 +541,7 @@ int main(void)
     }
 
     uint8_t raw = raw_sensors();
-    if (!finish_armed && now - run_started_at >= FINISH_ARM_AFTER_MS && raw != 15U)
-        finish_armed = true;
+    bool finish_ready = finish_ready45(&finish_armed, now - run_started_at, finish_delay45, raw);
 
     bool new_sample = raw != last_sprint_mask || now != last_control;
     Mode33 steering_mode=base_mode34();
@@ -561,12 +550,13 @@ int main(void)
     if (new_sample) {
         CoursePhase before = course.phase;
         observe32(&course, &evidence32, tuning, raw, now);
-        if (run_turn44) update_turn44(&upper_turn, before, &course, raw, now);
+        if (run_speed45->upper_min_ms)
+            update_turn44(&upper_turn, before, &course, raw, now, run_speed45->upper_min_ms);
     }
     if (run_settings.finish != FINISH_22 && !new_sample) continue;
     bool at_stripe = run_settings.finish == FINISH_22 ? raw == 15U : finish_approach(&stripe, raw, now);
     if (run_settings.finish == FINISH_COURSE && !course_finish_allowed(&course)) at_stripe = false;
-    if (finish_armed && at_stripe && !upper_turn.blocked_stripe) {
+    if (finish_ready && at_stripe && !upper_turn.blocked_stripe) {
         course_action = 0;
         race_action35 = 0;
         finish_latched = true;
@@ -588,9 +578,15 @@ int main(void)
             command=adaptive ? adaptive33(&adaptive_state,adaptive,raw,now)
                              : steer32(&steering32_state,&steering,tuning,raw,now);
         course_action=0;
+        if (shape_speed45)
+            command = shape_command45(run_speed45, &speed_history45, &course, command, raw, now);
         if (upper_turn.active) {
-            command=steer_turn44(command,raw);
-            course_action=HINT_RIGHT;
+            DriveCommand unheld = command;
+            command = steer_turn44(command, raw);
+            if (!diag33.upper_used && (unheld.left != command.left || unheld.right != command.right)) {
+                before_turn45 = unheld;
+                compare_turn_pwm45 = true;
+            }
         }
         if (run_settings.mode==F33_MAP_U) {
             const CourseSettings settings={.mode=BOTH_U,.profile=1};
@@ -622,7 +618,7 @@ int main(void)
         }
         drive(command.left, command.right);
         telemetry_row37(now,raw,command.left,command.right,local35.stage,
-                        (finish_armed ? TL37_ARMED : 0) | (starting ? TL37_START : 0),0);
+                        (finish_ready ? TL37_ARMED : 0) | (starting ? TL37_START : 0),0);
         turn_on_led(!raw ? LED_RED : command.side ? LED_YELLOW : LED_GREEN);
     }
   }

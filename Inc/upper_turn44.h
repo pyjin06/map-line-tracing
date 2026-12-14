@@ -17,7 +17,8 @@ typedef struct {
 /* Run after observe32. Reuse the course observer's continuous cue timers
  * and its existing loss-of-evidence fallback, including prolonged 0000. */
 static inline void update_turn44(UpperTurn44 *turn, CoursePhase before,
-                                 const Course *c, uint8_t raw, uint32_t now) {
+                                 const Course *c, uint8_t raw, uint32_t now,
+                                 uint32_t min_ms) {
     if (c->fault != COURSE_OK || c->phase != UPPER_U) {
         turn->active = false;
     } else if (before == UPPER_ENTRY && course_cue(raw) == FIRM_RIGHT) {
@@ -28,7 +29,7 @@ static inline void update_turn44(UpperTurn44 *turn, CoursePhase before,
         uint32_t continuous = now - c->cue_at;
         if (elapsed >= TURN44_MAX_MS ||
             (c->cue == FIRM_LEFT && continuous >= TURN44_OPPOSITE_MS) ||
-            (elapsed >= TURN44_MIN_MS && c->cue == CENTER && continuous >= TURN44_CENTER_MS))
+            (elapsed >= min_ms && c->cue == CENTER && continuous >= TURN44_CENTER_MS))
             turn->active = false;
     }
 
