@@ -59,8 +59,8 @@ static void print_tick(uint8_t raw) {
            upper_turn.active, upper_turn.blocked_stripe);
 }
 
-static void parity_output(void) {
-    for (unsigned mode = 0; mode < 2U; ++mode) {
+static void parity_output(unsigned modes) {
+    for (unsigned mode = 0; mode < modes; ++mode) {
 #ifdef REFERENCE44
         selected_turn44 = mode == 0U;
 #else
@@ -86,20 +86,28 @@ static void press(unsigned key, unsigned ms) {
     ir_for(6, 50);
 }
 
+#ifdef RACING_LINE46_H
+enum { CHECK_MODE_COUNT = LINE46_COUNT };
+#else
+enum { CHECK_MODE_COUNT = SPEED45_COUNT };
+#endif
+
 static void check_panel(void) {
     assert(panel.mode == 0U && !panel.delayed_finish);
     idle();
-    for (uint8_t n = 1; n < SPEED45_COUNT; ++n) {
+    for (uint8_t n = 1; n < CHECK_MODE_COUNT; ++n) {
         press(1, 100);
         assert(panel.mode == n && panel.keys.page == 0U);
     }
     press(1, 100);
     assert(panel.mode == 0U);
     press(1, 850);
-    assert(panel.mode == SPEED45_COUNT - 1);
-    assert(panel_led45(&panel, &diag33, panel.keys.epoch + 700U) == LED_BLUE);
-    assert(panel_led45(&panel, &diag33, panel.keys.epoch + 1000U + 2U*260U) == LED_WHITE);
-    assert(panel_led45(&panel, &diag33, panel.keys.epoch + 1000U + 3U*260U) == 0);
+    assert(panel.mode == CHECK_MODE_COUNT - 1);
+    assert(panel_led45(&panel, &diag33, panel.keys.epoch + 700U) ==
+           (panel.mode >= 10U ? LED_BLUE : 0));
+    unsigned pulses = panel.mode % 10U;
+    assert(panel_led45(&panel, &diag33, panel.keys.epoch + 1000U + (pulses - 1U)*260U) == LED_WHITE);
+    assert(panel_led45(&panel, &diag33, panel.keys.epoch + 1000U + pulses*260U) == 0);
     press(1, 100);
     assert(panel.mode == 0U);
     press(2, 100);
@@ -153,11 +161,17 @@ static void check_hold_and_reset(void) {
 
     mock_running = 1;
     for (unsigned i = 0; i < 100U; ++i) tick(6, 1); /* Mode keys are ignored in motion. */
-    assert(panel.mode == 0U && run_speed45 == &speed_profiles45[0]);
+    assert(panel.mode == 0U);
+#ifdef RACING_LINE46_H
+    assert(run_line46 == LINE46_BASE);
+#else
+    assert(run_speed45 == &speed_profiles45[0]);
+#endif
     assert(!diag33.fault && !diag33.upper_seen && !diag33.upper_used && !diag33.finish_called);
     assert(!upper_turn.active && !upper_turn.blocked_stripe && !finish_armed);
 }
 
+#ifndef RACING_LINE46_H
 static void check_preparation_reset(void) {
     idle();
     panel.mode = 9U;
@@ -174,19 +188,112 @@ static void check_preparation_reset(void) {
 }
 #endif
 
+#ifdef RACING_LINE46_H
+static void begin_line(LineMode46 mode, CoursePhase phase) {
+    idle();
+    panel.mode = (uint8_t)mode;
+    mock_running = 1;
+    tick(6, 0);
+    assert(run_line46 == mode && !line_state46.arc.side);
+    course_phase(&course, phase, mock_tick);
+}
+
+static void request_is(int left, int right) {
+    assert(requested_left == left && requested_right == right);
+}
+
+static void check_racing_lines(void) {
+    begin_line(LINE46_INSIDE, BOTTOM_LEFTS);
+    ir_for(12, ARC46_CONFIRM_MS + 1U);
+    tick(6, 0);
+    request_is(INSIDE46_CENTER_PWM, PWM_MAX);
+    ir_for(2, INSIDE46_TARGET_MS);
+    request_is(PWM_MAX, PWM_MAX);
+    tick(2, 0);
+    request_is(PWM_MAX, INNER_PWM);
+    tick(6, 0);
+    request_is(PWM_MAX, PWM_MAX);
+
+    begin_line(LINE46_INSIDE, LOWER_U);
+    ir_for(3, ARC46_CONFIRM_MS + 1U);
+    tick(6, 0);
+    request_is(PWM_MAX, INSIDE46_CENTER_PWM);
+    tick(4, 0);
+    request_is(PWM_MAX, PWM_MAX);
+    course_fallback(&course, COURSE_CONFLICT, mock_tick);
+    tick(4, 0);
+    request_is(INNER_PWM, PWM_MAX);
+
+    begin_line(LINE46_LINK, DEPART);
+    ir_for(3, ARC46_CONFIRM_MS + 1U);
+    tick(6, 0);
+    request_is(PWM_MAX, 0);
+    tick(2, 0);
+    request_is(PWM_MAX, 0);
+    tick(4, 0);
+    request_is(INNER_PWM, PWM_MAX);
+    ir_for(12, ARC46_CONFIRM_MS + 1U);
+    ir_for(6, LINK46_WINDOW_MS - 1U);
+    request_is(0, PWM_MAX);
+    tick(6, 0);
+    request_is(PWM_MAX, PWM_MAX);
+    tick(4, 0);
+    request_is(INNER_PWM, PWM_MAX);
+
+    begin_line(LINE46_CORNERS, BOTTOM_LEFTS);
+    ir_for(12, 12U);
+    request_is(ORDINARY46_INNER_PWM, PWM_MAX);
+    ir_for(14, ORDINARY46_WINDOW_MS - 12U);
+    request_is(ORDINARY46_INNER_PWM, PWM_MAX);
+    tick(12, 0);
+    request_is(-PWM_MAX, PWM_MAX);
+    tick(8, 0);
+    request_is(-PWM_MAX, PWM_MAX);
+    course_fallback(&course, COURSE_CONFLICT, mock_tick);
+    tick(14, 0);
+    request_is(-PWM_MAX, PWM_MAX);
+
+    begin_line(LINE46_TREND, DEPART);
+    ir_for(6, TREND46_CONFIRM_MS);
+    tick(2, 0);
+    request_is(PWM_MAX, TREND46_GROW_PWM);
+    ir_for(2, TREND46_WINDOW_MS);
+    request_is(PWM_MAX, INNER_PWM);
+    ir_for(3, TREND46_CONFIRM_MS);
+    tick(2, 0);
+    request_is(PWM_MAX, TREND46_RETURN_PWM);
+    ir_for(1, TREND46_CONFIRM_MS);
+    tick(3, 0);
+    request_is(PWM_MAX, TREND46_PAIR_RETURN_PWM);
+    tick(7, 0);
+    request_is(PWM_MAX, -PWM_MAX);
+    course_phase(&course, UPPER_U, mock_tick);
+    ir_for(6, TREND46_CONFIRM_MS + 1U);
+    tick(2, 0);
+    request_is(PWM_MAX, INNER_PWM);
+}
+#endif
+
+#endif
+
 int main(int argc, char **argv) {
     (void)argv;
     mock_sensors(6);
     host_init();
     if (argc > 1) {
-        parity_output();
+        parity_output(argc > 2 ? 1U : 2U);
         return 0;
     }
 #ifndef REFERENCE44
     check_panel();
     check_delayed_finish();
     check_hold_and_reset();
+#ifdef RACING_LINE46_H
+    check_racing_lines();
+    puts("46 inside/link/corner/trend transitions passed.");
+#else
     check_preparation_reset();
+#endif
     puts("Panel, finish gate, applied hold diagnostic, reset and reversal guard passed.");
 #endif
     return 0;

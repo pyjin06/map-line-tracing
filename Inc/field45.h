@@ -10,12 +10,12 @@ typedef struct {
     bool delayed_finish;
 } FieldPanel45;
 
-static inline void panel_keys45(FieldPanel45 *p, uint8_t buttons, uint32_t now) {
+static inline void panel_keys45(FieldPanel45 *p, uint8_t buttons, uint32_t now, unsigned mode_count) {
     unsigned action = keys_pages33(&p->keys, buttons, now, 2U);
     if (action == D33_NEXT_MODE) {
-        p->mode = (uint8_t)((p->mode + 1U) % SPEED45_COUNT);
+        p->mode = (uint8_t)((p->mode + 1U) % mode_count);
     } else if (action == D34_CALIBRATE) {
-        p->mode = (uint8_t)((p->mode + SPEED45_COUNT - 1U) % SPEED45_COUNT);
+        p->mode = (uint8_t)((p->mode + mode_count - 1U) % mode_count);
         p->keys.page = 0;
         p->keys.epoch = now;
     } else if (action == D33_NEXT_FINISH) {
@@ -27,7 +27,7 @@ static inline int panel_led45(const FieldPanel45 *p, const RunDiag33 *diag, uint
     uint32_t elapsed = now - p->keys.epoch;
     if (p->keys.page == 0U) {
         uint32_t t = elapsed % 4200U;
-        if (t < 450U) return p->mode == 1U ? LED_PURPLE : LED_CYAN;
+        if (t < 450U) return LED_CYAN;
         if (t >= 600U && t < 850U && p->mode >= 10U) return LED_BLUE;
         if (t >= 1000U && t < 3400U) return pulse33(t - 1000U, p->mode % 10U, LED_WHITE);
         if (t >= 3620U && t < 4000U) return p->delayed_finish ? LED_YELLOW : LED_GREEN;

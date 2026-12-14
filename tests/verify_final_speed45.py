@@ -1,4 +1,4 @@
-"""Run fixed, host-side checks on the 44 and 45 firmware loops."""
+"""Run fixed, host-side checks against the original 44 firmware loop."""
 
 from pathlib import Path
 import subprocess
@@ -36,12 +36,15 @@ def main():
         root = Path(temp)
         reference = build(root / "44", toolchain, BASE)
         updated = build(root / "45", toolchain, None)
-        a = subprocess.check_output([reference, "parity"]).splitlines()
-        b = subprocess.check_output([updated, "parity"]).splitlines()
+        racing_line = (CORE / "Inc/racing_line46.h").is_file()
+        flags = ["parity", "cyan"] if racing_line else ["parity"]
+        a = subprocess.check_output([reference, *flags]).splitlines()
+        b = subprocess.check_output([updated, *flags]).splitlines()
         if a != b:
             idx = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
             raise AssertionError(f"BC399 parity failed at sample {idx}: {a[idx:idx+1]} vs {b[idx:idx+1]}")
-        print(f"44 modes match 45 modes 0 and 1: {len(b)} fixed IR samples.")
+        modes = "46 mode 0" if racing_line else "45 modes 0 and 1"
+        print(f"44 reference matches {modes}: {len(b)} fixed IR samples.", flush=True)
         subprocess.run([updated], check=True)
 
 

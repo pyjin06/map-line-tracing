@@ -52,6 +52,7 @@
 #include "field35.h"
 #include "telemetry37.h"
 #include "field45.h"
+#include "racing_line46.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -99,10 +100,10 @@ static const Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22}
 static Settings33 run_settings;
 static UpperTurn44 upper_turn;
 static FieldPanel45 panel;
-static const SpeedProfile45 *run_speed45;
-static SpeedHistory45 speed_history45;
+static LineMode46 run_line46;
+static LineState46 line_state46;
 static uint16_t finish_delay45;
-static bool shape_speed45, compare_turn_pwm45;
+static bool compare_turn_pwm45;
 static DriveCommand before_turn45;
 static RunDiag33 diag33;
 static FastSteering steering;
@@ -410,7 +411,7 @@ static void update_panel(uint32_t now) {
     uint8_t buttons = 0;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_4) == GPIO_PIN_RESET) buttons |= TRIAL_KEY2;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_5) == GPIO_PIN_RESET) buttons |= TRIAL_KEY3;
-    panel_keys45(&panel, buttons, now);
+    panel_keys45(&panel, buttons, now, LINE46_COUNT);
     turn_on_led(panel_led45(&panel, &diag33, now));
 }
 
@@ -418,10 +419,9 @@ static void start_run(uint32_t now) {
     timer_was_running = true;
     run_started_at = now;
     run_settings = selected_settings;
-    run_speed45 = &speed_profiles45[panel.mode];
-    shape_speed45 = changes_pwm45(run_speed45);
+    run_line46 = (LineMode46)panel.mode;
     finish_delay45 = panel.delayed_finish ? FINISH45_DELAY_MS : 0U;
-    speed_history45 = (SpeedHistory45){.since=now, .raw=UINT8_MAX, .previous=UINT8_MAX};
+    line_state46 = (LineState46){.ir={.since=now, .raw=UINT8_MAX, .previous=UINT8_MAX}};
     compare_turn_pwm45 = false;
     upper_turn = (UpperTurn44){0};
     lock33(&panel.keys, now);
@@ -550,8 +550,7 @@ int main(void)
     if (new_sample) {
         CoursePhase before = course.phase;
         observe32(&course, &evidence32, tuning, raw, now);
-        if (run_speed45->upper_min_ms)
-            update_turn44(&upper_turn, before, &course, raw, now, run_speed45->upper_min_ms);
+        update_turn44(&upper_turn, before, &course, raw, now, TURN44_MIN_MS);
     }
     if (run_settings.finish != FINISH_22 && !new_sample) continue;
     bool at_stripe = run_settings.finish == FINISH_22 ? raw == 15U : finish_approach(&stripe, raw, now);
@@ -578,8 +577,8 @@ int main(void)
             command=adaptive ? adaptive33(&adaptive_state,adaptive,raw,now)
                              : steer32(&steering32_state,&steering,tuning,raw,now);
         course_action=0;
-        if (shape_speed45)
-            command = shape_command45(run_speed45, &speed_history45, &course, command, raw, now);
+        if (run_line46 != LINE46_BASE)
+            command = racing_command46(run_line46, &line_state46, &course, command, raw, now, run_started_at);
         if (upper_turn.active) {
             DriveCommand unheld = command;
             command = steer_turn44(command, raw);
