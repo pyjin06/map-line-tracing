@@ -51,6 +51,7 @@
 #include "course_control.h"
 #include "field35.h"
 #include "telemetry37.h"
+#include "upper_turn44.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -95,7 +96,10 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 /* USER CODE BEGIN PV */
 
 enum { FINISH_ARM_AFTER_MS = 150U };
-static Settings33 selected_settings, run_settings; /* BC300 / FINISH_22 */
+static Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22};
+static Settings33 run_settings;
+static bool selected_turn44, run_turn44;
+static UpperTurn44 upper_turn;
 static Panel33 panel;
 static RunDiag33 diag33;
 static FastSteering steering;
@@ -411,12 +415,16 @@ static void update_panel(uint32_t now) {
         counters34(counts);
         bench_reset34(&encoder_service34,counts,now);
     } else if (action==D33_NEXT_MODE) {
-        selected_settings.mode=next_mode35(selected_settings.mode);
+        selected_turn44 = !selected_turn44;
         encoder_service34.feedback=false;
     } else if (action==D33_NEXT_FINISH) {
         selected_settings.finish=(CourseFinish)((selected_settings.finish+1)%COURSE_FINISH_COUNT);
     }
     Bench34 display=encoder_service34;
+    if (selected_turn44 && panel.page == 0) {
+        turn_on_led(led33(&panel, &diag33, now, LED_CYAN, selected_settings.finish));
+        return;
+    }
     turn_on_led(race_led35(&panel,&diag33,&race_diag35,&display,calibrated34(&calibration34),now,
                            selected_settings.mode,selected_settings.finish));
 }
@@ -425,6 +433,8 @@ static void start_run(uint32_t now) {
     timer_was_running = true;
     run_started_at = now;
     run_settings = selected_settings;
+    run_turn44 = selected_turn44;
+    upper_turn = (UpperTurn44){0};
     lock33(&panel, now);
     diag_start33(&diag33, now);
     steering = (FastSteering){0};
@@ -548,11 +558,15 @@ int main(void)
     Mode33 steering_mode=base_mode34();
     const Adaptive33 *adaptive=adaptive_mode34(steering_mode);
     const Tuning32 *tuning=&base33[adaptive ? F33_ADAPTIVE : steering_mode];
-    if (new_sample) observe32(&course, &evidence32, tuning, raw, now);
+    if (new_sample) {
+        CoursePhase before = course.phase;
+        observe32(&course, &evidence32, tuning, raw, now);
+        if (run_turn44) update_turn44(&upper_turn, before, &course, raw, now);
+    }
     if (run_settings.finish != FINISH_22 && !new_sample) continue;
     bool at_stripe = run_settings.finish == FINISH_22 ? raw == 15U : finish_approach(&stripe, raw, now);
     if (run_settings.finish == FINISH_COURSE && !course_finish_allowed(&course)) at_stripe = false;
-    if (finish_armed && at_stripe) {
+    if (finish_armed && at_stripe && !upper_turn.blocked_stripe) {
         course_action = 0;
         race_action35 = 0;
         finish_latched = true;
@@ -574,6 +588,10 @@ int main(void)
             command=adaptive ? adaptive33(&adaptive_state,adaptive,raw,now)
                              : steer32(&steering32_state,&steering,tuning,raw,now);
         course_action=0;
+        if (upper_turn.active) {
+            command=steer_turn44(command,raw);
+            course_action=HINT_RIGHT;
+        }
         if (run_settings.mode==F33_MAP_U) {
             const CourseSettings settings={.mode=BOTH_U,.profile=1};
             command=course_steering(&course, &settings, command, raw, now, &course_action);
