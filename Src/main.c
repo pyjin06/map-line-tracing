@@ -96,9 +96,15 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 /* USER CODE BEGIN PV */
 
 enum { FINISH_ARM_AFTER_MS = 150U };
+enum { EXIT53_OUTER_PWM = 200, EXIT53_NO_RACE_IR = UINT8_MAX };
+typedef struct {
+    int8_t reverse_side;
+    bool damping;
+} ExitYaw53;
 static Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22};
 static Settings33 run_settings;
-static bool selected_turn44, run_turn44;
+static bool selected_exit53, run_exit53;
+static ExitYaw53 exit53;
 static UpperTurn44 upper_turn;
 static Panel33 panel;
 static RunDiag33 diag33;
@@ -215,7 +221,43 @@ static void counters34(uint16_t counts[4]) {
     counts[3]=(uint16_t)__HAL_TIM_GET_COUNTER(&htim5);
 }
 
-static void drive(int left, int right) {
+static void damp_exit53(uint8_t raw, bool centered_max, int *left, int *right) {
+    if (raw == EXIT53_NO_RACE_IR || upper_turn.active) {
+        exit53 = (ExitYaw53){0};
+        return;
+    }
+
+    if (*left < 0 || *right < 0) {
+        int8_t side = *left < 0 ? -1 : 1;
+        Reading32 ir = reading32(raw);
+        bool strong = ir.kind == EDGE32 || ir.kind == PAIR32 || ir.kind == WIDE32;
+        if (strong && ir.side == side)
+            exit53.reverse_side = side;
+        else if (exit53.damping || exit53.reverse_side != side)
+            exit53.reverse_side = 0;
+        exit53.damping = false;
+        return;
+    }
+
+    if (!exit53.reverse_side) return;
+    bool inner_left = exit53.reverse_side < 0;
+    int inner = inner_left ? *left : *right;
+    int *outer = inner_left ? right : left;
+    const MotorSide *motor = inner_left ? &left_motor : &right_motor;
+    bool zero_after_reverse = motor->last_sign < 0 && inner == 0;
+
+    /* With an original +399 request, this zero came from protected_pwm().
+     * Its existing 10ms off window bounds damping without a second timer. */
+    if (centered_max && zero_after_reverse && *outer == PWM_MAX) {
+        *outer = EXIT53_OUTER_PWM;
+        exit53.damping = true;
+    } else if (exit53.damping || !zero_after_reverse) {
+        exit53 = (ExitYaw53){0};
+    }
+}
+
+static void drive(int left, int right, uint8_t raw) {
+    bool centered_max = run_exit53 && raw == 6U && left == PWM_MAX && right == PWM_MAX;
     uint32_t left_now = HAL_GetTick();
     left = protected_pwm(&left_motor, left, left_now);
     uint32_t right_now = HAL_GetTick();
@@ -227,6 +269,8 @@ static void drive(int left, int right) {
         diagnostic&=~R35_ENCODER;
         if (!(diagnostic&R35_LOCAL)) diagnostic&=~(R35_BRAKE|R35_UPPER);
     }
+
+    if (run_exit53) damp_exit53(raw, centered_max, &left, &right);
 
     motor_pair(&htim8, TIM_CHANNEL_2, TIM_CHANNEL_1, left);
     motor_pair(&htim8, TIM_CHANNEL_4, TIM_CHANNEL_3, left);
@@ -247,7 +291,7 @@ static void drive(int left, int right) {
     applied_action37=(uint8_t)diagnostic;
 }
 
-static void motor_stop(void) { drive(0, 0); }
+static void motor_stop(void) { drive(0, 0, EXIT53_NO_RACE_IR); }
 
 /* Bit order X2, X1, X3, X4. The GPIO inputs read LOW on black. */
 static uint8_t raw_sensors(void) {
@@ -360,7 +404,7 @@ static bool meter_service37(uint32_t now) {
             bool powered=elapsed>=M37_PRE && elapsed<end;
             int left=powered ? plans[idx].left : 0;
             int right=powered ? plans[idx].right : 0;
-            drive(left,right);
+            drive(left,right,EXIT53_NO_RACE_IR);
             turn_on_led(powered ? LED_WHITE : elapsed<M37_PRE ? LED_YELLOW : LED_CYAN);
             telemetry_row37(now,raw_sensors(),left,right,powered ? 2 : elapsed<M37_PRE ? 1 : 3,
                             powered ? TL37_DRIVING : 0,0);
@@ -415,14 +459,17 @@ static void update_panel(uint32_t now) {
         counters34(counts);
         bench_reset34(&encoder_service34,counts,now);
     } else if (action==D33_NEXT_MODE) {
-        selected_turn44 = !selected_turn44;
+        selected_exit53 = !selected_exit53;
         encoder_service34.feedback=false;
     } else if (action==D33_NEXT_FINISH) {
         selected_settings.finish=(CourseFinish)((selected_settings.finish+1)%COURSE_FINISH_COUNT);
     }
     Bench34 display=encoder_service34;
-    if (selected_turn44 && panel.page == 0) {
-        turn_on_led(led33(&panel, &diag33, now, LED_CYAN, selected_settings.finish));
+    if (panel.page == 0) {
+        uint32_t t = (now - panel.epoch) % 4200U;
+        int color = led33(&panel, &diag33, now, LED_CYAN, selected_settings.finish);
+        if (selected_exit53 && t >= 1650U) color = pulse33(t - 1650U, 1U, LED_WHITE);
+        turn_on_led(color);
         return;
     }
     turn_on_led(race_led35(&panel,&diag33,&race_diag35,&display,calibrated34(&calibration34),now,
@@ -433,7 +480,8 @@ static void start_run(uint32_t now) {
     timer_was_running = true;
     run_started_at = now;
     run_settings = selected_settings;
-    run_turn44 = selected_turn44;
+    run_exit53 = selected_exit53;
+    exit53 = (ExitYaw53){0};
     upper_turn = (UpperTurn44){0};
     lock33(&panel, now);
     diag_start33(&diag33, now);
@@ -561,7 +609,7 @@ int main(void)
     if (new_sample) {
         CoursePhase before = course.phase;
         observe32(&course, &evidence32, tuning, raw, now);
-        if (run_turn44) update_turn44(&upper_turn, before, &course, raw, now);
+        update_turn44(&upper_turn, before, &course, raw, now);
     }
     if (run_settings.finish != FINISH_22 && !new_sample) continue;
     bool at_stripe = run_settings.finish == FINISH_22 ? raw == 15U : finish_approach(&stripe, raw, now);
@@ -620,7 +668,7 @@ int main(void)
             if (upper) race_action35|=R35_UPPER;
             diag_sensor33(&diag33,now,raw,course.phase,course.fault,course_action);
         }
-        drive(command.left, command.right);
+        drive(command.left, command.right, raw);
         telemetry_row37(now,raw,command.left,command.right,local35.stage,
                         (finish_armed ? TL37_ARMED : 0) | (starting ? TL37_START : 0),0);
         turn_on_led(!raw ? LED_RED : command.side ? LED_YELLOW : LED_GREEN);

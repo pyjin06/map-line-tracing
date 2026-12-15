@@ -73,6 +73,8 @@ def extract(commit, folder, mode, *, control_transform=None, main_override=None)
         if name == "0":
             signature = ("static void drive(int left, int right) {" if mode is None else
                          "static void drive_internal(int left, int right, int corner_side) {")
+            if mode is None and signature not in body:
+                signature = "static void drive(int left, int right, uint8_t raw) {"
             if body.count(signature) != 1:
                 raise ValueError(f"Expected one drive entry point {signature} to observe")
             body = body.replace(signature, signature + " observe_drive_request(left, right);")
