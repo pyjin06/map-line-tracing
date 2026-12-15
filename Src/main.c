@@ -52,6 +52,7 @@
 #include "field35.h"
 #include "telemetry37.h"
 #include "upper_turn44.h"
+#include "forward_recovery54.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -98,7 +99,8 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 enum { FINISH_ARM_AFTER_MS = 150U };
 static Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22};
 static Settings33 run_settings;
-static bool selected_turn44, run_turn44;
+static bool selected_recovery54, run_recovery54;
+static ForwardRecovery54 recovery54;
 static UpperTurn44 upper_turn;
 static Panel33 panel;
 static RunDiag33 diag33;
@@ -415,14 +417,18 @@ static void update_panel(uint32_t now) {
         counters34(counts);
         bench_reset34(&encoder_service34,counts,now);
     } else if (action==D33_NEXT_MODE) {
-        selected_turn44 = !selected_turn44;
+        selected_recovery54 = !selected_recovery54;
         encoder_service34.feedback=false;
     } else if (action==D33_NEXT_FINISH) {
         selected_settings.finish=(CourseFinish)((selected_settings.finish+1)%COURSE_FINISH_COUNT);
     }
     Bench34 display=encoder_service34;
-    if (selected_turn44 && panel.page == 0) {
-        turn_on_led(led33(&panel, &diag33, now, LED_CYAN, selected_settings.finish));
+    if (panel.page == 0) {
+        uint32_t t = (now - panel.epoch) % 4200U;
+        int color = led33(&panel, &diag33, now, LED_CYAN, selected_settings.finish);
+        if (selected_recovery54 && t >= 1650U)
+            color = pulse33(t - 1650U, 1U, LED_WHITE);
+        turn_on_led(color);
         return;
     }
     turn_on_led(race_led35(&panel,&diag33,&race_diag35,&display,calibrated34(&calibration34),now,
@@ -433,7 +439,8 @@ static void start_run(uint32_t now) {
     timer_was_running = true;
     run_started_at = now;
     run_settings = selected_settings;
-    run_turn44 = selected_turn44;
+    run_recovery54 = selected_recovery54;
+    recovery54 = (ForwardRecovery54){0};
     upper_turn = (UpperTurn44){0};
     lock33(&panel, now);
     diag_start33(&diag33, now);
@@ -561,7 +568,7 @@ int main(void)
     if (new_sample) {
         CoursePhase before = course.phase;
         observe32(&course, &evidence32, tuning, raw, now);
-        if (run_turn44) update_turn44(&upper_turn, before, &course, raw, now);
+        update_turn44(&upper_turn, before, &course, raw, now);
     }
     if (run_settings.finish != FINISH_22 && !new_sample) continue;
     bool at_stripe = run_settings.finish == FINISH_22 ? raw == 15U : finish_approach(&stripe, raw, now);
@@ -619,6 +626,11 @@ int main(void)
                        (course.phase==UPPER_ENTRY || course.phase==UPPER_U);
             if (upper) race_action35|=R35_UPPER;
             diag_sensor33(&diag33,now,raw,course.phase,course.fault,course_action);
+        }
+        if (run_recovery54) {
+            // The original controller has already consumed raw, including every 0000.
+            int side = recovery_side54(&recovery54, raw, now, upper_turn.active);
+            if (side) command = drive32(side, 0, PWM_MAX);
         }
         drive(command.left, command.right);
         telemetry_row37(now,raw,command.left,command.right,local35.stage,
