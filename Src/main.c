@@ -52,6 +52,7 @@
 #include "field35.h"
 #include "telemetry37.h"
 #include "upper_turn44.h"
+#include "straight_gap49.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -96,9 +97,10 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 /* USER CODE BEGIN PV */
 
 enum { FINISH_ARM_AFTER_MS = 150U };
-static Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22};
+static const Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22};
 static Settings33 run_settings;
-static bool selected_turn44, run_turn44;
+static uint8_t selected_gap49, run_gap49_ms;
+static StraightGap49 straight_gap49;
 static UpperTurn44 upper_turn;
 static Panel33 panel;
 static RunDiag33 diag33;
@@ -401,39 +403,20 @@ static void update_panel(uint32_t now) {
     uint8_t buttons = 0;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_4) == GPIO_PIN_RESET) buttons |= TRIAL_KEY2;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_5) == GPIO_PIN_RESET) buttons |= TRIAL_KEY3;
-    unsigned action=keys_pages33(&panel, buttons, now, 5U);
-    unsigned page_before=(panel.page+4U)%5U;
-    if (encoder_service34.active) {
-        uint16_t counts[4];
-        counters34(counts);
-        bench_read34(&encoder_service34,counts,now);
-        if (action==D34_CALIBRATE) bench_finish34(&encoder_service34,&calibration34,now);
-        if (action==D33_NEXT_PAGE) { panel.page=(uint8_t)page_before; bench_reset34(&encoder_service34,counts,now); }
-        if (action==D33_NEXT_FINISH) encoder_service34.active=false;
-    } else if (action==D34_CALIBRATE && encoder_mode35(selected_settings.mode)) {
-        uint16_t counts[4];
-        counters34(counts);
-        bench_reset34(&encoder_service34,counts,now);
-    } else if (action==D33_NEXT_MODE) {
-        selected_turn44 = !selected_turn44;
-        encoder_service34.feedback=false;
-    } else if (action==D33_NEXT_FINISH) {
-        selected_settings.finish=(CourseFinish)((selected_settings.finish+1)%COURSE_FINISH_COUNT);
-    }
-    Bench34 display=encoder_service34;
-    if (selected_turn44 && panel.page == 0) {
-        turn_on_led(led33(&panel, &diag33, now, LED_CYAN, selected_settings.finish));
-        return;
-    }
-    turn_on_led(race_led35(&panel,&diag33,&race_diag35,&display,calibrated34(&calibration34),now,
-                           selected_settings.mode,selected_settings.finish));
+    if (keys_pages33(&panel, buttons, now, 1U) == D33_NEXT_MODE)
+        selected_gap49 = (uint8_t)((selected_gap49 + 1U) % MODE49_COUNT);
+    uint32_t t = (now - panel.epoch) % 2500U;
+    int color = t < 450U ? LED_CYAN : 0;
+    if (t >= 650U) color = pulse33(t - 650U, selected_gap49, LED_WHITE);
+    turn_on_led(color);
 }
 
 static void start_run(uint32_t now) {
     timer_was_running = true;
     run_started_at = now;
     run_settings = selected_settings;
-    run_turn44 = selected_turn44;
+    run_gap49_ms = gap_limits49[selected_gap49];
+    straight_gap49 = (StraightGap49){.raw=UINT8_MAX};
     upper_turn = (UpperTurn44){0};
     lock33(&panel, now);
     diag_start33(&diag33, now);
@@ -561,7 +544,7 @@ int main(void)
     if (new_sample) {
         CoursePhase before = course.phase;
         observe32(&course, &evidence32, tuning, raw, now);
-        if (run_turn44) update_turn44(&upper_turn, before, &course, raw, now);
+        update_turn44(&upper_turn, before, &course, raw, now);
     }
     if (run_settings.finish != FINISH_22 && !new_sample) continue;
     bool at_stripe = run_settings.finish == FINISH_22 ? raw == 15U : finish_approach(&stripe, raw, now);
@@ -588,9 +571,13 @@ int main(void)
             command=adaptive ? adaptive33(&adaptive_state,adaptive,raw,now)
                              : steer32(&steering32_state,&steering,tuning,raw,now);
         course_action=0;
+        bool keep_straight = run_gap49_ms &&
+            hold_straight49(&straight_gap49, raw, now, run_gap49_ms, upper_turn.active);
         if (upper_turn.active) {
             command=steer_turn44(command,raw);
             course_action=HINT_RIGHT;
+        } else if (keep_straight) {
+            command = (DriveCommand){PWM_MAX, PWM_MAX, 0};
         }
         if (run_settings.mode==F33_MAP_U) {
             const CourseSettings settings={.mode=BOTH_U,.profile=1};
