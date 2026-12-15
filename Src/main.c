@@ -52,6 +52,7 @@
 #include "field35.h"
 #include "telemetry37.h"
 #include "upper_turn44.h"
+#include "opposite_turn_prep51.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -98,7 +99,8 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 enum { FINISH_ARM_AFTER_MS = 150U };
 static Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22};
 static Settings33 run_settings;
-static bool selected_turn44, run_turn44;
+static uint8_t selected_prep51, run_prep51_ms;
+static OppositePrep51 prep51;
 static UpperTurn44 upper_turn;
 static Panel33 panel;
 static RunDiag33 diag33;
@@ -415,13 +417,13 @@ static void update_panel(uint32_t now) {
         counters34(counts);
         bench_reset34(&encoder_service34,counts,now);
     } else if (action==D33_NEXT_MODE) {
-        selected_turn44 = !selected_turn44;
+        selected_prep51 = (uint8_t)((selected_prep51 + 1U) % MODE51_COUNT);
         encoder_service34.feedback=false;
     } else if (action==D33_NEXT_FINISH) {
         selected_settings.finish=(CourseFinish)((selected_settings.finish+1)%COURSE_FINISH_COUNT);
     }
     Bench34 display=encoder_service34;
-    if (selected_turn44 && panel.page == 0) {
+    if (panel.page == 0) {
         turn_on_led(led33(&panel, &diag33, now, LED_CYAN, selected_settings.finish));
         return;
     }
@@ -433,7 +435,8 @@ static void start_run(uint32_t now) {
     timer_was_running = true;
     run_started_at = now;
     run_settings = selected_settings;
-    run_turn44 = selected_turn44;
+    run_prep51_ms = prep_limits51[selected_prep51];
+    prep51 = (OppositePrep51){0};
     upper_turn = (UpperTurn44){0};
     lock33(&panel, now);
     diag_start33(&diag33, now);
@@ -558,10 +561,15 @@ int main(void)
     Mode33 steering_mode=base_mode34();
     const Adaptive33 *adaptive=adaptive_mode34(steering_mode);
     const Tuning32 *tuning=&base33[adaptive ? F33_ADAPTIVE : steering_mode];
+    bool prepare_right = false;
     if (new_sample) {
         CoursePhase before = course.phase;
+        UStage before_u = course.u;
         observe32(&course, &evidence32, tuning, raw, now);
-        if (run_turn44) update_turn44(&upper_turn, before, &course, raw, now);
+        update_turn44(&upper_turn, before, &course, raw, now);
+        if (run_prep51_ms)
+            prepare_right = opposite_prep51(&prep51, &course, before, before_u, raw, now,
+                                            run_prep51_ms, upper_turn.active);
     }
     if (run_settings.finish != FINISH_22 && !new_sample) continue;
     bool at_stripe = run_settings.finish == FINISH_22 ? raw == 15U : finish_approach(&stripe, raw, now);
@@ -591,6 +599,8 @@ int main(void)
         if (upper_turn.active) {
             command=steer_turn44(command,raw);
             course_action=HINT_RIGHT;
+        } else if (prepare_right) {
+            command = (DriveCommand){PWM_MAX, 0, 1};
         }
         if (run_settings.mode==F33_MAP_U) {
             const CourseSettings settings={.mode=BOTH_U,.profile=1};
