@@ -52,7 +52,6 @@
 #include "field35.h"
 #include "telemetry37.h"
 #include "field45.h"
-#include "racing_line46.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -99,28 +98,14 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 static const Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22};
 static Settings33 run_settings;
 static UpperTurn44 upper_turn;
-enum { MODE57_PATTERN = 6, MODE57_TREND = 9 };
-
-static const SpeedProfile45 *const reverse_modes57[] = {
-    [0] = &speed_profiles45[6],
-    [1] = &(const SpeedProfile45){.left_reverse = -350, .right_reverse = -350},
-    [2] = &(const SpeedProfile45){.left_reverse = -325, .right_reverse = -325},
-    [3] = &(const SpeedProfile45){.left_reverse = -275, .right_reverse = -275},
-    [4] = &(const SpeedProfile45){.left_reverse = -250, .right_reverse = -250},
-    [5] = &speed_profiles45[5],
-    [MODE57_PATTERN] = &speed_profiles45[6],
-    [7] = &(const SpeedProfile45){.weak_pwm = 320, .left_reverse = -300, .right_reverse = -300},
-    [8] = &(const SpeedProfile45){.left_reverse = -300, .right_reverse = -300, .features = SPEED45_RELEASE},
-    [MODE57_TREND] = &speed_profiles45[6],
-    [10] = &speed_profiles45[7],
-    [11] = &speed_profiles45[8],
+/* Branch 57, mode 8. The original 45-10 release has priority. */
+static const SpeedProfile45 submission_profile = {
+    .left_reverse = -300,
+    .right_reverse = -300,
+    .features = SPEED45_RELEASE,
 };
-enum { MODE57_COUNT = sizeof(reverse_modes57) / sizeof(reverse_modes57[0]) };
-static FieldPanel45 panel = {.delayed_finish = true};
-static uint8_t run_mode57;
+static FieldPanel45 panel = {.mode = 8};
 static SpeedHistory45 speed_history45;
-static LineState46 line_state46;
-static uint16_t finish_delay45;
 static bool compare_turn_pwm45;
 static DriveCommand before_turn45;
 static RunDiag33 diag33;
@@ -159,11 +144,6 @@ static MotorSide left_motor, right_motor;
 static bool timer_was_running, finish_latched, finish_armed;
 static uint32_t run_started_at;
 static uint8_t applied_action37;
-static struct {
-    uint32_t chord_at, button_at, started, tick;
-    uint8_t profile, state, buttons, stable;
-    bool chord, released;
-} meter37;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -219,15 +199,6 @@ static int course_led55(const Course *c, uint32_t now) {
     if ((c->phase == LOWER_EXIT || c->phase == TOP_LEFTS) &&
         ((now - c->phase_at) / 100U & 1U)) return 0;
     return colors[c->phase];
-}
-
-static DriveCommand patterned_reverse57(DriveCommand base, uint8_t raw) {
-    // The pair patterns 1100/0011 already request -300.
-    switch (raw) {
-    case 8U: case 1U: return drive32(base.side, -PWM_MAX, PWM_MAX);
-    case 14U: case 7U: return drive32(base.side, -200, PWM_MAX);
-    default: return base;
-    }
 }
 
 static void motor_pair(TIM_HandleTypeDef *timer, uint32_t forward, uint32_t reverse, int pwm) {
@@ -366,96 +337,9 @@ static void telemetry_row37(uint32_t now, uint8_t raw, int left, int right, uint
 #endif
 }
 
-// Bench starts only after a local chord and a separate KEY3 press/release.
-// Local controls and the existing RaceTimer start always outrank telemetry.
-enum { M37_MENU = 1, M37_TEST, M37_PRE = 250, M37_COAST = 750 };
-
-static bool meter_service37(uint32_t now) {
-    static const struct { int16_t left, right; uint16_t duration; } plans[]={
-        {200,200,1250}, {300,300,1250}, {399,399,1250}, {200,300,650}, {300,200,650}
-    };
-    unsigned keys=0;
-    if (HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_4)==GPIO_PIN_RESET) keys|=1U;
-    if (HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_5)==GPIO_PIN_RESET) keys|=2U;
-#if defined(STM32F103xE)
-    if (HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_3)==GPIO_PIN_RESET) keys|=4U;
-#endif
-    if (!meter37.state) {
-        if (keys!=3U || encoder_service34.active) {
-            meter37.chord=false;
-            return false;
-        }
-        if (!meter37.chord) {
-            meter37.chord=true;
-            meter37.chord_at=now;
-        }
-        if (now-meter37.chord_at>=1500U) {
-            meter37.state=M37_MENU;
-            meter37.stable=meter37.buttons=3;
-            meter37.button_at=now;
-            meter37.released=false;
-            meter37.profile=0;
-        }
-        return meter37.state!=0;
-    }
-    unsigned idx=meter37.profile;
-    if (meter37.state==M37_TEST) {
-        uint32_t elapsed=now-meter37.started;
-        unsigned end=M37_PRE+plans[idx].duration;
-        if (keys || elapsed>=end+M37_COAST) {
-            motor_stop();
-            telemetry_row37(now,raw_sensors(),0,0,0,0,keys ? TL37_METER_ABORT : TL37_METER_DONE);
-            meter37.state=M37_MENU;
-            meter37.released=false;
-            meter37.buttons=meter37.stable=(uint8_t)keys;
-            meter37.button_at=now;
-        } else if (meter37.tick!=now) {
-            meter37.tick=now;
-            bool powered=elapsed>=M37_PRE && elapsed<end;
-            int left=powered ? plans[idx].left : 0;
-            int right=powered ? plans[idx].right : 0;
-            drive(left,right);
-            turn_on_led(powered ? LED_WHITE : elapsed<M37_PRE ? LED_YELLOW : LED_CYAN);
-            telemetry_row37(now,raw_sensors(),left,right,powered ? 2 : elapsed<M37_PRE ? 1 : 3,
-                            powered ? TL37_DRIVING : 0,0);
-        }
-        return true;
-    }
-
-    if (keys!=meter37.buttons) {
-        meter37.buttons=(uint8_t)keys;
-        meter37.button_at=now;
-    }
-    if (now-meter37.button_at>=35U && (keys!=meter37.stable || (!keys && !meter37.released))) {
-        unsigned previous=meter37.stable;
-        meter37.stable=(uint8_t)keys;
-        if (meter37.released && (keys==3U || keys&4U)) {
-            memset(&meter37,0,sizeof(meter37));
-            lock33(&panel.keys,now);
-        } else if (!keys) {
-            if (meter37.released && previous==1U) meter37.profile=(uint8_t)((idx+1U)%5U);
-            if (meter37.released && previous==2U) {
-                meter37.state=M37_TEST;
-                meter37.started=meter37.tick=now;
-                tl37_begin(now,(uint8_t)(128U+idx));
-                telemetry_row37(now,raw_sensors(),0,0,1,TL37_START,0);
-            }
-            meter37.released=true;
-        }
-    }
-    motor_stop();
-    if (meter37.state==M37_MENU) {
-        unsigned pulse=now%1600U;
-        turn_on_led(pulse/180U<=meter37.profile && pulse%180U<85U ? LED_PURPLE : 0);
-    }
-    return true;
-}
-
 static void update_panel(uint32_t now) {
-    uint8_t buttons = 0;
-    if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_4) == GPIO_PIN_RESET) buttons |= TRIAL_KEY2;
-    if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_5) == GPIO_PIN_RESET) buttons |= TRIAL_KEY3;
-    panel_keys45(&panel, buttons, now, MODE57_COUNT);
+    uint8_t buttons = HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_5) == GPIO_PIN_RESET ? TRIAL_KEY3 : 0;
+    keys_pages33(&panel.keys, buttons, now, 2U);
     turn_on_led(panel_led45(&panel, &diag33, now));
 }
 
@@ -463,10 +347,7 @@ static void start_run(uint32_t now) {
     timer_was_running = true;
     run_started_at = now;
     run_settings = selected_settings;
-    run_mode57 = panel.mode;
-    finish_delay45 = panel.delayed_finish ? FINISH45_DELAY_MS : 0U;
     speed_history45 = (SpeedHistory45){.since=now, .raw=UINT8_MAX, .previous=UINT8_MAX};
-    line_state46 = (LineState46){.ir=speed_history45};
     compare_turn_pwm45 = false;
     upper_turn = (UpperTurn44){0};
     lock33(&panel.keys, now);
@@ -550,10 +431,6 @@ int main(void)
     bool timer_running = RaceTimer_IsRunning();
     uint32_t now = HAL_GetTick();
     if (!timer_running) {
-        if (meter37.state==M37_TEST) {
-            meter_service37(now);
-            continue;
-        }
         course_action = 0;
         encoder_action34 = 0;
         race_action35 = 0;
@@ -565,8 +442,8 @@ int main(void)
         }
         timer_was_running = false;
         finish_latched = false;
-        if (!meter_service37(now)) update_panel(now);
-        if (meter37.state!=M37_TEST) telemetry_uart37(now);
+        update_panel(now);
+        telemetry_uart37(now);
         continue;
     }
     if (finish_latched) {
@@ -576,8 +453,6 @@ int main(void)
 
     bool starting = !timer_was_running;
     if (starting) {
-        if (meter37.state) motor_stop();
-        memset(&meter37,0,sizeof(meter37));
         start_run(now);
         tl37_begin(now,(uint8_t)run_settings.mode);
         last_sprint_mask = UINT8_MAX;
@@ -585,7 +460,7 @@ int main(void)
     }
 
     uint8_t raw = raw_sensors();
-    bool finish_ready = finish_ready45(&finish_armed, now - run_started_at, finish_delay45, raw);
+    bool finish_ready = finish_ready45(&finish_armed, now - run_started_at, 0U, raw);
 
     bool new_sample = raw != last_sprint_mask || now != last_control;
     Mode33 steering_mode=base_mode34();
@@ -618,11 +493,7 @@ int main(void)
             command=adaptive ? adaptive33(&adaptive_state,adaptive,raw,now)
                              : steer32(&steering32_state,&steering,tuning,raw,now);
         course_action=0;
-        command = shape_command45(reverse_modes57[run_mode57], &speed_history45, &course, command, raw, now);
-        if (run_mode57 == MODE57_PATTERN)
-            command = patterned_reverse57(command, raw);
-        else if (run_mode57 == MODE57_TREND)
-            command = racing_command46(LINE46_TREND, &line_state46, &course, command, raw, now, run_started_at);
+        command = shape_command45(&submission_profile, &speed_history45, &course, command, raw, now);
         if (upper_turn.active) {
             DriveCommand unheld = command;
             command = steer_turn44(command, raw);
