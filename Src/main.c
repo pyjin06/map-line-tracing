@@ -53,6 +53,9 @@
 #include "telemetry37.h"
 #include "field45.h"
 #include "racing_line46.h"
+#include "independent_wheel48.h"
+#include "u_shortcut47.h"
+#include "turn_impulse50.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -99,27 +102,24 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 static const Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22};
 static Settings33 run_settings;
 static UpperTurn44 upper_turn;
-typedef struct {
-    const SpeedProfile45 *speed;
-    LineMode46 line;
-} RaceMode55;
+typedef enum {
+    MODE56_CYAN, MODE56_WHEEL_48_3, MODE56_WHEEL_48_4, MODE56_INSIDE,
+    MODE56_SHORTCUT, MODE56_IMPULSE, MODE56_EXIT, MODE56_COUNT
+} Mode56;
 
-/* Mode 0 is 44 cyan. The other rows select one original 45 or 46 path. */
-static const RaceMode55 race_modes55[] = {
-    [0] = {0},
-    [1] = {.line = LINE46_TREND},
-    [2] = {.speed = &speed_profiles45[3]},
-    [3] = {.speed = &speed_profiles45[6]},
-    [4] = {.line = LINE46_CORNERS},
-    [5] = {.speed = &speed_profiles45[9]},
-    [6] = {.speed = &speed_profiles45[10]},
-    [7] = {.line = LINE46_LINK},
-};
-enum { MODE55_COUNT = sizeof(race_modes55) / sizeof(race_modes55[0]) };
+enum { EXIT53_OUTER_PWM = 200, EXIT53_NO_RACE_IR = UINT8_MAX };
+typedef struct {
+    int8_t reverse_side;
+    bool damping;
+} ExitYaw53;
+
 static FieldPanel45 panel = {.delayed_finish = true};
-static const RaceMode55 *run_mode55 = &race_modes55[0];
-static SpeedHistory45 speed_history45;
+static Mode56 run_mode56;
 static LineState46 line_state46;
+static Shortcut47 shortcut47;
+static const ShortcutProfile47 *const shortcut_profile56 = &shortcut_profiles47[2];
+static TurnImpulse50 turn50;
+static ExitYaw53 exit53;
 static uint16_t finish_delay45;
 static bool compare_turn_pwm45;
 static DriveCommand before_turn45;
@@ -155,7 +155,7 @@ static const Hybrid35 hybrid_profile35=HYBRID35_PROFILE;
 #endif
 static Course course;
 static unsigned course_action;
-static MotorSide left_motor, right_motor;
+static MotorSide motors48[MOTOR48_COUNT];
 static bool timer_was_running, finish_latched, finish_armed;
 static uint32_t run_started_at;
 static uint8_t applied_action37;
@@ -221,7 +221,7 @@ static int course_led55(const Course *c, uint32_t now) {
     return colors[c->phase];
 }
 
-static void motor_pair(TIM_HandleTypeDef *timer, uint32_t forward, uint32_t reverse, int pwm) {
+static int motor_pair(TIM_HandleTypeDef *timer, uint32_t forward, uint32_t reverse, int pwm) {
     if (pwm > PWM_MAX) pwm = PWM_MAX;
     if (pwm < -PWM_MAX) pwm = -PWM_MAX;
     if (pwm >= 0) {
@@ -231,6 +231,7 @@ static void motor_pair(TIM_HandleTypeDef *timer, uint32_t forward, uint32_t reve
         __HAL_TIM_SET_COMPARE(timer, forward, 0);
         __HAL_TIM_SET_COMPARE(timer, reverse, -pwm);
     }
+    return pwm;
 }
 
 static Mode33 base_mode34(void) {
@@ -254,31 +255,116 @@ static void counters34(uint16_t counts[4]) {
     counts[3]=(uint16_t)__HAL_TIM_GET_COUNTER(&htim5);
 }
 
-static void drive(int left, int right) {
-    uint32_t left_now = HAL_GetTick();
-    left = protected_pwm(&left_motor, left, left_now);
-    uint32_t right_now = HAL_GetTick();
-    right = protected_pwm(&right_motor, right, right_now);
-    unsigned diagnostic=race_action35;
-    if ((diagnostic&R35_ENCODER) &&
-        protected_pwm(&left_motor,before_encoder35.left,left_now)==left &&
-        protected_pwm(&right_motor,before_encoder35.right,right_now)==right) {
-        diagnostic&=~R35_ENCODER;
-        if (!(diagnostic&R35_LOCAL)) diagnostic&=~(R35_BRAKE|R35_UPPER);
+static void damp_exit53(uint8_t raw, bool centered_max, int *left, int *right) {
+    if (raw == EXIT53_NO_RACE_IR || upper_turn.active) {
+        exit53 = (ExitYaw53){0};
+        return;
     }
 
-    motor_pair(&htim8, TIM_CHANNEL_2, TIM_CHANNEL_1, left);
-    motor_pair(&htim8, TIM_CHANNEL_4, TIM_CHANNEL_3, left);
-    motor_pair(&htim1, TIM_CHANNEL_1, TIM_CHANNEL_2, right);
-    motor_pair(&htim1, TIM_CHANNEL_3, TIM_CHANNEL_4, right);
+    if (*left < 0 || *right < 0) {
+        int8_t side = *left < 0 ? -1 : 1;
+        Reading32 ir = reading32(raw);
+        bool strong = ir.kind == EDGE32 || ir.kind == PAIR32 || ir.kind == WIDE32;
+        if (strong && ir.side == side)
+            exit53.reverse_side = side;
+        else if (exit53.damping || exit53.reverse_side != side)
+            exit53.reverse_side = 0;
+        exit53.damping = false;
+        return;
+    }
+
+    if (!exit53.reverse_side) return;
+    bool inner_left = exit53.reverse_side < 0;
+    int inner = inner_left ? *left : *right;
+    int *outer = inner_left ? right : left;
+    unsigned first = inner_left ? M1_48 : M3_48;
+    bool zero_after_reverse = inner == 0 &&
+        motors48[first].last_sign < 0 && motors48[first + 1U].last_sign < 0;
+
+    /* With an original +399 request, this zero came from protected_pwm().
+     * Its existing 10ms off window bounds damping without a second timer. */
+    if (centered_max && zero_after_reverse && *outer == PWM_MAX) {
+        *outer = EXIT53_OUTER_PWM;
+        exit53.damping = true;
+    } else if (exit53.damping || !zero_after_reverse) {
+        exit53 = (ExitYaw53){0};
+    }
+}
+
+static bool wheel_mode56(void) {
+    return run_mode56 == MODE56_WHEEL_48_3 || run_mode56 == MODE56_WHEEL_48_4;
+}
+
+static void drive_outputs56(WheelDrive48 request, bool independent, uint8_t raw) {
+    static const struct {
+        TIM_HandleTypeDef *timer;
+        uint32_t forward, reverse;
+    } output[MOTOR48_COUNT] = {
+        [M1_48] = {&htim8, TIM_CHANNEL_2, TIM_CHANNEL_1},
+        [M2_48] = {&htim8, TIM_CHANNEL_4, TIM_CHANNEL_3},
+        [M3_48] = {&htim1, TIM_CHANNEL_1, TIM_CHANNEL_2},
+        [M4_48] = {&htim1, TIM_CHANNEL_3, TIM_CHANNEL_4},
+    };
+    WheelDrive48 applied;
+    /* 48 uses a common guard tick. The paired strategies sample each side. */
+    uint32_t left_now = HAL_GetTick();
+    for (unsigned i = M1_48; i < M3_48; ++i)
+        applied.pwm[i] = protected_pwm(&motors48[i], request.pwm[i], left_now);
+    uint32_t right_now = independent ? left_now : HAL_GetTick();
+    for (unsigned i = M3_48; i < MOTOR48_COUNT; ++i)
+        applied.pwm[i] = protected_pwm(&motors48[i], request.pwm[i], right_now);
+
+    if (run_mode56 == MODE56_EXIT) {
+        if (applied.pwm[M1_48] == applied.pwm[M2_48] &&
+            applied.pwm[M3_48] == applied.pwm[M4_48]) {
+            bool centered_max = raw == 6U &&
+                request.pwm[M1_48] == PWM_MAX && request.pwm[M3_48] == PWM_MAX;
+            damp_exit53(raw, centered_max, &applied.pwm[M1_48], &applied.pwm[M3_48]);
+            applied.pwm[M2_48] = applied.pwm[M1_48];
+            applied.pwm[M4_48] = applied.pwm[M3_48];
+        } else {
+            /* A per-wheel probe can leave the two guard histories different. */
+            exit53 = (ExitYaw53){0};
+        }
+    }
+
+    unsigned diagnostic = race_action35;
+    bool encoder_effect = false, upper_effect = false;
+    for (unsigned i = 0; i < MOTOR48_COUNT; ++i) {
+        bool left_side = i < M3_48;
+        uint32_t now = left_side ? left_now : right_now;
+        if (diagnostic & R35_ENCODER) {
+            int before = left_side ? before_encoder35.left : before_encoder35.right;
+            if (protected_pwm(&motors48[i], before, now) != applied.pwm[i]) encoder_effect = true;
+        }
+        if (compare_turn_pwm45) {
+            int before = left_side ? before_turn45.left : before_turn45.right;
+            if (protected_pwm(&motors48[i], before, now) != applied.pwm[i]) upper_effect = true;
+        }
+        applied.pwm[i] = motor_pair(output[i].timer, output[i].forward, output[i].reverse, applied.pwm[i]);
+    }
     if (compare_turn_pwm45) {
-        diag33.upper_used =
-            protected_pwm(&left_motor, before_turn45.left, left_now) != left ||
-            protected_pwm(&right_motor, before_turn45.right, right_now) != right;
+        diag33.upper_used = upper_effect;
         compare_turn_pwm45 = false;
     }
-    motor_observe(&left_motor, left, left_now);
-    motor_observe(&right_motor, right, right_now);
+
+    /* Match the 48 probe/split path's observation after the compare writes. */
+    if (independent) left_now = right_now = HAL_GetTick();
+    for (unsigned i = 0; i < MOTOR48_COUNT; ++i)
+        motor_observe(&motors48[i], applied.pwm[i], i < M3_48 ? left_now : right_now);
+
+    int left = mean_side48(applied, M1_48), right = mean_side48(applied, M3_48);
+    if (run_mode56 == MODE56_IMPULSE) {
+        unsigned inner = turn50.side < 0 ? M1_48 : M3_48;
+        if (applied.pwm[inner] == applied.pwm[inner + 1U] && needs_clock50(&turn50, left, right)) {
+            turn50.applied_at = HAL_GetTick();
+            turn50.timing = true;
+        }
+    }
+    if (!encoder_effect && (diagnostic & R35_ENCODER)) {
+        diagnostic &= ~R35_ENCODER;
+        if (!(diagnostic & R35_LOCAL)) diagnostic &= ~(R35_BRAKE | R35_UPPER);
+    }
     if (timer_was_running) {
         Mode33 mode=base_mode34();
         const Adaptive33 *adaptive=adaptive_mode34(mode);
@@ -290,6 +376,10 @@ static void drive(int left, int right) {
     applied_left34=left;
     applied_right34=right;
     applied_action37=(uint8_t)diagnostic;
+}
+
+static void drive(int left, int right) {
+    drive_outputs56(paired48(left, right), wheel_mode56() || meter37.state != 0U, EXIT53_NO_RACE_IR);
 }
 
 static void motor_stop(void) { drive(0, 0); }
@@ -365,6 +455,7 @@ static bool meter_service37(uint32_t now) {
     static const struct { int16_t left, right; uint16_t duration; } plans[]={
         {200,200,1250}, {300,300,1250}, {399,399,1250}, {200,300,650}, {300,200,650}
     };
+    enum { normal_count = sizeof(plans) / sizeof(plans[0]), plan_count = normal_count + MOTOR48_COUNT };
     unsigned keys=0;
     if (HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_4)==GPIO_PIN_RESET) keys|=1U;
     if (HAL_GPIO_ReadPin(GPIOG,GPIO_PIN_5)==GPIO_PIN_RESET) keys|=2U;
@@ -390,9 +481,10 @@ static bool meter_service37(uint32_t now) {
         return meter37.state!=0;
     }
     unsigned idx=meter37.profile;
+    bool wheel_check = idx >= normal_count;
     if (meter37.state==M37_TEST) {
         uint32_t elapsed=now-meter37.started;
-        unsigned end=M37_PRE+plans[idx].duration;
+        unsigned end=M37_PRE+(wheel_check ? PROBE48_MS : plans[idx].duration);
         if (keys || elapsed>=end+M37_COAST) {
             motor_stop();
             telemetry_row37(now,raw_sensors(),0,0,0,0,keys ? TL37_METER_ABORT : TL37_METER_DONE);
@@ -403,9 +495,18 @@ static bool meter_service37(uint32_t now) {
         } else if (meter37.tick!=now) {
             meter37.tick=now;
             bool powered=elapsed>=M37_PRE && elapsed<end;
-            int left=powered ? plans[idx].left : 0;
-            int right=powered ? plans[idx].right : 0;
-            drive(left,right);
+            int left, right;
+            if (wheel_check) {
+                WheelDrive48 request = {0};
+                if (powered) request.pwm[idx - normal_count] = PROBE48_PWM;
+                drive_outputs56(request, true, EXIT53_NO_RACE_IR);
+                left = mean_side48(request, M1_48);
+                right = mean_side48(request, M3_48);
+            } else {
+                left = powered ? plans[idx].left : 0;
+                right = powered ? plans[idx].right : 0;
+                drive(left, right);
+            }
             turn_on_led(powered ? LED_WHITE : elapsed<M37_PRE ? LED_YELLOW : LED_CYAN);
             telemetry_row37(now,raw_sensors(),left,right,powered ? 2 : elapsed<M37_PRE ? 1 : 3,
                             powered ? TL37_DRIVING : 0,0);
@@ -424,7 +525,7 @@ static bool meter_service37(uint32_t now) {
             memset(&meter37,0,sizeof(meter37));
             lock33(&panel.keys,now);
         } else if (!keys) {
-            if (meter37.released && previous==1U) meter37.profile=(uint8_t)((idx+1U)%5U);
+            if (meter37.released && previous==1U) meter37.profile=(uint8_t)((idx+1U)%plan_count);
             if (meter37.released && previous==2U) {
                 meter37.state=M37_TEST;
                 meter37.started=meter37.tick=now;
@@ -436,7 +537,7 @@ static bool meter_service37(uint32_t now) {
     }
     motor_stop();
     if (meter37.state==M37_MENU) {
-        unsigned pulse=now%1600U;
+        unsigned pulse=now%(wheel_check ? 2200U : 1600U);
         turn_on_led(pulse/180U<=meter37.profile && pulse%180U<85U ? LED_PURPLE : 0);
     }
     return true;
@@ -446,7 +547,7 @@ static void update_panel(uint32_t now) {
     uint8_t buttons = 0;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_4) == GPIO_PIN_RESET) buttons |= TRIAL_KEY2;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_5) == GPIO_PIN_RESET) buttons |= TRIAL_KEY3;
-    panel_keys45(&panel, buttons, now, MODE55_COUNT);
+    panel_keys45(&panel, buttons, now, MODE56_COUNT);
     turn_on_led(panel_led45(&panel, &diag33, now));
 }
 
@@ -454,10 +555,12 @@ static void start_run(uint32_t now) {
     timer_was_running = true;
     run_started_at = now;
     run_settings = selected_settings;
-    run_mode55 = &race_modes55[panel.mode];
+    run_mode56 = (Mode56)panel.mode;
     finish_delay45 = panel.delayed_finish ? FINISH45_DELAY_MS : 0U;
-    speed_history45 = (SpeedHistory45){.since=now, .raw=UINT8_MAX, .previous=UINT8_MAX};
-    line_state46 = (LineState46){.ir=speed_history45};
+    line_state46 = (LineState46){.ir={.since=now, .raw=UINT8_MAX, .previous=UINT8_MAX}};
+    shortcut47 = (Shortcut47){0};
+    turn50 = (TurnImpulse50){0};
+    exit53 = (ExitYaw53){0};
     compare_turn_pwm45 = false;
     upper_turn = (UpperTurn44){0};
     lock33(&panel.keys, now);
@@ -586,8 +689,11 @@ int main(void)
         CoursePhase before = course.phase;
         observe32(&course, &evidence32, tuning, raw, now);
         update_turn44(&upper_turn, before, &course, raw, now);
+        if (run_mode56 == MODE56_SHORTCUT)
+            update_shortcut47(&shortcut47, shortcut_profile56, before, &course, raw, now,
+                              applied_left34, applied_right34);
     }
-    if (finish_ready && raw == 15U && !upper_turn.blocked_stripe) {
+    if (finish_ready && raw == 15U && !upper_turn.blocked_stripe && !shortcut47.blocked_stripe) {
         course_action = 0;
         race_action35 = 0;
         finish_latched = true;
@@ -609,17 +715,19 @@ int main(void)
             command=adaptive ? adaptive33(&adaptive_state,adaptive,raw,now)
                              : steer32(&steering32_state,&steering,tuning,raw,now);
         course_action=0;
-        if (run_mode55->speed)
-            command = shape_command45(run_mode55->speed, &speed_history45, &course, command, raw, now);
-        else if (run_mode55->line != LINE46_BASE)
-            command = racing_command46(run_mode55->line, &line_state46, &course, command, raw, now, run_started_at);
-        if (upper_turn.active) {
-            DriveCommand unheld = command;
-            command = steer_turn44(command, raw);
-            if (!diag33.upper_used && (unheld.left != command.left || unheld.right != command.right)) {
-                before_turn45 = unheld;
-                compare_turn_pwm45 = true;
-            }
+        if (run_mode56 == MODE56_INSIDE)
+            command = racing_command46(LINE46_INSIDE, &line_state46, &course, command, raw, now, run_started_at);
+        DriveCommand unassisted = command;
+        bool upper_assist = upper_turn.active;
+        if (upper_turn.active) command = steer_turn44(command, raw);
+        if (run_mode56 == MODE56_SHORTCUT) {
+            if (turning47(&shortcut47)) upper_assist = shortcut_profile56->target == UPPER_U;
+            command = shortcut_command47(&shortcut47, shortcut_profile56, command);
+        }
+        if (upper_assist && !diag33.upper_used &&
+            (unassisted.left != command.left || unassisted.right != command.right)) {
+            before_turn45 = unassisted;
+            compare_turn_pwm45 = true;
         }
         if (run_settings.mode==F33_MAP_U) {
             const CourseSettings settings={.mode=BOTH_U,.profile=1};
@@ -649,8 +757,19 @@ int main(void)
             if (upper) race_action35|=R35_UPPER;
             diag_sensor33(&diag33,now,raw,course.phase,course.fault,course_action);
         }
-        drive(command.left, command.right);
-        telemetry_row37(now,raw,command.left,command.right,local35.stage,
+        if (run_mode56 == MODE56_IMPULSE) {
+            bool upper_zone = upper_turn.active || course.phase == UPPER_ENTRY || course.phase == UPPER_U;
+            command = impulse_command50(&turn50, &impulse_profiles50[2], command, raw, now, upper_zone);
+        }
+        WheelDrive48 request = paired48(command.left, command.right);
+        bool independent = wheel_mode56();
+        if (independent) {
+            unsigned profile = run_mode56 == MODE56_WHEEL_48_3 ? 3U : 4U;
+            split_turn48(&request, profile, &course, upper_turn.active, raw, command);
+        }
+        drive_outputs56(request, independent, raw);
+        uint8_t stage = run_mode56 == MODE56_SHORTCUT ? (uint8_t)shortcut47.stage : local35.stage;
+        telemetry_row37(now,raw,mean_side48(request, M1_48),mean_side48(request, M3_48),stage,
                         (finish_ready ? TL37_ARMED : 0) | (starting ? TL37_START : 0),0);
         turn_on_led(course_led55(&course, now));
     }
