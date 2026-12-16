@@ -99,25 +99,25 @@ I2C_HandleTypeDef hi2c1; /* OLED via I2C1 on PB6/PB7. */
 static const Settings33 selected_settings = {.mode=F33_BC399, .finish=FINISH_22};
 static Settings33 run_settings;
 static UpperTurn44 upper_turn;
-typedef struct {
-    const SpeedProfile45 *speed;
-    LineMode46 line;
-} RaceMode55;
+enum { MODE57_PATTERN = 6, MODE57_TREND = 9 };
 
-/* Mode 0 is 44 cyan. The other rows select one original 45 or 46 path. */
-static const RaceMode55 race_modes55[] = {
-    [0] = {0},
-    [1] = {.line = LINE46_TREND},
-    [2] = {.speed = &speed_profiles45[3]},
-    [3] = {.speed = &speed_profiles45[6]},
-    [4] = {.line = LINE46_CORNERS},
-    [5] = {.speed = &speed_profiles45[9]},
-    [6] = {.speed = &speed_profiles45[10]},
-    [7] = {.line = LINE46_LINK},
+static const SpeedProfile45 *const reverse_modes57[] = {
+    [0] = &speed_profiles45[6],
+    [1] = &(const SpeedProfile45){.left_reverse = -350, .right_reverse = -350},
+    [2] = &(const SpeedProfile45){.left_reverse = -325, .right_reverse = -325},
+    [3] = &(const SpeedProfile45){.left_reverse = -275, .right_reverse = -275},
+    [4] = &(const SpeedProfile45){.left_reverse = -250, .right_reverse = -250},
+    [5] = &speed_profiles45[5],
+    [MODE57_PATTERN] = &speed_profiles45[6],
+    [7] = &(const SpeedProfile45){.weak_pwm = 320, .left_reverse = -300, .right_reverse = -300},
+    [8] = &(const SpeedProfile45){.left_reverse = -300, .right_reverse = -300, .features = SPEED45_RELEASE},
+    [MODE57_TREND] = &speed_profiles45[6],
+    [10] = &speed_profiles45[7],
+    [11] = &speed_profiles45[8],
 };
-enum { MODE55_COUNT = sizeof(race_modes55) / sizeof(race_modes55[0]) };
+enum { MODE57_COUNT = sizeof(reverse_modes57) / sizeof(reverse_modes57[0]) };
 static FieldPanel45 panel = {.delayed_finish = true};
-static const RaceMode55 *run_mode55 = &race_modes55[0];
+static uint8_t run_mode57;
 static SpeedHistory45 speed_history45;
 static LineState46 line_state46;
 static uint16_t finish_delay45;
@@ -219,6 +219,15 @@ static int course_led55(const Course *c, uint32_t now) {
     if ((c->phase == LOWER_EXIT || c->phase == TOP_LEFTS) &&
         ((now - c->phase_at) / 100U & 1U)) return 0;
     return colors[c->phase];
+}
+
+static DriveCommand patterned_reverse57(DriveCommand base, uint8_t raw) {
+    // The pair patterns 1100/0011 already request -300.
+    switch (raw) {
+    case 8U: case 1U: return drive32(base.side, -PWM_MAX, PWM_MAX);
+    case 14U: case 7U: return drive32(base.side, -200, PWM_MAX);
+    default: return base;
+    }
 }
 
 static void motor_pair(TIM_HandleTypeDef *timer, uint32_t forward, uint32_t reverse, int pwm) {
@@ -446,7 +455,7 @@ static void update_panel(uint32_t now) {
     uint8_t buttons = 0;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_4) == GPIO_PIN_RESET) buttons |= TRIAL_KEY2;
     if (HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_5) == GPIO_PIN_RESET) buttons |= TRIAL_KEY3;
-    panel_keys45(&panel, buttons, now, MODE55_COUNT);
+    panel_keys45(&panel, buttons, now, MODE57_COUNT);
     turn_on_led(panel_led45(&panel, &diag33, now));
 }
 
@@ -454,7 +463,7 @@ static void start_run(uint32_t now) {
     timer_was_running = true;
     run_started_at = now;
     run_settings = selected_settings;
-    run_mode55 = &race_modes55[panel.mode];
+    run_mode57 = panel.mode;
     finish_delay45 = panel.delayed_finish ? FINISH45_DELAY_MS : 0U;
     speed_history45 = (SpeedHistory45){.since=now, .raw=UINT8_MAX, .previous=UINT8_MAX};
     line_state46 = (LineState46){.ir=speed_history45};
@@ -609,10 +618,11 @@ int main(void)
             command=adaptive ? adaptive33(&adaptive_state,adaptive,raw,now)
                              : steer32(&steering32_state,&steering,tuning,raw,now);
         course_action=0;
-        if (run_mode55->speed)
-            command = shape_command45(run_mode55->speed, &speed_history45, &course, command, raw, now);
-        else if (run_mode55->line != LINE46_BASE)
-            command = racing_command46(run_mode55->line, &line_state46, &course, command, raw, now, run_started_at);
+        command = shape_command45(reverse_modes57[run_mode57], &speed_history45, &course, command, raw, now);
+        if (run_mode57 == MODE57_PATTERN)
+            command = patterned_reverse57(command, raw);
+        else if (run_mode57 == MODE57_TREND)
+            command = racing_command46(LINE46_TREND, &line_state46, &course, command, raw, now, run_started_at);
         if (upper_turn.active) {
             DriveCommand unheld = command;
             command = steer_turn44(command, raw);
